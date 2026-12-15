@@ -204,7 +204,7 @@ function renderSlipThumbs() {
 function openDocModal(type) {
   el('doc-type').value = type || 'quotation';
   const now = new Date();
-  const prefix = { quotation: 'QT', deposit: 'DP', receipt: 'RC', handover: 'HO', loadschedule: 'LS' }[el('doc-type').value] || 'DOC';
+  const prefix = { quotation: 'QT', deposit: 'DP', receipt: 'RC', handover: 'HO', loadschedule: 'LS', standardref: 'REF' }[el('doc-type').value] || 'DOC';
   el('doc-no').value = `${prefix}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(Math.floor(100 + Math.random() * 900))}`;
   el('prof-shop').value = state.profile.shop || '';
   el('prof-phone').value = state.profile.phone || '';
@@ -231,11 +231,6 @@ function scrollToDocPreview() {
 }
 
 function exportDocPrint() {
-  if (!el('doc-review-confirm')?.checked) {
-    showToast('กรุณาติ๊กยืนยันการตรวจสอบเอกสารในช่องรีวิวก่อนพิมพ์/บันทึก PDF');
-    el('doc-review-confirm')?.focus();
-    return;
-  }
   window.print();
 }
 
@@ -360,18 +355,25 @@ function getEitCircuitSpec(mcbAmp) {
 function renderDocPreview() {
   const type = el('doc-type').value;
   const isLoadSched = type === 'loadschedule';
+  const isStdRef = type === 'standardref';
+  const isSpecialSheet = isLoadSched || isStdRef;
   el('deposit-fields').classList.toggle('hidden', type !== 'deposit');
-  el('doc-scope-group')?.classList.toggle('hidden', isLoadSched);
-  el('doc-slips-group')?.classList.toggle('hidden', isLoadSched);
-  el('doc-shop-settings-group')?.classList.toggle('hidden', isLoadSched);
-  el('pv-standard-header-wrap')?.classList.toggle('hidden', isLoadSched);
-  el('pv-standard-meta-wrap')?.classList.toggle('hidden', isLoadSched);
-  el('pv-logo-wrap')?.classList.toggle('hidden', isLoadSched);
-  el('pv-signatures-wrap')?.classList.toggle('hidden', isLoadSched);
+  el('doc-scope-group')?.classList.toggle('hidden', isSpecialSheet);
+  el('doc-slips-group')?.classList.toggle('hidden', isSpecialSheet);
+  el('doc-shop-settings-group')?.classList.toggle('hidden', isSpecialSheet);
+  el('doc-note-review-box')?.classList.toggle('hidden', isSpecialSheet);
+  el('pv-standard-header-wrap')?.classList.toggle('hidden', isSpecialSheet);
+  el('pv-standard-meta-wrap')?.classList.toggle('hidden', isSpecialSheet);
+  el('pv-logo-wrap')?.classList.toggle('hidden', isSpecialSheet);
+  el('pv-signatures-wrap')?.classList.toggle('hidden', isSpecialSheet);
   el('loadschedule-fields')?.classList.toggle('hidden', !isLoadSched);
-  el('pv-standard-table-wrap')?.classList.toggle('hidden', isLoadSched);
+  el('pv-standard-table-wrap')?.classList.toggle('hidden', isSpecialSheet);
   el('pv-loadschedule-wrap')?.classList.toggle('hidden', !isLoadSched);
-  el('a4-print-area')?.classList.toggle('ls-print-landscape', isLoadSched);
+  el('pv-standardref-wrap')?.classList.toggle('hidden', !isStdRef);
+  el('a4-print-area')?.classList.toggle('ls-print-landscape', isSpecialSheet);
+  if (isStdRef && el('pv-ref-date')) {
+    el('pv-ref-date').textContent = new Date().toLocaleDateString('th-TH');
+  }
 
   const titles = {
     quotation: 'ใบเสนอราคา / QUOTATION',
@@ -474,6 +476,7 @@ function renderDocPreview() {
   let lsTotalA = 0;
   if (isLoadSched) {
     try {
+      loadSavedLoadSchedulePrefs();
       applyLoadScheduleFontScale();
       applyLoadScheduleSigCols();
       const pPhase = parseInt(el('panel-phase')?.value || String(state.phase || 1)) || 1;
@@ -830,36 +833,63 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
 }
 
 
+let lsPrefsLoaded = false;
+
+function loadSavedLoadSchedulePrefs() {
+  if (lsPrefsLoaded) return;
+  lsPrefsLoaded = true;
+  if (typeof safeGet !== 'function') return;
+  const saved = safeGet('pr_ls_prefs', null);
+  if (!saved || typeof saved !== 'object') return;
+  if (saved.scale && el('ls-print-scale')) {
+    el('ls-print-scale').value = String(saved.scale);
+  }
+  if (typeof saved.sig1 === 'boolean' && el('ls-chk-sig1')) {
+    el('ls-chk-sig1').checked = saved.sig1;
+  }
+  if (typeof saved.sig2 === 'boolean' && el('ls-chk-sig2')) {
+    el('ls-chk-sig2').checked = saved.sig2;
+  }
+  if (typeof saved.sig3 === 'boolean' && el('ls-chk-sig3')) {
+    el('ls-chk-sig3').checked = saved.sig3;
+  }
+}
+
+function saveLoadSchedulePrefs() {
+  if (typeof safeSet !== 'function') return;
+  safeSet('pr_ls_prefs', {
+    scale: el('ls-print-scale')?.value || '1',
+    sig1: el('ls-chk-sig1')?.checked !== false,
+    sig2: el('ls-chk-sig2')?.checked !== false,
+    sig3: el('ls-chk-sig3')?.checked !== false
+  });
+}
+
 function applyLoadScheduleFontScale() {
+  loadSavedLoadSchedulePrefs();
   const wrap = el('pv-loadschedule-wrap');
   if (!wrap) return;
   const sc = parseFloat(el('ls-print-scale')?.value || '1') || 1;
   wrap.style.zoom = sc === 1 ? '' : String(sc);
-  const refSec = el('pv-ls-ref-section');
-  const incRef = el('ls-include-ref');
-  if (refSec && incRef) {
-    refSec.classList.toggle('hidden', !incRef.checked);
-  }
+  saveLoadSchedulePrefs();
 }
 
 function setLoadSchedulePagePreset(mode) {
+  loadSavedLoadSchedulePrefs();
   const sel = el('ls-print-scale');
-  const incRef = el('ls-include-ref');
   if (mode === '1page') {
     if (sel) sel.value = '0.75';
-    if (incRef) incRef.checked = false;
     applyLoadScheduleFontScale();
-    showToast('📄 ปรับขนาดตัวอักษร 75% และซ่อนตารางอ้างอิงเพื่อจัดลง 1 หน้า A4 แนวนอน');
+    showToast('📄 ปรับขนาดตัวอักษร 75% เพื่อจัดตารางโหลดลง 1 หน้า A4 แนวนอน');
   } else {
     if (sel) sel.value = '1';
-    if (incRef) incRef.checked = true;
     applyLoadScheduleFontScale();
-    showToast('📑 ปรับขนาดตัวอักษร 100% พร้อมตารางอ้างอิง (เหมาะสำหรับ 2 หน้า)');
+    showToast('📑 ปรับขนาดตัวอักษร 100% มาตรฐาน');
   }
 }
 
-
 function applyLoadScheduleSigCols() {
+  loadSavedLoadSchedulePrefs();
   const c1 = el('ls-sig-col-1');
   const c2 = el('ls-sig-col-2');
   const c3 = el('ls-sig-col-3');
@@ -877,4 +907,75 @@ function applyLoadScheduleSigCols() {
       grid.style.gridTemplateColumns = `repeat(${visibleCount}, 1fr)`;
     }
   }
+  saveLoadSchedulePrefs();
+}
+
+function resetLoadSchedulePrefs() {
+  if (el('ls-print-scale')) el('ls-print-scale').value = '1';
+  if (el('ls-chk-sig1')) el('ls-chk-sig1').checked = true;
+  if (el('ls-chk-sig2')) el('ls-chk-sig2').checked = true;
+  if (el('ls-chk-sig3')) el('ls-chk-sig3').checked = true;
+  if (typeof safeSet === 'function') {
+    safeSet('pr_ls_prefs', {
+      scale: '1',
+      sig1: true,
+      sig2: true,
+      sig3: true
+    });
+  }
+  const wrap = el('pv-loadschedule-wrap');
+  if (wrap) wrap.style.zoom = '';
+  applyLoadScheduleSigCols();
+  showToast('↩️ รีเซ็ตขนาดตัวอักษรและช่องลงชื่อตารางโหลดกลับเป็นค่าเริ่มต้นแล้ว');
+}
+
+
+function applyStandaloneRefViewDirect() {
+  const m = document.getElementById('doc-modal');
+  if (m && !m.classList.contains('open')) m.classList.add('open');
+  const sel = document.getElementById('doc-type');
+  if (sel) sel.value = 'standardref';
+  const hideIds = [
+    'deposit-fields', 'doc-scope-group', 'doc-slips-group',
+    'doc-shop-settings-group', 'doc-note-review-box', 'loadschedule-fields',
+    'pv-standard-header-wrap', 'pv-standard-meta-wrap',
+    'pv-logo-wrap', 'pv-signatures-wrap',
+    'pv-standard-table-wrap', 'pv-loadschedule-wrap'
+  ];
+  hideIds.forEach(id => {
+    const node = document.getElementById(id);
+    if (node) node.classList.add('hidden');
+  });
+  const refWrap = document.getElementById('pv-standardref-wrap');
+  if (refWrap) refWrap.classList.remove('hidden');
+  const printArea = document.getElementById('a4-print-area');
+  if (printArea) printArea.classList.add('ls-print-landscape');
+  const refDate = document.getElementById('pv-ref-date');
+  if (refDate) refDate.textContent = new Date().toLocaleDateString('th-TH');
+}
+
+function openStandardRefSheet() {
+  const sel = document.getElementById('doc-type');
+  if (sel) sel.value = 'standardref';
+  try {
+    if (typeof renderDocPreview === 'function') renderDocPreview();
+  } catch (e) {}
+  applyStandaloneRefViewDirect();
+  if (typeof showToast === 'function') showToast('📋 เปิดตารางอ้างอิงมาตรฐานการไฟฟ้าแยกต่างหากแล้ว');
+}
+
+function openStandardRefSheetFromPanel() {
+  if (typeof openDocModal === 'function') {
+    try { openDocModal('standardref'); } catch (e) {}
+  }
+  openStandardRefSheet();
+}
+
+function returnToLoadScheduleSheet() {
+  const sel = document.getElementById('doc-type');
+  if (sel) sel.value = 'loadschedule';
+  try {
+    if (typeof renderDocPreview === 'function') renderDocPreview();
+  } catch (e) {}
+  if (typeof showToast === 'function') showToast('⚡ กลับสู่หน้าตารางบันทึกโหลดไฟฟ้าแล้ว');
 }
