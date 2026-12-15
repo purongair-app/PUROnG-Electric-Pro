@@ -155,6 +155,40 @@ function doPost(e) {
       return jsonOut({ status: "error", message: "ไม่พบบัญชีผู้ใช้" });
     }
 
+    if (action === "update_profile") {
+      var email = (req.email || "").toLowerCase().trim();
+      var passHash = (req.passHash || "").trim();
+      var newName = (req.name || "").trim();
+      var newPhone = (req.phone || "").trim();
+      var newPass = (req.newPassword || "").trim();
+      if (!email || !newName) {
+        return jsonOut({ status: "error", message: "กรุณากรอกชื่อ-นามสกุล / ชื่อช่าง" });
+      }
+      var data = usersSheet.getDataRange().getValues();
+      for (var i = 1; i < data.length; i++) {
+        if ((data[i][0] || "").toLowerCase() === email) {
+          if (passHash && data[i][3] !== passHash) {
+            return jsonOut({ status: "error", message: "การยืนยันตัวตนไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่" });
+          }
+          usersSheet.getRange(i + 1, 2).setValue(newName);
+          usersSheet.getRange(i + 1, 3).setValue(newPhone);
+          var outHash = data[i][3];
+          if (newPass && newPass.length >= 4) {
+            var nSalt = Utilities.getUuid().substring(0, 8);
+            outHash = hashPassword(newPass, nSalt);
+            usersSheet.getRange(i + 1, 4).setValue(outHash);
+            usersSheet.getRange(i + 1, 5).setValue(nSalt);
+          }
+          return jsonOut({
+            status: "ok",
+            message: "อัปเดตข้อมูลสมาชิกในระบบกลางเรียบร้อยแล้ว",
+            user: { email: email, name: newName, phone: newPhone, passHash: outHash, sheetTab: data[i][5] }
+          });
+        }
+      }
+      return jsonOut({ status: "error", message: "ไม่พบบัญชีสมาชิกในระบบ" });
+    }
+
     // VERIFY MEMBER TOKEN FOR SAVE_DOC & GET_MY_DOCS
     var authEmail = (req.email || "").toLowerCase().trim();
     var authHash = (req.passHash || "").trim();
@@ -210,6 +244,28 @@ function doPost(e) {
           docNo: rows[r][4],
           customer: rows[r][5],
           total: rows[r][6],
+          slips: rows[r][9]
+        });
+      }
+      return jsonOut({ status: "ok", docs: docs });
+    }
+
+    if (action === "get_all_docs") {
+      if (String(validUser.email).toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        return jsonOut({ status: "error", message: "เฉพาะแอดมินเท่านั้น" });
+      }
+      var rows = masterSheet.getDataRange().getValues();
+      var docs = [];
+      for (var r = rows.length - 1; r >= 1 && docs.length < 150; r--) {
+        docs.push({
+          date: rows[r][0],
+          email: rows[r][1],
+          name: rows[r][2],
+          docType: rows[r][3],
+          docNo: rows[r][4],
+          customer: rows[r][5],
+          total: rows[r][6],
+          deposit: rows[r][7],
           slips: rows[r][9]
         });
       }

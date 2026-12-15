@@ -35,6 +35,7 @@
         </div>
       </div>
       <div class="status-strip">
+        <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.05</span>
         <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
         <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
         <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -221,7 +222,10 @@
             <div style="font-size:0.78rem; font-weight:700; color:#7dd3fc; margin-bottom:0.4rem;">สมดุลเฟส (Phase Balance)</div>
             <div id="phase-balance-bars" class="grid-3"></div>
           </div>
-          <button onclick="copyPanelLine()" class="btn-block btn-amber" style="margin-top:0.8rem;">📋 คัดลอกสเปกตู้เมนส่ง LINE</button>
+          <div class="grid-2" style="margin-top:0.8rem;">
+            <button onclick="copyPanelLine()" class="btn-block btn-amber">📋 คัดลอกสเปกตู้เมน LINE</button>
+            <button onclick="sendPanelToDocA4()" class="btn-block btn-green">📄 ส่งสเปกตู้เข้าเอกสาร A4</button>
+          </div>
         </div>
       </div>
     </section>
@@ -473,6 +477,11 @@
             <button onclick="fpSyncToPrices()" class="btn-block btn-green" style="font-size:0.82rem;">+ ส่งจุดไปหน้า "ราคา &amp; ค่าแรง"</button>
             <button onclick="fpExportPNG()" class="btn-block btn-amber" style="font-size:0.82rem;">🖼️ บันทึกภาพ (.PNG)</button>
           </div>
+          <div class="grid-3" style="margin-top:0.45rem;">
+            <button onclick="fpSaveDraft()" class="btn-block btn-blue" style="font-size:0.78rem;">💾 บันทึกแบบแปลน</button>
+            <button onclick="fpOpenSavedModal()" class="btn-block btn-slate" style="font-size:0.78rem;">📂 โหลดแบบที่บันทึก (<span id="fp-saved-count">0</span>)</button>
+            <button onclick="fpAttachToDocA4()" class="btn-block btn-green" style="font-size:0.78rem;">📄 แนบแบบลง A4</button>
+          </div>
         </div>
       </div>
 
@@ -559,7 +568,10 @@
             </tfoot>
           </table>
         </div>
-        <button onclick="copyBillLine()" class="btn-block btn-amber" style="margin-top:0.7rem;">📋 คัดลอกบิลค่าไฟส่ง LINE</button>
+        <div class="grid-2" style="margin-top:0.7rem;">
+          <button onclick="copyBillLine()" class="btn-block btn-amber">📋 คัดลอกบิลค่าไฟ LINE</button>
+          <button onclick="sendBillToDocA4()" class="btn-block btn-green">📄 ส่งบิลค่าไฟเข้าเอกสาร A4</button>
+        </div>
       </div>
 
       <!-- SUB 3: VOLTAGE DROP -->
@@ -729,14 +741,45 @@
           </div>
 
           <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <button onclick="toggleEditUserForm()" class="btn-block btn-green">✏️ แก้ไขข้อมูลผู้ใช้งาน (ชื่อ / เบอร์โทร / รหัสผ่าน)</button>
             <button onclick="fetchMyCloudDocs()" class="btn-block btn-blue">☁️ ดึงประวัติเอกสารของฉันจากระบบกลาง</button>
+            <button id="btn-open-admin-docs" onclick="fetchAllAdminDocs()" class="btn-block btn-amber hidden">📊 ดูเอกสารและสลิปของสมาชิกทั้งหมด (Admin Dashboard)</button>
             <button id="btn-open-admin-from-profile" onclick="closeModal('auth-modal'); openAdminCloudModal();" class="btn-block btn-admin hidden">👑 ตั้งค่าระบบกลาง &amp; เปิด Google Sheet / Drive รวม (เฉพาะแอดมิน)</button>
             <button onclick="logoutUser()" class="btn-block btn-red">🚪 ออกจากระบบ</button>
+          </div>
+
+          <div id="edit-user-profile-box" class="hidden" style="margin-top:0.75rem; padding:0.75rem; border-radius:0.75rem; background:#f8fafc; border:1px solid var(--border);">
+            <div style="font-size:0.85rem; font-weight:800; color:#0f172a; margin-bottom:0.5rem;">✏️ แก้ไขข้อมูลบัญชีผู้ใช้งาน</div>
+            <div style="margin-bottom:0.5rem;">
+              <label class="label">ชื่อ-นามสกุล / ชื่อช่าง *</label>
+              <input id="edit-user-name" type="text" placeholder="เช่น ช่างสมชาย ใจดี" />
+            </div>
+            <div style="margin-bottom:0.5rem;">
+              <label class="label">เบอร์โทร / LINE ID</label>
+              <input id="edit-user-phone" type="text" placeholder="08x-xxx-xxxx" />
+            </div>
+            <div style="margin-bottom:0.65rem;">
+              <label class="label">เปลี่ยนรหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
+              <input id="edit-user-pass" type="password" placeholder="อย่างน้อย 4 ตัวอักษร (ถ้าต้องการเปลี่ยน)" />
+            </div>
+            <div style="display:flex; gap:0.45rem;">
+              <button onclick="submitUpdateUserProfile()" class="btn-block btn-green" style="font-size:0.82rem;">💾 บันทึกการแก้ไข</button>
+              <button onclick="toggleEditUserForm(false)" class="btn-h btn-slate" style="padding:0 0.85rem;">ยกเลิก</button>
+            </div>
           </div>
 
           <div id="my-cloud-docs-box" class="hidden" style="margin-top:0.85rem;">
             <div style="font-size:0.86rem; font-weight:700; margin-bottom:0.45rem;">ประวัติเอกสารและสลิปของคุณ:</div>
             <div id="my-cloud-docs-list" style="max-height:15rem; overflow-y:auto;"></div>
+          </div>
+
+          <div id="admin-all-docs-box" class="hidden" style="margin-top:0.85rem; padding:0.7rem; border-radius:0.75rem; background:#fffbeb; border:1px solid #fde68a;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.35rem;">
+              <strong style="font-size:0.86rem; color:#92400e;">👑 เอกสารสมาชิกทั้งหมดในระบบ (<span id="admin-docs-total-count">0</span> รายการ)</strong>
+              <span id="admin-docs-total-sum" style="font-size:0.8rem; font-weight:800; color:#b45309;">รวม 0 ฿</span>
+            </div>
+            <input id="admin-docs-search" type="text" oninput="renderAdminAllDocs()" placeholder="🔍 ค้นหาชื่อช่าง, อีเมล, ลูกค้า หรือเลขที่เอกสาร..." style="margin-bottom:0.5rem; font-size:0.82rem;" />
+            <div id="admin-all-docs-list" style="max-height:18rem; overflow-y:auto;"></div>
           </div>
         </div>
 
@@ -849,6 +892,8 @@
                 <option value="all">รวมค่าวัสดุ + ค่าแรงติดตั้ง</option>
                 <option value="material">เฉพาะค่าวัสดุอุปกรณ์</option>
                 <option value="labor">เฉพาะค่าแรงติดตั้ง</option>
+                <option value="panel">สเปกตู้ไฟ &amp; รายการวงจร (Panel)</option>
+                <option value="bill">สรุปการคำนวณบิลค่าไฟ (PEA/MEA)</option>
               </select>
             </div>
           </div>
@@ -890,6 +935,13 @@
             </div>
             <input type="file" accept="image/*" multiple onchange="handleSlipUpload(event)" style="margin-top:0.4rem; padding:0.4rem; font-size:0.82rem;" />
             <div id="slip-thumbs" style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;"></div>
+            <div style="margin-top:0.5rem; padding-top:0.45rem; border-top:1px dashed #93c5fd; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <label style="font-size:0.8rem; font-weight:700; color:#1e3a8a; display:flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                <input id="doc-attach-plan" type="checkbox" onchange="toggleDocFloorPlan()" style="width:1rem; height:1rem;" />
+                <span>📐 แนบภาพแบบร่างผังติดตั้งไฟฟ้าท้ายเอกสาร A4</span>
+              </label>
+              <button type="button" onclick="refreshDocFloorPlan()" class="btn-h btn-slate" style="font-size:0.72rem;">🔄 อัปเดตภาพแบบล่าสุด</button>
+            </div>
           </div>
 
           <details style="background:#fff; padding:0.65rem; border-radius:0.75rem; border:1px solid var(--border); margin-bottom:0.65rem;">
@@ -974,6 +1026,13 @@
             <tbody id="pv-tbody"></tbody>
             <tfoot id="pv-tfoot"></tfoot>
           </table>
+
+          <div id="pv-plan-section" class="hidden" style="margin-top:0.85rem; border-top:1px dashed #cbd5e1; padding-top:0.65rem;">
+            <div style="font-weight:700; font-size:0.8rem; margin-bottom:0.35rem;">แบบร่างการติดตั้งไฟฟ้า &amp; ตำแหน่งอุปกรณ์ (Floor Plan):</div>
+            <div style="border:1px solid #cbd5e1; border-radius:0.4rem; padding:0.35rem; text-align:center; background:#fff;">
+              <img id="pv-plan-img" src="" alt="แบบร่างการติดตั้ง" style="max-height:15rem; max-width:100%; object-fit:contain;" />
+            </div>
+          </div>
 
           <div id="pv-slips-section" class="hidden" style="margin-top:0.85rem; border-top:1px dashed #cbd5e1; padding-top:0.65rem;">
             <div style="font-weight:700; font-size:0.8rem; margin-bottom:0.4rem;">หลักฐานการโอนเงิน / เอกสารแนบ:</div>
@@ -1082,6 +1141,20 @@
           <button type="button" onclick="closeModal('sig-modal')" class="btn-block btn-slate" style="font-size:0.84rem;">ยกเลิก</button>
           <button type="button" onclick="confirmFullscreenSignature()" class="btn-block btn-green" style="font-size:0.84rem;">✅ บันทึกลายเซ็น</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 7: SAVED FLOOR PLANS ==================== -->
+  <div id="fp-saved-modal" class="modal-backdrop no-print" style="z-index:80;">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <strong>📂 แบบแปลนไฟฟ้าที่บันทึกไว้ในเครื่อง</strong>
+        <button onclick="closeModal('fp-saved-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div id="fp-saved-list" style="max-height:60vh; overflow-y:auto;"></div>
       </div>
     </div>
   </div>

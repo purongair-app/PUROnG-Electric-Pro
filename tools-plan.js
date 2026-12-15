@@ -372,3 +372,100 @@ function calcSolar() {
   el('sol-inv').textContent = `${Math.ceil(act)} kW / MCB ${act <= 5 ? '32A' : '50A'}`;
   el('sol-roi').textContent = `~${Math.round(cost).toLocaleString()} ฿ (${(cost / (save * 12)).toFixed(1)} ปี)`;
 }
+
+
+// SAVED FLOOR PLANS (LOCAL STORAGE)
+const FP_SAVED_KEY = 'pr_saved_floorplans_v1';
+
+function getSavedFloorPlans() {
+  return safeGet(FP_SAVED_KEY, []) || [];
+}
+
+function updateSavedFloorPlanBadge() {
+  const badge = el('fp-saved-count');
+  if (badge) badge.textContent = getSavedFloorPlans().length;
+}
+
+function fpSaveDraft() {
+  const name = prompt('ตั้งชื่อแบบแปลนนี้ (เช่น บ้านคุณสมชาย ชั้น 1):', `แบบติดตั้ง ${new Date().toLocaleDateString('th-TH')}`);
+  if (!name) return;
+  const c = el('fp-canvas');
+  const thumb = c ? c.toDataURL('image/png') : '';
+  const list = getSavedFloorPlans();
+  list.unshift({
+    id: 'fp_' + Date.now(),
+    name: name.trim(),
+    date: new Date().toLocaleString('th-TH'),
+    walls: JSON.parse(JSON.stringify(fpState.walls || [])),
+    wires: JSON.parse(JSON.stringify(fpState.wires || [])),
+    items: JSON.parse(JSON.stringify(fpState.items || [])),
+    labels: JSON.parse(JSON.stringify(fpState.labels || [])),
+    thumb
+  });
+  safeSet(FP_SAVED_KEY, list.slice(0, 20));
+  updateSavedFloorPlanBadge();
+  showToast('💾 บันทึกแบบแปลน "' + name.trim() + '" เรียบร้อยแล้ว');
+}
+
+function fpOpenSavedModal() {
+  const list = getSavedFloorPlans();
+  const box = el('fp-saved-list');
+  if (!box) return;
+  box.innerHTML = list.length ? list.map((fp, idx) => `
+    <div class="list-row" style="gap:0.65rem; align-items:center;">
+      ${fp.thumb ? `<img src="${fp.thumb}" style="width:4.5rem; height:3rem; object-fit:cover; border-radius:0.4rem; border:1px solid var(--border); flex-shrink:0;" />` : ''}
+      <div style="flex:1; min-width:0;">
+        <div style="font-weight:700; font-size:0.88rem;">${fp.name}</div>
+        <div style="font-size:0.75rem; color:var(--muted);">บันทึกเมื่อ: ${fp.date} • อุปกรณ์ ${fp.items?.length || 0} จุด</div>
+      </div>
+      <div style="display:flex; gap:0.35rem; flex-shrink:0;">
+        <button onclick="fpLoadSavedByIndex(${idx})" class="btn-h btn-blue">เปิดแบบ</button>
+        <button onclick="fpDeleteSavedByIndex(${idx})" class="btn-h btn-red">ลบ</button>
+      </div>
+    </div>
+  `).join('') : '<div style="text-align:center; padding:1.5rem; color:var(--muted); font-size:0.86rem;">ยังไม่มีแบบแปลนที่บันทึกไว้ กดปุ่ม "💾 บันทึกแบบแปลน" เพื่อเก็บแบบร่างได้เลย</div>';
+  el('fp-saved-modal').classList.add('open');
+}
+
+function fpLoadSavedByIndex(idx) {
+  const list = getSavedFloorPlans();
+  const fp = list[idx];
+  if (!fp) return;
+  fpState.walls = JSON.parse(JSON.stringify(fp.walls || []));
+  fpState.wires = JSON.parse(JSON.stringify(fp.wires || []));
+  fpState.items = JSON.parse(JSON.stringify(fp.items || []));
+  fpState.labels = JSON.parse(JSON.stringify(fp.labels || []));
+  fpState.bgImg = null;
+  fpRender();
+  closeModal('fp-saved-modal');
+  showToast('📂 โหลดแบบ "' + fp.name + '" เรียบร้อยแล้ว');
+}
+
+function fpDeleteSavedByIndex(idx) {
+  const list = getSavedFloorPlans();
+  list.splice(idx, 1);
+  safeSet(FP_SAVED_KEY, list);
+  updateSavedFloorPlanBadge();
+  fpOpenSavedModal();
+  showToast('ลบแบบแปลนที่เลือกแล้ว');
+}
+
+function fpAttachToDocA4() {
+  openDocModal('quotation');
+  const chk = el('doc-attach-plan');
+  if (chk) {
+    chk.checked = true;
+    toggleDocFloorPlan();
+  }
+  showToast('📐 แนบภาพแบบร่างผังไฟฟ้าลงท้ายเอกสาร A4 แล้ว');
+}
+
+function sendBillToDocA4() {
+  calcElectricBill();
+  openDocModal('quotation');
+  if (el('doc-scope')) {
+    el('doc-scope').value = 'bill';
+    renderDocPreview();
+  }
+  showToast('🧾 ส่งรายการคำนวณบิลค่าไฟเข้าเอกสาร A4 แล้ว');
+}

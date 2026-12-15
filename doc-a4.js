@@ -251,6 +251,41 @@ function saveProfileAndPreview() {
 function getDocRowsAndTotal() {
   const scope = el('doc-scope').value;
   let rows = [];
+  if (scope === 'panel') {
+    const ph = el('panel-phase')?.value === '3' ? '3 เฟส 380V' : '1 เฟส 220V';
+    const mainMcb = el('panel-main-mcb')?.textContent || '-';
+    const meter = el('panel-meter')?.textContent || '-';
+    const mainWire = el('panel-main-wire')?.textContent || '-';
+    const gndWire = el('panel-gnd-wire')?.textContent || '-';
+    rows.push({
+      name: `[สเปกตู้เมน] ระบบ ${ph} • เมน ${mainMcb} • มิเตอร์ ${meter} • สายเมน ${mainWire} (G: ${gndWire})`,
+      qty: '1 ชุด',
+      price: 0,
+      total: 0
+    });
+    (state.circuits || []).forEach((c, idx) => {
+      rows.push({
+        name: `วงจรที่ ${idx + 1}: ${c.name} (${c.watt.toLocaleString()}W • MCB ${c.mcb}A${el('panel-phase')?.value === '3' ? ' • เฟส ' + c.line : ''})`,
+        qty: '1 วงจร',
+        price: 0,
+        total: 0
+      });
+    });
+    return { rows, grand: 0 };
+  }
+  if (scope === 'bill') {
+    const unitsTxt = el('bill-total-units-badge')?.textContent || '0 หน่วย';
+    const baseTxt = el('bill-sub-base')?.textContent || '0.00';
+    const ftTxt = el('bill-sub-ft')?.textContent || '0.00';
+    const vatTxt = el('bill-sub-vat')?.textContent || '0.00';
+    const grandNum = parseFloat((el('bill-grand-total')?.textContent || '0').replace(/[^0-9.]/g, '')) || 0;
+    const typeSel = el('bill-type');
+    const typeLabel = typeSel ? typeSel.options[typeSel.selectedIndex].text : 'ค่าไฟฟ้า';
+    rows.push({ name: `ค่าพลังงานไฟฟ้าฐาน + ค่าบริการ (${typeLabel})`, qty: unitsTxt, price: parseFloat(baseTxt) || 0, total: parseFloat(baseTxt) || 0 });
+    rows.push({ name: `ค่าไฟฟ้าผันแปร (Ft = ${el('bill-ft')?.value || 0} บาท/หน่วย)`, qty: unitsTxt, price: parseFloat(ftTxt) || 0, total: parseFloat(ftTxt) || 0 });
+    rows.push({ name: `ภาษีมูลค่าเพิ่ม (VAT 7%)`, qty: '1 รายการ', price: parseFloat(vatTxt) || 0, total: parseFloat(vatTxt) || 0 });
+    return { rows, grand: grandNum };
+  }
   if (scope === 'all' || scope === 'material') {
     state.materials.filter(m => m.qty > 0).forEach(m => {
       rows.push({ name: `[วัสดุ] ${m.name}`, qty: `${m.qty} ${m.unit}`, price: m.price, total: m.qty * m.price });
@@ -263,6 +298,28 @@ function getDocRowsAndTotal() {
     });
   }
   return { rows, grand: rows.reduce((s, r) => s + r.total, 0) };
+}
+
+function toggleDocFloorPlan() {
+  const chk = el('doc-attach-plan');
+  const sec = el('pv-plan-section');
+  const img = el('pv-plan-img');
+  if (!chk || !sec || !img) return;
+  if (chk.checked) {
+    if (typeof fpRender === 'function') fpRender();
+    const c = el('fp-canvas');
+    if (c) img.src = c.toDataURL('image/png');
+    sec.classList.remove('hidden');
+  } else {
+    sec.classList.add('hidden');
+  }
+}
+
+function refreshDocFloorPlan() {
+  const chk = el('doc-attach-plan');
+  if (chk) chk.checked = true;
+  toggleDocFloorPlan();
+  showToast('🔄 อัปเดตภาพแบบร่างผังไฟฟ้าล่าสุดเข้าเอกสารแล้ว');
 }
 
 function calcDepositAmt() {

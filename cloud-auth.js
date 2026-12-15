@@ -116,7 +116,12 @@ function openAuthModal() {
     el('auth-guest-view').classList.add('hidden');
     el('user-display-name').textContent = state.user.name;
     el('user-display-email').textContent = state.user.email;
+    if (el('user-display-tab')) {
+      el('user-display-tab').textContent = `พื้นที่เก็บข้อมูล: แยกตามอีเมลในฐานข้อมูลกลาง${state.user.phone ? ' • โทร: ' + state.user.phone : ''}`;
+    }
+    el('edit-user-profile-box')?.classList.add('hidden');
     el('btn-open-admin-from-profile').classList.toggle('hidden', !isAdminUser());
+    el('btn-open-admin-docs')?.classList.toggle('hidden', !isAdminUser());
   } else {
     el('auth-logged-in-view').classList.add('hidden');
     el('auth-guest-view').classList.remove('hidden');
@@ -254,5 +259,114 @@ async function fetchMyCloudDocs() {
     }
   } catch (e) {
     showToast('❌ ' + e.message);
+  }
+}
+
+
+let adminAllDocsCache = [];
+
+async function fetchAllAdminDocs() {
+  if (!state.user || !isUserAdmin()) return showToast('เฉพาะแอดมินระบบเท่านั้น');
+  showToast('กำลังดึงเอกสารสมาชิกทั้งหมดจากระบบกลาง...');
+  try {
+    const res = await callCentralApi({
+      action: 'get_all_docs',
+      email: state.user.email,
+      passHash: state.user.passHash
+    });
+    if (res.status === 'ok') {
+      adminAllDocsCache = res.docs || [];
+      el('admin-all-docs-box').classList.remove('hidden');
+      renderAdminAllDocs();
+      showToast(`ดึงข้อมูลสำเร็จ (${adminAllDocsCache.length} รายการ)`);
+    } else {
+      showToast('⚠️ ' + res.message);
+    }
+  } catch (e) {
+    showToast('❌ ' + e.message);
+  }
+}
+
+function renderAdminAllDocs() {
+  const q = (el('admin-docs-search')?.value || '').trim().toLowerCase();
+  const filtered = adminAllDocsCache.filter(d =>
+    !q ||
+    String(d.name || '').toLowerCase().includes(q) ||
+    String(d.email || '').toLowerCase().includes(q) ||
+    String(d.customer || '').toLowerCase().includes(q) ||
+    String(d.docNo || '').toLowerCase().includes(q) ||
+    String(d.docType || '').toLowerCase().includes(q)
+  );
+  const sum = filtered.reduce((s, d) => s + (Number(d.total) || 0), 0);
+  if (el('admin-docs-total-count')) el('admin-docs-total-count').textContent = filtered.length;
+  if (el('admin-docs-total-sum')) el('admin-docs-total-sum').textContent = `รวม ${Math.round(sum).toLocaleString()} ฿`;
+
+  const listEl = el('admin-all-docs-list');
+  if (!listEl) return;
+  listEl.innerHTML = filtered.length ? filtered.map(d => `
+    <div class="list-row" style="flex-direction:column; align-items:flex-start; background:#fff; padding:0.55rem; border-radius:0.5rem; margin-bottom:0.4rem;">
+      <div style="display:flex; justify-content:space-between; width:100%; font-weight:700; font-size:0.82rem;">
+        <span>${d.docType} • ${d.docNo}</span>
+        <span style="color:#047857;">${Number(d.total).toLocaleString()} ฿</span>
+      </div>
+      <div style="font-size:0.75rem; color:#475569;">ช่าง: <strong>${d.name}</strong> (${d.email})</div>
+      <div style="font-size:0.75rem; color:#64748b;">ลูกค้า: ${d.customer} | วันที่: ${d.date}</div>
+      ${d.slips ? `<div style="margin-top:0.2rem;">${String(d.slips).split(',').map((u, idx) => `<a href="${u.trim()}" target="_blank" style="font-size:0.74rem; color:var(--blue); margin-right:0.5rem;">📎 สลิป ${idx + 1} ↗</a>`).join('')}</div>` : ''}
+    </div>
+  `).join('') : '<div style="font-size:0.8rem; color:var(--muted); text-align:center; padding:0.75rem;">ไม่พบเอกสารที่ค้นหา</div>';
+}
+
+
+function toggleEditUserForm(forceShow) {
+  const box = el('edit-user-profile-box');
+  if (!box || !state.user) return;
+  const shouldShow = typeof forceShow === 'boolean' ? forceShow : box.classList.contains('hidden');
+  box.classList.toggle('hidden', !shouldShow);
+  if (shouldShow) {
+    el('edit-user-name').value = state.user.name || '';
+    el('edit-user-phone').value = state.user.phone || '';
+    el('edit-user-pass').value = '';
+  }
+}
+
+async function submitUpdateUserProfile() {
+  if (!state.user) return;
+  const name = el('edit-user-name').value.trim();
+  const phone = el('edit-user-phone').value.trim();
+  const newPassword = el('edit-user-pass').value.trim();
+  if (!name) return showToast('กรุณากรอกชื่อ-นามสกุล / ชื่อช่าง');
+  if (newPassword && newPassword.length < 4) return showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร');
+
+  state.user.name = name;
+  state.user.phone = phone;
+  if (!state.profile.signer) state.profile.signer = name;
+  saveAll();
+  updateAuthUI();
+  el('user-display-name').textContent = state.user.name;
+  if (el('user-display-tab')) {
+    el('user-display-tab').textContent = `พื้นที่เก็บข้อมูล: แยกตามอีเมลในฐานข้อมูลกลาง${state.user.phone ? ' • โทร: ' + state.user.phone : ''}`;
+  }
+
+  try {
+    const res = await callCentralApi({
+      action: 'update_profile',
+      email: state.user.email,
+      passHash: state.user.passHash,
+      name,
+      phone,
+      newPassword
+    });
+    if (res.status === 'ok') {
+      if (res.user) {
+        state.user = Object.assign({}, state.user, res.user);
+        saveAll();
+      }
+      el('edit-user-profile-box')?.classList.add('hidden');
+      showToast('✅ ' + res.message);
+    } else {
+      showToast('⚠️ อัปเดตในเครื่องแล้ว แต่คลาวด์แจ้ง: ' + res.message);
+    }
+  } catch (e) {
+    showToast('💾 บันทึกในเครื่องแล้ว (ออฟไลน์/รอซิงก์คลาวด์)');
   }
 }

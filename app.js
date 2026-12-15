@@ -84,9 +84,15 @@ window.addEventListener('DOMContentLoaded', () => {
     renderMaterialGroups();
     renderLaborGroups();
     initFloorPlan();
+    updateSavedFloorPlanBadge();
     initSignaturePad();
     updateAuthUI();
     updateOnlineStatus();
+    const verPill = el('app-version-pill');
+    if (verPill && typeof APP_VERSION !== 'undefined') {
+      verPill.textContent = `🏷️ ${APP_VERSION}`;
+    }
+
 
     const vCount = (safeGet('pr_visits', 0) || 0) + 1;
     safeSet('pr_visits', vCount);

@@ -159,6 +159,17 @@ function renderPanel() {
   }
 }
 
+
+function sendPanelToDocA4() {
+  renderPanel();
+  openDocModal('quotation');
+  if (el('doc-scope')) {
+    el('doc-scope').value = 'panel';
+    renderDocPreview();
+  }
+  showToast('🧰 ส่งสเปกตู้ไฟและวงจรย่อยเข้าเอกสาร A4 แล้ว');
+}
+
 function copyPanelLine() {
   const txt = `🧰 สเปกตู้เมนไฟฟ้า (PUROnG Electric Pro)\n• โหลดรวม: ${el('panel-total-watt').textContent}\n• เมนเบรกเกอร์: ${el('panel-main-mcb').textContent}\n• มิเตอร์: ${el('panel-meter').textContent} | สายเมน: ${el('panel-main-wire').textContent}`;
   copyTextSafe(txt, 'คัดลอกสเปกตู้เมนส่ง LINE แล้ว');
