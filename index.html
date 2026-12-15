@@ -6,102 +6,78 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PUROnG Pro" />
-  <title>PUROnG Electric Pro - ระบบคำนวณไฟฟ้า ประเมินราคา และใบเสนอราคา</title>
+  <meta name="apple-mobile-web-app-title" content="PUROnG Electric" />
+  <title>PUROnG Electric Pro — มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</title>
+  <link id="pwa-manifest" rel="manifest" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #f1f5f9; color: #0f172a; }
-    .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    * { font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: #f1f5f9; color: #0f172a; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
     .nav-safe { padding-bottom: env(safe-area-inset-bottom); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.25); }
-    }
-    .live-dot { animation: pulseDot 1.8s infinite ease-in-out; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
     @media print {
       body * { visibility: hidden !important; }
       #quotation-print-area, #quotation-print-area * { visibility: visible !important; }
       #quotation-print-area {
-        position: fixed !important; left: 0 !important; top: 0 !important;
-        width: 100% !important; background: #ffffff !important; color: #0f172a !important;
-        padding: 10mm !important; margin: 0 !important; box-shadow: none !important;
-        border: none !important; z-index: 99999 !important;
+        position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important;
+        background: #ffffff !important; color: #0f172a !important; padding: 10mm !important;
+        margin: 0 !important; box-shadow: none !important; border: none !important; z-index: 99999 !important;
       }
       .no-print { display: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="antialiased selection:bg-blue-600 selection:text-white">
 
-  <!-- Top Header -->
-  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md no-print">
-    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0 shadow">
-          <i data-lucide="zap" class="w-5 h-5 fill-slate-900"></i>
-        </div>
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-lg shrink-0 shadow">⚡</div>
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">PUROnG Electric Pro</h1>
-            <span id="net-badge" class="hidden sm:inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> พร้อมออฟไลน์
-            </span>
+            <span id="net-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">● พร้อมออฟไลน์</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</p>
         </div>
       </div>
-
-      <!-- Right Action Buttons + Live Active Users Counter at Far Right -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openQuotationModal('all')" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1 shadow-sm transition">
-          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">ใบเสนอราคา</span>
-        </button>
-        <button onclick="openBackupModal()" title="สำรอง / กู้คืนข้อมูล" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          <i data-lucide="database" class="w-4 h-4"></i>
-        </button>
-        <button id="btn-install-pwa" onclick="triggerInstallPWA()" title="ติดตั้งแอปลงหน้าจอ" class="hidden p-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
-        </button>
-
-        <!-- Active Users Badge (Far Right Corner) -->
-        <div id="live-users-badge" title="จำนวนผู้กำลังใช้งานระบบปัจจุบัน" class="flex items-center gap-1.5 bg-slate-800/95 border border-emerald-500/40 px-2.5 py-1.5 rounded-full shadow-inner ml-0.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot shrink-0"></span>
-          <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-          <span id="live-users-count" class="text-xs font-extrabold text-white tabular-nums tracking-tight">--</span>
-        </div>
+        <button onclick="openQuotationModal('all')" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs shadow transition">ใบเสนอราคา</button>
+        <button onclick="openBackupModal()" title="สำรอง/กู้คืนข้อมูล" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs">💾</button>
+        <button id="btn-install-pwa" onclick="triggerInstallPWA()" title="ติดตั้งแอปลงมือถือ" class="px-2 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">📲</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 pt-3 pb-safe no-print">
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-xl border border-slate-700 transition-all"></div>
 
-    <!-- ==================== TAB 1: QUICK CALCULATOR ==================== -->
-    <section id="tab-calc" class="tab-section space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="font-bold text-slate-800 flex items-center gap-1.5 text-base">
-            <i data-lucide="calculator" class="w-4 h-4 text-blue-600"></i> คำนวณโหลด & ขนาดอุปกรณ์
-          </h2>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-            <button id="btn-phase-1" onclick="setCalcPhase(1)" class="px-3 py-1 rounded-lg bg-blue-600 text-white shadow-sm transition">1 เฟส (220V)</button>
-            <button id="btn-phase-3" onclick="setCalcPhase(3)" class="px-3 py-1 rounded-lg text-slate-600 transition">3 เฟส (380V)</button>
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-3xl mx-auto px-3 pt-3 space-y-4 no-print">
+
+    <!-- ==================== TAB 1: คำนวณโหลด ==================== -->
+    <section id="tab-calc" class="tab-view space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="font-bold text-slate-800 text-base flex items-center gap-1.5">🔌 คำนวณโหลด &amp; ขนาดอุปกรณ์</h2>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="btn-phase-1" onclick="setPhase(1)" class="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm">1 เฟส (220V)</button>
+            <button id="btn-phase-3" onclick="setPhase(3)" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">3 เฟส (380V)</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ขนาดกำลังไฟฟ้า / กระแสโหลด</label>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-medium text-slate-600 mb-1">ขนาดกำลังไฟฟ้า / กระแสโหลด</label>
             <div class="flex gap-1.5">
-              <input id="calc-val" type="number" inputmode="decimal" value="3500" oninput="runQuickCalc()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-lg font-bold text-blue-700 focus:outline-none focus:border-blue-500" />
-              <select id="calc-unit" onchange="runQuickCalc()" class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-sm text-slate-700">
+              <input id="calc-val" type="number" step="any" value="3500" oninput="runCalc()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-blue-600 font-bold text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="calc-unit" onchange="runCalc()" class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-xs text-slate-700">
                 <option value="W">Watt (W)</option>
                 <option value="kW">kW</option>
                 <option value="A">Amp (A)</option>
@@ -109,403 +85,2123 @@
               </select>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Power Factor (PF)</label>
-              <select id="calc-pf" onchange="runQuickCalc()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
-                <option value="1.0">1.00 (น้ำอุ่น/ฮีตเตอร์)</option>
-                <option value="0.9">0.90 (แอร์อินเวอร์เตอร์)</option>
-                <option value="0.85" selected>0.85 (โหลดทั่วไป/มอเตอร์)</option>
-                <option value="0.8">0.80 (ปั๊มน้ำ/เครื่องจักร)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">วิธีเดินสายไฟ</label>
-              <select id="calc-install" onchange="runQuickCalc()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
-                <option value="conduit" selected>ร้อยท่อ PVC/EMT (กลุ่ม 2)</option>
-                <option value="air">เดินเกาะผนัง/ราง (กลุ่ม 5)</option>
-                <option value="underground">ฝังดิน NYY (กลุ่ม 7)</option>
-              </select>
-            </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Power Factor (PF)</label>
+            <select id="calc-pf" onchange="runCalc()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700">
+              <option value="1">1.00 (น้ำอุ่น/ฮีตเตอร์)</option>
+              <option value="0.85" selected>0.85 (โหลดทั่วไป/แอร์)</option>
+              <option value="0.8">0.80 (มอเตอร์/ปั๊มน้ำ)</option>
+              <option value="0.95">0.95 (EV Charger/LED)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-medium text-slate-600 mb-1">วิธีเดินสายไฟ (วสท.)</label>
+            <select id="calc-install" onchange="runCalc()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700">
+              <option value="conduit" selected>ร้อยท่อ PVC/EMT (กลุ่ม 2)</option>
+              <option value="clip">เดินเกาะผนัง VAF (กลุ่ม 1)</option>
+              <option value="underground">ฝังดิน NYY (กลุ่ม 5)</option>
+            </select>
           </div>
         </div>
 
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200/80 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
           <div>
-            <div class="text-xs font-bold text-amber-900">โหลดใช้งานต่อเนื่องเกิน 3 ชม. (เผื่อ 125% วสท.)</div>
+            <div class="text-xs font-semibold text-amber-900">โหลดใช้งานต่อเนื่องเกิน 3 ชม. (เผื่อ 125% วสท.)</div>
             <div class="text-[11px] text-amber-700">เช่น EV Charger, แอร์เปิดต่อเนื่อง, เครื่องทำน้ำร้อน</div>
           </div>
-          <input id="calc-cont" type="checkbox" onchange="runQuickCalc()" class="w-5 h-5 accent-amber-600 rounded" />
+          <input id="calc-cont" type="checkbox" onchange="runCalc()" class="w-5 h-5 accent-amber-600 rounded" />
         </label>
-      </div>
 
-      <!-- Result Card -->
-      <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-lg space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="text-xs text-blue-300 font-semibold">กระแสไฟฟ้าที่คำนวณได้ (Load Current)</div>
-            <div class="flex items-baseline gap-2 mt-0.5">
-              <span id="res-amp" class="text-3xl sm:text-4xl font-extrabold tracking-tight">15.91</span>
-              <span class="text-sm font-bold text-blue-300">Amp (A)</span>
+        <!-- RESULT CARD -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3.5 shadow-inner">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-xs text-sky-300 font-medium">กระแสไฟฟ้าที่คำนวณได้ (Load Current)</div>
+              <div class="flex items-baseline gap-2 mt-0.5">
+                <span id="res-amp" class="text-3xl sm:text-4xl font-bold tracking-tight">18.72</span>
+                <span class="text-sky-400 font-semibold text-sm">Amp (A)</span>
+              </div>
+              <div id="res-formula" class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-mono">3500W ÷ (220V × 0.85) = 18.72A</div>
             </div>
-            <div id="res-formula" class="inline-block mt-1 px-2 py-0.5 rounded bg-slate-800 text-[11px] text-slate-300 font-mono">3500W ÷ 220V = 15.91A</div>
+            <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl px-3.5 py-2 text-right shrink-0">
+              <div class="text-[10px] text-amber-300 font-medium">ลูกเบรกเกอร์ (MCB)</div>
+              <div id="res-mcb" class="text-2xl font-bold text-amber-400 leading-tight">20A</div>
+              <div id="res-pole" class="text-[10px] text-amber-200/80">1P / RCBO</div>
+            </div>
           </div>
-          <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl px-3 py-2 text-right shrink-0">
-            <div class="text-[11px] text-amber-300 font-semibold">ลูกเบรกเกอร์ (MCB)</div>
-            <div id="res-mcb" class="text-2xl font-extrabold text-amber-400">20A</div>
-            <div id="res-mcb-type" class="text-[10px] text-amber-200">1P / RCBO</div>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70">
-            <div class="text-[11px] text-slate-400">ขนาดสายไฟ (L/N)</div>
-            <div id="res-wire" class="text-base font-bold text-emerald-400 mt-0.5">2.5 sq.mm.</div>
-            <div id="res-wire-type" class="text-[10px] text-slate-400">IEC01 (THW)</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">ขนาดสายไฟ (L/N)</div>
+              <div id="res-wire" class="text-sm sm:text-base font-bold text-emerald-400 mt-0.5">2.5 sq.mm.</div>
+              <div id="res-wire-type" class="text-[10px] text-slate-400">IEC01 (THW)</div>
+            </div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">ขนาดสายดิน (G)</div>
+              <div id="res-gnd" class="text-sm sm:text-base font-bold text-amber-400 mt-0.5">2.5 sq.mm.</div>
+              <div class="text-[10px] text-slate-400">สายเขียว-เหลือง</div>
+            </div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
+              <div class="text-[10px] text-slate-400">ท่อร้อยสายแนะนำ</div>
+              <div id="res-pipe" class="text-sm sm:text-base font-bold text-sky-400 mt-0.5">1/2" (15mm)</div>
+              <div id="res-ampacity" class="text-[10px] text-slate-400">พิกัดสาย 21A</div>
+            </div>
           </div>
-          <div class="bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70">
-            <div class="text-[11px] text-slate-400">ขนาดสายดิน (G)</div>
-            <div id="res-ground" class="text-base font-bold text-amber-400 mt-0.5">2.5 sq.mm.</div>
-            <div class="text-[10px] text-slate-400">สายเขียว-เหลือง</div>
-          </div>
-          <div class="bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70">
-            <div class="text-[11px] text-slate-400">ท่อร้อยสายแนะนำ</div>
-            <div id="res-conduit" class="text-base font-bold text-sky-400 mt-0.5">1/2" (15mm)</div>
-            <div id="res-wire-cap" class="text-[10px] text-slate-400">พิกัดสาย 21A</div>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <button onclick="addCalcToPanel()" class="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold text-xs flex items-center justify-center gap-1 transition">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> เข้าตู้ไฟ/เมน
-          </button>
-          <button onclick="saveCalcToInventory()" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs flex items-center justify-center gap-1 transition">
-            <i data-lucide="archive" class="w-4 h-4"></i> เก็บเข้าคลัง
-          </button>
-          <button onclick="copyQuickCalcLine()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs flex items-center justify-center gap-1 transition">
-            <i data-lucide="copy" class="w-4 h-4"></i> คัดลอก LINE
-          </button>
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button onclick="sendCalcToPanel()" class="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow">+ เข้าตู้ไฟ/เมน</button>
+            <button onclick="sendCalcToCatalog()" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow">+ เก็บเข้าคลัง</button>
+            <button onclick="copyCalcLine()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition shadow">📋 คัดลอก LINE</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: PANEL / MAIN BREAKER ==================== -->
-    <section id="tab-panel" class="tab-section hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+    <!-- ==================== TAB 2: ตู้ไฟ / เบรกเกอร์เมน ==================== -->
+    <section id="tab-panel" class="tab-view hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="font-bold text-slate-800 flex items-center gap-1.5 text-base">
-            <i data-lucide="server" class="w-4 h-4 text-blue-600"></i> จัดโหลดตู้ไฟ & เบรกเกอร์เมน
-          </h2>
-          <div class="flex items-center gap-1.5">
-            <select id="panel-phase" onchange="renderPanel()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50">
+          <h2 class="font-bold text-slate-800 text-base">🧰 จัดโหลดตู้ไฟ &amp; เบรกเกอร์เมน</h2>
+          <div class="flex gap-1.5">
+            <select id="panel-phase" onchange="renderPanel()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50">
               <option value="1">ตู้ 1 เฟส (220V)</option>
               <option value="3">ตู้ 3 เฟส (380V)</option>
             </select>
-            <select id="panel-df" onchange="renderPanel()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-slate-50">
-              <option value="1.0">DF 100% (เต็มโหลด)</option>
-              <option value="0.8" selected>DF 80% (บ้านพักอาศัย)</option>
-              <option value="0.7">DF 70% (อาคารทั่วไป)</option>
+            <select id="panel-demand" onchange="renderPanel()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-slate-50">
+              <option value="0.7">Demand 70% (บ้านพัก)</option>
+              <option value="0.8">Demand 80% (อาคาร)</option>
+              <option value="1.0">Demand 100% (เต็มโหลด)</option>
             </select>
           </div>
         </div>
 
-        <!-- Summary Box -->
-        <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div class="bg-slate-800 p-2.5 rounded-lg">
-              <div class="text-[10px] text-slate-400">โหลดรวม (หลัง DF)</div>
-              <div id="panel-total-kw" class="text-base font-extrabold text-white">0.00 kW</div>
-              <div id="panel-total-amp" class="text-[11px] text-sky-400 font-semibold">0.0 A</div>
-            </div>
-            <div class="bg-slate-800 p-2.5 rounded-lg border border-amber-500/40">
-              <div class="text-[10px] text-amber-300">เมนเบรกเกอร์แนะนำ</div>
-              <div id="panel-main-mcb" class="text-base font-extrabold text-amber-400">50A (2P)</div>
-              <div id="panel-meter" class="text-[10px] text-slate-300">มิเตอร์ 15(45)A</div>
-            </div>
-            <div class="bg-slate-800 p-2.5 rounded-lg">
-              <div class="text-[10px] text-slate-400">สายเมนเข้าตู้ (THW)</div>
-              <div id="panel-main-wire" class="text-base font-extrabold text-emerald-400">16 sq.mm.</div>
-              <div id="panel-main-conduit" class="text-[10px] text-slate-300">ท่อ 3/4" (20mm)</div>
-            </div>
-            <div class="bg-slate-800 p-2.5 rounded-lg">
-              <div class="text-[10px] text-slate-400">สายหลักดิน (G)</div>
-              <div id="panel-ground-wire" class="text-base font-extrabold text-amber-300">10 sq.mm.</div>
-              <div class="text-[10px] text-slate-300">แท่งกราวด์ 2.4 ม.</div>
-            </div>
-          </div>
-
-          <!-- 3-Phase Balance Bar -->
-          <div id="panel-balance-box" class="hidden pt-1 border-t border-slate-700/80">
-            <div class="flex justify-between text-[11px] mb-1">
-              <span class="text-slate-300 font-semibold">สมดุลเฟส (Phase Balance L1 / L2 / L3)</span>
-              <span id="panel-imbalance" class="font-bold text-emerald-400">ต่างกัน 0%</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-              <div class="bg-red-500/20 border border-red-500/40 rounded py-1 text-red-300">L1: <span id="p-l1">0A</span></div>
-              <div class="bg-amber-500/20 border border-amber-500/40 rounded py-1 text-amber-300">L2: <span id="p-l2">0A</span></div>
-              <div class="bg-blue-500/20 border border-blue-500/40 rounded py-1 text-blue-300">L3: <span id="p-l3">0A</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Add Circuit Form -->
-        <div class="grid grid-cols-12 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-          <input id="cir-name" type="text" placeholder="ชื่อวงจร เช่น แอร์ห้องนอน 1" class="col-span-6 sm:col-span-5 px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
-          <input id="cir-watt" type="number" inputmode="decimal" placeholder="วัตต์ (W)" class="col-span-3 sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
-          <select id="cir-phase-assign" class="col-span-3 sm:col-span-2 px-1.5 py-2 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+        <!-- ADD CIRCUIT FORM -->
+        <div class="grid grid-cols-12 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <input id="cir-name" type="text" placeholder="ชื่อวงจร เช่น แอร์ห้องนอน 1, ปลั๊กชั้นล่าง" class="col-span-6 sm:col-span-5 px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
+          <input id="cir-watt" type="number" placeholder="วัตต์ (W)" class="col-span-3 sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
+          <select id="cir-mcb" class="col-span-3 sm:col-span-2 px-2 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+            <option value="10">MCB 10A</option>
+            <option value="16" selected>MCB 16A</option>
+            <option value="20">MCB 20A</option>
+            <option value="32">MCB 32A</option>
+            <option value="40">MCB 40A</option>
+            <option value="50">MCB 50A</option>
+          </select>
+          <select id="cir-phase-line" class="col-span-4 sm:col-span-1 px-1.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
             <option value="L1">L1</option>
             <option value="L2">L2</option>
             <option value="L3">L3</option>
           </select>
-          <button onclick="addCircuitItem()" class="col-span-12 sm:col-span-2 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มวงจร
-          </button>
+          <button onclick="addCircuit()" class="col-span-8 sm:col-span-2 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs">+ เพิ่มวงจร</button>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="importFromInventoryToPanel()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs flex items-center gap-1">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> ดึงโหลดจากคลังอุปกรณ์
-          </button>
-          <button onclick="copyPanelSpecLine()" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs flex items-center gap-1">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกสเปกตู้ไฟส่ง LINE
-          </button>
-          <button onclick="clearPanelCircuits()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs ml-auto">
-            ล้างวงจรทั้งหมด
-          </button>
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="importCatalogToPanel()" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">+ ดึงโหลดจากคลังอุปกรณ์</button>
+          <button onclick="clearCircuits()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold">ล้างวงจรทั้งหมด</button>
         </div>
 
-        <!-- Circuit List -->
-        <div id="panel-circuit-list" class="space-y-2"></div>
+        <div id="circuit-list" class="space-y-1.5"></div>
+
+        <!-- MAIN BREAKER SUMMARY -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400">โหลดรวมทั้งหมด / หลังคูณ Demand</div>
+              <div id="panel-total-watt" class="text-lg font-bold text-white">0 W (0.00 A)</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-amber-300">เมนเบรกเกอร์แนะนำ</div>
+              <div id="panel-main-mcb" class="text-2xl font-bold text-amber-400">50A (2P)</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="bg-slate-800 p-2.5 rounded-xl">
+              <div class="text-[10px] text-slate-400">มิเตอร์การไฟฟ้า</div>
+              <div id="panel-meter" class="font-bold text-sky-400 mt-0.5">15(45)A 1P</div>
+            </div>
+            <div class="bg-slate-800 p-2.5 rounded-xl">
+              <div class="text-[10px] text-slate-400">สายเมนเข้าตู้ (THW)</div>
+              <div id="panel-main-wire" class="font-bold text-emerald-400 mt-0.5">16 sq.mm.</div>
+            </div>
+            <div class="bg-slate-800 p-2.5 rounded-xl">
+              <div class="text-[10px] text-slate-400">สายหลักดิน (G)</div>
+              <div id="panel-gnd-wire" class="font-bold text-amber-400 mt-0.5">10 sq.mm.</div>
+            </div>
+          </div>
+          <div id="phase-balance-box" class="hidden bg-slate-800/80 p-2.5 rounded-xl border border-slate-700 text-xs space-y-1">
+            <div class="font-semibold text-sky-300">สมดุลเฟส (Phase Balance)</div>
+            <div id="phase-balance-bars" class="grid grid-cols-3 gap-2 text-[11px]"></div>
+          </div>
+          <button onclick="copyPanelLine()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs">📋 คัดลอกสเปกตู้เมนส่ง LINE</button>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 3: INVENTORY / PRODUCTS CATALOG ==================== -->
-    <section id="tab-inventory" class="tab-section hidden space-y-3">
-      <!-- Quick Appliance Presets (Grid Rows) -->
-      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 space-y-2.5">
+    <!-- ==================== TAB 3: รายการสินค้า / อุปกรณ์ ==================== -->
+    <section id="tab-catalog" class="tab-view hidden space-y-3">
+      <!-- PRESETS GRID -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i> เลือกเครื่องใช้ไฟฟ้าด่วน (PRESETS)
-          </h3>
-          <span class="text-[11px] text-slate-400">แตะเพื่อคำนวณหรือเพิ่มลงรายการ</span>
+          <h3 class="font-bold text-xs text-slate-700">⚡ เลือกเครื่องใช้ไฟฟ้าด่วน (PRESETS)</h3>
+          <span class="text-[11px] text-slate-400">แตะเพื่อคำนวณหรือเพิ่มลงคลัง</span>
         </div>
         <div id="presets-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-        <!-- Preset Action Bar -->
-        <div id="preset-action-bar" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2">
-          <div class="text-xs font-bold text-blue-900 truncate" id="selected-preset-label">เลือกแล้ว: -</div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="usePresetToCalc()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-xs">คำนวณไฟทันที</button>
-            <button onclick="usePresetToForm()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">เพิ่มลงรายการ</button>
+        <div id="preset-action-bar" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 flex-wrap">
+          <div id="preset-selected-label" class="text-xs font-bold text-blue-900"></div>
+          <div class="flex gap-1.5">
+            <button onclick="applyPresetToCalc()" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">คำนวณไฟทันที</button>
+            <button onclick="applyPresetToForm()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ เพิ่มลงรายการ</button>
           </div>
         </div>
       </div>
 
-      <!-- Free-form Product Add Form (Name & Info Only, No Brand Required) -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+      <!-- FREEFORM ADD PRODUCT FORM -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="font-bold text-slate-800 flex items-center gap-1.5 text-base">
-            <i data-lucide="package-plus" class="w-4 h-4 text-emerald-600"></i> บันทึกสินค้า / อุปกรณ์ไฟฟ้า
-          </h2>
-          <button onclick="toggleMarketCatalogDrawer()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center gap-1">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> เลือกสินค้ามาตรฐาน
-          </button>
+          <h2 id="cat-form-title" class="font-bold text-slate-800 text-base">📦 บันทึกสินค้า / อุปกรณ์ไฟฟ้า</h2>
+          <button onclick="toggleMarketPicker()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold">🛒 เลือกสินค้ามาตรฐาน</button>
         </div>
 
-        <!-- Market Standard Quick Drawer -->
-        <div id="market-catalog-drawer" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <!-- MARKET STANDARD PICKER -->
+        <div id="market-picker-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700">เลือกสินค้ามาตรฐานในตลาด (กรอกข้อมูลให้อัตโนมัติ)</span>
-            <button onclick="toggleMarketCatalogDrawer()" class="text-xs text-slate-400 hover:text-slate-600">ปิด</button>
+            <span class="text-xs font-bold text-slate-700">แตะเลือกรายการมาตรฐานในตลาด (ไม่ระบุยี่ห้อ)</span>
+            <button onclick="toggleMarketPicker()" class="text-xs text-slate-500">✕ ปิด</button>
           </div>
-          <div id="market-catalog-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1"></div>
+          <div id="market-picker-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto"></div>
         </div>
 
-        <input type="hidden" id="inv-edit-id" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อสินค้า / อุปกรณ์ *</label>
-            <input id="inv-name" type="text" placeholder="เช่น ลูกย่อย MCB 20A หรือ เครื่องทำน้ำอุ่น" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-500" />
+        <input type="hidden" id="cat-edit-id" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-7">
+            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อสินค้า / อุปกรณ์ *</label>
+            <input id="cat-name" type="text" placeholder="เช่น ลูกย่อย MCB 20A หรือ เครื่องทำน้ำอุ่น" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">หมวดหมู่</label>
-            <select id="inv-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-medium text-slate-600 mb-1">หมวดหมู่</label>
+            <select id="cat-group" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-medium">
               <option value="เครื่องใช้ไฟฟ้า / โหลด">เครื่องใช้ไฟฟ้า / โหลด</option>
-              <option value="เบรกเกอร์ / ตู้ไฟ">เบรกเกอร์ / ตู้ไฟ</option>
-              <option value="สายไฟ / ท่อร้อยสาย">สายไฟ / ท่อร้อยสาย</option>
+              <option value="เบรกเกอร์ลูกย่อย (MCB/RCBO)">เบรกเกอร์ลูกย่อย (MCB/RCBO)</option>
+              <option value="เบรกเกอร์เมน / ตู้ไฟ">เบรกเกอร์เมน / ตู้ไฟ</option>
+              <option value="สายไฟ">สายไฟ</option>
               <option value="ปลั๊ก / สวิตช์ / หลอดไฟ">ปลั๊ก / สวิตช์ / หลอดไฟ</option>
-              <option value="อุปกรณ์ทั่วไป / อื่นๆ">อุปกรณ์ทั่วไป / อื่นๆ</option>
+              <option value="ท่อร้อยสาย / อุปกรณ์ประกอบ">ท่อร้อยสาย / อุปกรณ์ประกอบ</option>
             </select>
           </div>
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-medium text-slate-600 mb-1">ข้อมูล / รายละเอียดสินค้า (อิสระ)</label>
+            <input id="cat-info" type="text" placeholder="เช่น ขนาด สี สเปก รุ่น หรือรายละเอียดเพิ่มเติม" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-medium text-slate-600 mb-1">สเปก (W / A / sq.mm.)</label>
+            <input id="cat-spec" type="text" placeholder="เช่น 3500W / 20A" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-medium text-slate-600 mb-1">กำลังไฟ (Watt)</label>
+            <input id="cat-watt" type="number" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-medium text-slate-600 mb-1">ราคา/หน่วย (บาท)</label>
+            <input id="cat-price" type="number" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-medium text-slate-600 mb-1">จำนวน</label>
+            <input id="cat-qty" type="number" value="1" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-xs font-medium text-slate-600 mb-1">หน่วยนับ</label>
+            <input id="cat-unit" type="text" value="ชิ้น" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          </div>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div class="col-span-2 sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ข้อมูล / รายละเอียดสินค้า</label>
-            <input id="inv-info" type="text" placeholder="เช่น 1P 6kA, สีขาว, ยาว 100 ม." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">สเปก (W / A / sq.mm.)</label>
-            <input id="inv-spec" type="text" placeholder="เช่น 3500W / 20A" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">กำลังไฟ (Watt)</label>
-            <input id="inv-watt" type="number" inputmode="decimal" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 items-end">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ราคา/หน่วย (บาท)</label>
-            <input id="inv-price" type="number" inputmode="decimal" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวน</label>
-            <input id="inv-qty" type="number" inputmode="numeric" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">หน่วยนับ</label>
-            <input id="inv-unit" type="text" value="ชิ้น" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-          </div>
-          <button onclick="saveInventoryItem()" class="col-span-3 sm:col-span-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition">
-            บันทึกอุปกรณ์
-          </button>
+        <div class="flex gap-2">
+          <input id="cat-note" type="text" placeholder="หมายเหตุ / สถานที่ติดตั้ง (ถ้ามี)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+          <button onclick="saveCatalogItem()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shrink-0 shadow">บันทึกอุปกรณ์</button>
+          <button id="btn-cancel-cat-edit" onclick="resetCatalogForm()" class="hidden px-3 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs">ยกเลิก</button>
         </div>
       </div>
 
-      <!-- Inventory List & Search -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-            <input id="inv-search" type="text" oninput="renderInventory()" placeholder="ค้นหาชื่อสินค้า, ข้อมูล, สเปก..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs" />
+      <!-- CATALOG LIST -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">คลังรายการสินค้าที่บันทึกไว้ (<span id="cat-count">0</span>)</h3>
+            <div class="text-xs text-emerald-700 font-semibold">มูลค่ารวมในคลัง: <span id="cat-total-val">0</span> บาท</div>
           </div>
-          <button onclick="copyInventoryLine()" class="px-3 py-2 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs shrink-0 flex items-center gap-1">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> ส่ง LINE
-          </button>
+          <button onclick="copyCatalogLine()" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-semibold text-xs">📋 คัดลอกทั้งหมดส่ง LINE</button>
         </div>
-
-        <div id="inv-summary-bar" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">
-          <span>รายการทั้งหมด: <span id="inv-count">0</span> รายการ</span>
-          <span>มูลค่ารวม: <span id="inv-total-val" class="text-emerald-700">0</span> ฿</span>
+        <div class="flex gap-2 flex-wrap">
+          <input id="cat-search" type="text" oninput="renderCatalog()" placeholder="🔍 ค้นหาชื่อสินค้า ข้อมูล หรือสเปก..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          <select id="cat-filter" onchange="renderCatalog()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50">
+            <option value="ALL">ทุกหมวดหมู่</option>
+            <option value="เครื่องใช้ไฟฟ้า / โหลด">เครื่องใช้ไฟฟ้า / โหลด</option>
+            <option value="เบรกเกอร์ลูกย่อย (MCB/RCBO)">เบรกเกอร์ลูกย่อย</option>
+            <option value="เบรกเกอร์เมน / ตู้ไฟ">เบรกเกอร์เมน / ตู้ไฟ</option>
+            <option value="สายไฟ">สายไฟ</option>
+            <option value="ปลั๊ก / สวิตช์ / หลอดไฟ">ปลั๊ก / สวิตช์ / หลอดไฟ</option>
+            <option value="ท่อร้อยสาย / อุปกรณ์ประกอบ">ท่อร้อยสาย / อุปกรณ์ประกอบ</option>
+          </select>
         </div>
-
-        <div id="inv-list" class="space-y-2"></div>
+        <div id="catalog-list" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: MATERIAL PRICES (GROUPED BY CATEGORY) ==================== -->
-    <section id="tab-materials" class="tab-section hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+    <!-- ==================== TAB 4: ราคาสินค้า (แยก 8 หมวด) ==================== -->
+    <section id="tab-material" class="tab-view hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="font-bold text-slate-800 flex items-center gap-1.5 text-base">
-            <i data-lucide="tags" class="w-4 h-4 text-indigo-600"></i> ราคาสินค้า & วัสดุไฟฟ้า (แยกหมวด)
-          </h2>
+          <div>
+            <h2 class="font-bold text-slate-800 text-base">🏷️ ประเมินราคาสินค้า / วัสดุอุปกรณ์</h2>
+            <p class="text-[11px] text-slate-500">แยกตามหมวดอุปกรณ์ 8 หมวด • แก้ไขราคาต่อหน่วยได้ทันที</p>
+          </div>
           <div class="flex gap-1.5">
-            <button onclick="openDefaultPriceManager('material')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1">
-              <i data-lucide="settings" class="w-3.5 h-3.5"></i> ตั้งค่าราคา
-            </button>
-            <button onclick="toggleAllMaterialGroups(true)" class="px-2 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs">ขยายหมด</button>
-            <button onclick="toggleAllMaterialGroups(false)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">ย่อหมด</button>
+            <button onclick="openRateEditor('material')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300">⚙️ ตั้งค่าราคา</button>
+            <button onclick="toggleAllGroups('material', true)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-[11px] text-slate-600">ขยาย</button>
+            <button onclick="toggleAllGroups('material', false)" class="px-2 py-1.5 rounded-lg bg-slate-100 text-[11px] text-slate-600">ย่อ</button>
           </div>
         </div>
 
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-          <input id="mat-search" type="text" oninput="renderMaterials()" placeholder="ค้นหาอุปกรณ์ เช่น ปลั๊ก, สวิตช์, หลอดไฟ, ตู้เมน, เบรกเกอร์, สายไฟ..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        </div>
+        <input id="mat-search" type="text" oninput="renderMaterialGroups()" placeholder="🔍 ค้นหาอุปกรณ์ เช่น ปลั๊ก, สวิตช์, หลอดไฟ, ตู้เมน, เบรกเกอร์, สายไฟ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
 
         <div id="material-groups-container" class="space-y-2.5"></div>
 
-        <!-- Material Quote Summary -->
-        <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
+        <!-- MATERIAL SUMMARY -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-2 text-xs">
             <div>
-              <div class="text-xs text-slate-400">ยอดรวมค่าวัสดุอุปกรณ์ที่เลือก</div>
-              <div class="text-2xl font-extrabold text-amber-400"><span id="mat-grand-total">0</span> <span class="text-sm font-normal text-slate-300">บาท</span></div>
+              <label class="text-slate-400 text-[11px]">ส่วนลดค่าสินค้า (บาท)</label>
+              <input id="mat-discount" type="number" value="0" oninput="updateMaterialSummary()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white font-semibold" />
             </div>
-            <label class="flex items-center gap-1.5 text-xs font-semibold bg-slate-800 px-2.5 py-1.5 rounded-lg cursor-pointer">
-              <input id="mat-vat" type="checkbox" onchange="renderMaterials()" class="accent-amber-400" /> รวม VAT 7%
-            </label>
+            <div class="flex flex-col justify-end">
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer">
+                <input id="mat-vat" type="checkbox" onchange="updateMaterialSummary()" class="w-4 h-4 accent-amber-400" />
+                <span>คิดภาษี VAT 7%</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex items-baseline justify-between border-t border-slate-700 pt-2.5">
+            <div>
+              <div class="text-xs text-slate-400">ยอดรวมค่าวัสดุอุปกรณ์ (<span id="mat-total-qty">0</span> รายการ)</div>
+              <div id="mat-grand-total" class="text-2xl font-bold text-amber-400">0 บาท</div>
+            </div>
+            <button onclick="resetSelectedQty('material')" class="text-xs text-rose-400 underline">ล้างจำนวน</button>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <button onclick="openQuotationModal('material')" class="py-2 px-2 rounded-lg bg-amber-400 text-slate-900 font-bold text-xs flex items-center justify-center gap-1">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ใบเสนอราคา PDF
-            </button>
-            <button onclick="copyMaterialQuoteLine()" class="py-2 px-2 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก LINE
-            </button>
-            <button onclick="resetSelectedQuantities('material')" class="py-2 px-2 rounded-lg bg-slate-700 text-slate-200 font-bold text-xs">
-              ล้างจำนวน
-            </button>
+            <button onclick="copyMaterialLine(false)" class="py-2.5 px-2 rounded-xl bg-amber-500 text-slate-950 font-semibold text-xs">📋 คัดลอกสินค้า</button>
+            <button onclick="copyMaterialLine(true)" class="py-2.5 px-2 rounded-xl bg-blue-600 text-white font-semibold text-xs">📋 สินค้า+ค่าแรง</button>
+            <button onclick="openQuotationModal('material')" class="py-2.5 px-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs">📄 ใบเสนอราคา</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 5: LABOR / INSTALLATION COST ==================== -->
-    <section id="tab-labor" class="tab-section hidden space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+    <!-- ==================== TAB 5: ค่าแรง / ติดตั้ง ==================== -->
+    <section id="tab-labor" class="tab-view hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="font-bold text-slate-800 flex items-center gap-1.5 text-base">
-            <i data-lucide="wrench" class="w-4 h-4 text-amber-600"></i> คำนวณค่าแรง / ค่าติดตั้ง
-          </h2>
+          <div>
+            <h2 class="font-bold text-slate-800 text-base">👷 คำนวณค่าแรง &amp; ค่าติดตั้ง</h2>
+            <p class="text-[11px] text-slate-500">แยกตามหมวดงานติดตั้ง • ปรับเรตราคาและสภาพหน้างานได้</p>
+          </div>
           <div class="flex gap-1.5">
-            <button onclick="openDefaultPriceManager('labor')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1">
-              <i data-lucide="settings" class="w-3.5 h-3.5"></i> ตั้งค่าเรตค่าแรง
-            </button>
-            <button onclick="syncLaborFromPanel()" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-bold text-xs flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> ดึงจากตู้ไฟ
-            </button>
+            <button onclick="openRateEditor('labor')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300">⚙️ เรตค่าแรง</button>
+            <button onclick="importPanelToLabor()" class="px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-semibold">+ ดึงจากตู้ไฟ</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">สภาพหน้างาน (ตัวคูณ)</label>
-            <select id="labor-multiplier" onchange="renderLabor()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
-              <option value="1.0">งานเดินลอย / ทั่วไป (×1.0)</option>
-              <option value="1.2">งานรีโนเวท / ฝ้าปิด (×1.2)</option>
+            <label class="text-[11px] text-slate-600 font-medium">สภาพหน้างาน (ตัวคูณ)</label>
+            <select id="labor-factor" onchange="updateLaborSummary()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+              <option value="1.0">งานทั่วไป / เดินลอย (×1.0)</option>
+              <option value="1.2">งานรีโนเวท / ซ่อมแซม (×1.2)</option>
               <option value="1.35">งานกรีดผนังฝังท่อ (×1.35)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ค่าเดินทาง / เหมาเพิ่ม (บาท)</label>
-            <input id="labor-extra" type="number" inputmode="decimal" value="0" oninput="renderLabor()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <label class="text-[11px] text-slate-600 font-medium">ค่าเดินทาง / เหมาเพิ่มเติม (บาท)</label>
+            <input id="labor-extra" type="number" value="0" oninput="updateLaborSummary()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold" />
           </div>
         </div>
 
         <div id="labor-groups-container" class="space-y-2.5"></div>
 
-        <!-- Labor Summary -->
-        <div class="bg-slate-900 text-white rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
+        <!-- LABOR SUMMARY -->
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+          <div class="flex items-baseline justify-between">
             <div>
-              <div class="text-xs text-slate-400">ยอดรวมค่าแรงติดตั้งสุทธิ</div>
-              <div class="text-2xl font-extrabold text-amber-400"><span id="labor-grand-total">0</span> <span class="text-sm font-normal text-slate-300">บาท</span></div>
+              <div class="text-xs text-slate-400">ยอดรวมค่าแรงติดตั้ง (<span id="lab-total-qty">0</span> จุด/รายการ)</div>
+              <div id="lab-grand-total" class="text-2xl font-bold text-emerald-400">0 บาท</div>
             </div>
-            <div class="text-right text-[11px] text-slate-300">
-              รวมวัสดุ+แรง: <span id="combined-mat-labor" class="font-bold text-emerald-400">0</span> ฿
-            </div>
+            <button onclick="resetSelectedQty('labor')" class="text-xs text-rose-400 underline">ล้างจำนวน</button>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="openQuotationModal('labor')" class="py-2 px-2 rounded-lg bg-amber-400 text-slate-900 font-bold text-xs flex items-center justify-center gap-1">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> ใบเสนอราคา PDF
-            </button>
-            <button onclick="copyLaborQuoteLine()" class="py-2 px-2 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center gap-1">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก LINE
-            </button>
-            <button onclick="resetSelectedQuantities('labor')" class="py-2 px-2 rounded-lg bg-slate-700 text-slate-200 font-bold text-xs">
-              ล้างจำนวน
-            </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyLaborLine()" class="py-2.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-semibold text-xs">📋 คัดลอกค่าแรงส่ง LINE</button>
+            <button onclick="openQuotationModal('labor')" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-semibold text-xs">📄 ใบเสนอราคา PDF</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TAB 6: VOLTAGE DROP / CONDUIT / SOLAR / ELECTRIC BILL ==================== -->
-    <section id="tab-tools" class="tab-section hidden space-y-3">
-      <!-- Sub-navigation Pills -->
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        <button id="subbtn-vdrop" onclick="switchToolSubTab('vdrop')" class="subtool-btn px-3 py-2 rounded-xl bg-blue-6
+    <!-- ==================== TAB 6: แรงดันตก / ตาราง / บิลค่าไฟ ==================== -->
+    <section id="tab-tools" class="tab-view hidden space-y-3">
+      <!-- SUB-TABS -->
+      <div class="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+        <button onclick="switchSubTool('vdrop')" id="sub-btn-vdrop" class="sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0">📉 แรงดันตก</button>
+        <button onclick="switchSubTool('bill')" id="sub-btn-bill" class="sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">🧾 บิลค่าไฟ (PEA/MEA)</button>
+        <button onclick="switchSubTool('conduit')" id="sub-btn-conduit" class="sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">🧵 ขนาดท่อ 40%</button>
+        <button onclick="switchSubTool('solar')" id="sub-btn-solar" class="sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">☀️ โซลาร์เซลล์</button>
+        <button onclick="switchSubTool('table')" id="sub-btn-table" class="sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 shrink-0">📊 ตาราง วสท.</button>
+      </div>
+
+      <!-- SUB 1: VOLTAGE DROP -->
+      <div id="sub-vdrop" class="sub-tool-view bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">📉 คำนวณแรงดันตกตามระยะทาง (Voltage Drop)</h2>
+          <p class="text-xs text-slate-500">มาตรฐาน วสท. กำหนดแรงดันตกในวงจรย่อยไม่เกิน 3% และรวมทั้งระบบไม่เกิน 5%</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="text-slate-600 font-medium">ระบบไฟฟ้า</label>
+            <select id="vd-phase" onchange="calcVDrop()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300">
+              <option value="1">1 เฟส (220V)</option>
+              <option value="3">3 เฟส (380V)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium">ขนาดสายไฟ (sq.mm.)</label>
+            <select id="vd-wire" onchange="calcVDrop()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300">
+              <option value="1.5">1.5 sq.mm.</option>
+              <option value="2.5" selected>2.5 sq.mm.</option>
+              <option value="4">4 sq.mm.</option>
+              <option value="6">6 sq.mm.</option>
+              <option value="10">10 sq.mm.</option>
+              <option value="16">16 sq.mm.</option>
+              <option value="25">25 sq.mm.</option>
+              <option value="35">35 sq.mm.</option>
+              <option value="50">50 sq.mm.</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium">กระแสโหลด (Amp)</label>
+            <input id="vd-amp" type="number" value="16" oninput="calcVDrop()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium">ระยะทางเดินสาย (เมตร)</label>
+            <input id="vd-dist" type="number" value="35" oninput="calcVDrop()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-400">แรงดันตกคร่อมสายไฟ (Voltage Drop)</div>
+              <div id="vd-result" class="text-2xl font-bold text-amber-400 mt-0.5">3.94% (8.67 V)</div>
+            </div>
+            <span id="vd-badge" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300">เกิน 3% (วงจรย่อย)</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-800">
+            <div>แรงดันปลายทางคงเหลือ: <span id="vd-end-volt" class="font-bold text-sky-400">211.3 V</span></div>
+            <div>ขนาดสายแนะนำ (≤ 3%): <span id="vd-rec-wire" class="font-bold text-emerald-400">4 sq.mm.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: ELECTRICITY BILL (PEA / MEA) -->
+      <div id="sub-bill" class="sub-tool-view hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">🧾 ตารางคำนวณค่าไฟตามมาตรฐานการไฟฟ้า (PEA / MEA)</h2>
+          <p class="text-xs text-slate-500">คำนวณอัตราก้าวหน้าแบบขั้นบันได เหมือนบิลค่าไฟจริง กฟภ. / กฟน.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div>
+            <label class="text-slate-600 font-medium">ประเภทผู้ใช้ไฟฟ้า</label>
+            <select id="bill-type" onchange="calcElectricBill()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-semibold bg-slate-50">
+              <option value="111">1.1.1 บ้านอยู่อาศัย (ไม่เกิน 150 หน่วย/เดือน)</option>
+              <option value="112" selected>1.1.2 บ้านอยู่อาศัย (เกิน 150 หน่วย/เดือน)</option>
+              <option value="12tou">1.2 บ้านอยู่อาศัย อัตรา TOU (On/Off Peak)</option>
+              <option value="2">ประเภท 2 กิจการขนาดเล็ก (&lt; 12 kV)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium">วิธีกรอกหน่วยไฟฟ้า</label>
+            <select id="bill-input-mode" onchange="toggleBillMode()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-semibold bg-slate-50">
+              <option value="direct">กรอกจำนวนหน่วย (kWh) โดยตรง</option>
+              <option value="meter">กรอกเลขมิเตอร์ (ครั้งก่อน - ครั้งหลัง)</option>
+              <option value="appliances">คำนวณจากเครื่องใช้ไฟฟ้า (วัตต์ × ชม.)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MODE A: DIRECT UNITS -->
+        <div id="bill-mode-direct" class="space-y-2">
+          <div class="flex gap-2 items-center">
+            <input id="bill-units" type="number" value="350" oninput="calcElectricBill()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-base font-bold text-blue-600" />
+            <button onclick="setBillUnits(120)" class="px-2.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold shrink-0">120 หน่วย</button>
+            <button onclick="setBillUnits(350)" class="px-2.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold shrink-0">350 หน่วย</button>
+            <button onclick="setBillUnits(650)" class="px-2.5 py-2 rounded-xl bg-slate-100 text-xs font-semibold shrink-0">650 หน่วย</button>
+          </div>
+        </div>
+
+        <!-- MODE B: METER READING -->
+        <div id="bill-mode-meter" class="hidden grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="text-slate-600">เลขมิเตอร์ครั้งก่อน</label>
+            <input id="bill-m-prev" type="number" value="12450" oninput="calcElectricBill()" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="text-slate-600">เลขมิเตอร์ครั้งหลัง</label>
+            <input id="bill-m-curr" type="number" value="12820" oninput="calcElectricBill()" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+
+        <!-- MODE C: APPLIANCES -->
+        <div id="bill-mode-appliances" class="hidden space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <span class="text-xs font-bold text-slate-700">รายการเครื่องใช้ไฟฟ้าที่คำนวณ</span>
+            <div class="flex gap-1.5">
+              <button onclick="addBillApplianceRow('แอร์ 12,000 BTU', 1000, 1, 8, 30)" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[11px]">+ แอร์</button>
+              <button onclick="addBillApplianceRow('น้ำอุ่น 3500W', 3500, 1, 0.5, 30)" class="px-2 py-1 rounded-lg bg-amber-600 text-white text-[11px]">+ น้ำอุ่น</button>
+              <button onclick="importPanelToBill()" class="px-2 py-1 rounded-lg bg-emerald-600 text-white text-[11px]">+ ดึงจากตู้ไฟ</button>
+            </div>
+          </div>
+          <div id="bill-app-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- TOU SLIDER -->
+        <div id="bill-tou-box" class="hidden bg-indigo-50 p-2.5 rounded-xl border border-indigo-200 text-xs space-y-1">
+          <div class="flex justify-between font-semibold text-indigo-900">
+            <span>สัดส่วนใช้ไฟช่วง On-Peak (09:00-22:00 จ.-ศ.): <span id="tou-on-pct">45</span>%</span>
+            <span>Off-Peak: <span id="tou-off-pct">55</span>%</span>
+          </div>
+          <input id="bill-tou-ratio" type="range" min="0" max="100" value="45" oninput="calcElectricBill()" class="w-full accent-indigo-600" />
+        </div>
+
+        <!-- FT & VAT -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <label class="text-slate-600 font-medium">ค่า Ft (บาท/หน่วย)</label>
+            <input id="bill-ft" type="number" step="0.0001" value="0.3972" oninput="calcElectricBill()" class="w-full mt-1 px-2.5 py-1.5 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <input id="bill-vat" type="checkbox" checked onchange="calcElectricBill()" class="w-4 h-4 accent-blue-600" />
+              <span class="font-medium text-slate-700">รวม VAT 7%</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- BILL STATEMENT TABLE -->
+        <div class="border border-slate-300 rounded-2xl overflow-hidden text-xs">
+          <div class="bg-slate-900 text-white px-3.5 py-2.5 flex items-center justify-between">
+            <span class="font-bold">ใบแจ้งค่าไฟฟ้าจำลอง (PEA / MEA)</span>
+            <span id="bill-total-units-badge" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">350 หน่วย</span>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-600 text-[11px] border-b border-slate-200">
+              <tr>
+                <th class="py-2 px-3">รายการ / อัตราขั้นบันได</th>
+                <th class="py-2 px-2 text-right">หน่วย</th>
+                <th class="py-2 px-2 text-right">อัตรา</th>
+                <th class="py-2 px-3 text-right">จำนวนเงิน (฿)</th>
+              </tr>
+            </thead>
+            <tbody id="bill-table-body" class="divide-y divide-slate-100 text-[11px]"></tbody>
+            <tfoot class="bg-slate-50 font-semibold border-t border-slate-300">
+              <tr>
+                <td colspan="3" class="py-1.5 px-3 text-slate-600">ค่าพลังงานไฟฟ้าฐาน + ค่าบริการรายเดือน</td>
+                <td id="bill-sub-base" class="py-1.5 px-3 text-right">0.00</td>
+              </tr>
+              <tr>
+                <td colspan="3" class="py-1.5 px-3 text-slate-600">ค่าไฟฟ้าผันแปร (Ft)</td>
+                <td id="bill-sub-ft" class="py-1.5 px-3 text-right">0.00</td>
+              </tr>
+              <tr>
+                <td colspan="3" class="py-1.5 px-3 text-slate-600">ภาษีมูลค่าเพิ่ม (VAT 7%)</td>
+                <td id="bill-sub-vat" class="py-1.5 px-3 text-right">0.00</td>
+              </tr>
+              <tr class="bg-amber-50 text-slate-950 text-sm font-bold border-t border-amber-200">
+                <td colspan="3" class="py-2.5 px-3">รวมเงินที่ต้องชำระทั้งสิ้น (เฉลี่ย <span id="bill-avg-unit">0.00</span> ฿/หน่วย)</td>
+                <td id="bill-grand-total" class="py-2.5 px-3 text-right text-blue-700">0.00 ฿</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <button onclick="copyBillLine()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs">📋 คัดลอกตารางบิลค่าไฟส่ง LINE</button>
+      </div>
+
+      <!-- SUB 3: CONDUIT SIZING 40% -->
+      <div id="sub-conduit" class="sub-tool-view hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">🧵 คำนวณขนาดท่อร้อยสายไฟ (เกณฑ์เติมสาย 40% วสท.)</h2>
+          <p class="text-xs text-slate-500">เลือกจำนวนสายไฟ THW แต่ละขนาดที่ร้อยรวมในท่อเดียวกัน</p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 1.5 sq.mm.</label>
+            <input id="c-w-15" type="number" value="0" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 2.5 sq.mm.</label>
+            <input id="c-w-25" type="number" value="3" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 4 sq.mm.</label>
+            <input id="c-w-4" type="number" value="2" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 6 sq.mm.</label>
+            <input id="c-w-6" type="number" value="0" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 10 sq.mm.</label>
+            <input id="c-w-10" type="number" value="0" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 16 sq.mm.</label>
+            <input id="c-w-16" type="number" value="0" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">THW 25 sq.mm.</label>
+            <input id="c-w-25m" type="number" value="0" min="0" oninput="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-bold" />
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <label class="font-semibold text-slate-700">ชนิดท่อ</label>
+            <select id="c-pipe-type" onchange="calcConduit()" class="w-full mt-1 px-2 py-1.5 rounded-lg border border-slate-300 font-semibold">
+              <option value="PVC">ท่อ PVC (Class 8.5)</option>
+              <option value="EMT">ท่อเหล็ก EMT</option>
+            </select>
+          </div>
+        </div>
+        <div class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-400">พื้นที่หน้าตัดสายรวม: <span id="conduit-area" class="text-white font-semibold">0 mm²</span></div>
+            <div class="text-xs text-slate-400 mt-0.5">พื้นที่ท่อ 40% ขั้นต่ำ: <span id="conduit-req-area" class="text-sky-400 font-semibold">0 mm²</span></div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-amber-300">ขนาดท่อแนะนำ</div>
+            <div id="conduit-result" class="text-2xl font-bold text-amber-400">3/4" (20mm)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 4: SOLAR ROOFTOP -->
+      <div id="sub-solar" class="sub-tool-view hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">☀️ ประเมินระบบโซลาร์เซลล์ (Solar Rooftop)</h2>
+          <p class="text-xs text-slate-500">คำนวณขนาดระบบ จำนวนแผง อินเวอร์เตอร์ และระยะเวลาคืนทุน</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <div>
+            <label class="text-slate-600 font-medium">ค่าไฟ/เดือน (บาท)</label>
+            <input id="sol-bill" type="number" value="4500" oninput="calcSolar()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium">ขนาดแผง (Watt)</label>
+            <select id="sol-panel-w" onchange="calcSolar()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-semibold">
+              <option value="550" selected>550 W</option>
+              <option value="580">580 W</option>
+              <option value="600">600 W</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-600 font-medium">ใช้ไฟกลางวัน (%)</label>
+            <input id="sol-day-pct" type="number" value="70" min="10" max="100" oninput="calcSolar()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 font-bold" />
+          </div>
+        </div>
+        <div class="bg-slate-900 text-white rounded-2xl p-4 grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <div class="text-slate-400">ขนาดระบบที่เหมาะสม</div>
+            <div id="sol-kwp" class="text-xl font-bold text-amber-400">5.50 kWp (10 แผง)</div>
+          </div>
+          <div>
+            <div class="text-slate-400">ประหยัดค่าไฟโดยประมาณ</div>
+            <div id="sol-save" class="text-xl font-bold text-emerald-400">3,150 ฿/เดือน</div>
+          </div>
+          <div>
+            <div class="text-slate-400">อินเวอร์เตอร์ / เบรกเกอร์ AC</div>
+            <div id="sol-inv" class="font-bold text-sky-400 mt-0.5">5 kW (1P) / MCB 32A</div>
+          </div>
+          <div>
+            <div class="text-slate-400">งบลงทุนเฉลี่ย / คืนทุน</div>
+            <div id="sol-roi" class="font-bold text-white mt-0.5">~145,000 ฿ (3.8 ปี)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 5: EIT STANDARD TABLE -->
+      <div id="sub-table" class="sub-tool-view hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h2 class="font-bold text-slate-800 text-base">📊 ตารางพิกัดกระแสสายไฟและเบรกเกอร์ (มาตรฐาน วสท.)</h2>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th class="p-2.5">ขนาดสาย (sq.mm.)</th>
+                <th class="p-2.5">ร้อยท่อ (กลุ่ม 2)</th>
+                <th class="p-2.5">เดินเกาะผนัง (กลุ่ม 1)</th>
+                <th class="p-2.5">เบรกเกอร์สูงสุด</th>
+                <th class="p-2.5">ท่อร้อยสาย (3 เส้น)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="p-2 font-bold">1.5</td><td class="p-2">15 A</td><td class="p-2">18 A</td><td class="p-2 text-blue-600 font-semibold">10A - 16A</td><td class="p-2">1/2" (15mm)</td></tr>
+              <tr><td class="p-2 font-bold">2.5</td><td class="p-2">21 A</td><td class="p-2">24 A</td><td class="p-2 text-blue-600 font-semibold">16A - 20A</td><td class="p-2">1/2" (15mm)</td></tr>
+              <tr><td class="p-2 font-bold">4.0</td><td class="p-2">28 A</td><td class="p-2">32 A</td><td class="p-2 text-blue-600 font-semibold">25A - 32A</td><td class="p-2">3/4" (20mm)</td></tr>
+              <tr><td class="p-2 font-bold">6.0</td><td class="p-2">36 A</td><td class="p-2">41 A</td><td class="p-2 text-blue-600 font-semibold">32A - 40A</td><td class="p-2">3/4" (20mm)</td></tr>
+              <tr><td class="p-2 font-bold">10.0</td><td class="p-2">50 A</td><td class="p-2">57 A</td><td class="p-2 text-blue-600 font-semibold">40A - 50A</td><td class="p-2">1" (25mm)</td></tr>
+              <tr><td class="p-2 font-bold">16.0</td><td class="p-2">66 A</td><td class="p-2">76 A</td><td class="p-2 text-blue-600 font-semibold">63A</td><td class="p-2">1" (25mm)</td></tr>
+              <tr><td class="p-2 font-bold">25.0</td><td class="p-2">88 A</td><td class="p-2">101 A</td><td class="p-2 text-blue-600 font-semibold">80A - 100A</td><td class="p-2">1-1/4" (32mm)</td></tr>
+              <tr><td class="p-2 font-bold">35.0</td><td class="p-2">109 A</td><td class="p-2">125 A</td><td class="p-2 text-blue-600 font-semibold">100A - 125A</td><td class="p-2">1-1/2" (40mm)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION (6 TABS) ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg nav-safe no-print">
+    <div class="max-w-3xl mx-auto grid grid-cols-6 text-center">
+      <button onclick="switchTab('calc')" id="nav-calc" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-blue-600 font-bold">
+        <span class="text-base leading-none">⚡</span>
+        <span class="text-[10px] mt-1 leading-tight">คำนวณโหลด</span>
+      </button>
+      <button onclick="switchTab('panel')" id="nav-panel" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-base leading-none">🧰</span>
+        <span class="text-[10px] mt-1 leading-tight">ตู้ไฟ/เมน</span>
+      </button>
+      <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-base leading-none">📦</span>
+        <span class="text-[10px] mt-1 leading-tight">สินค้า/อุปกรณ์</span>
+      </button>
+      <button onclick="switchTab('material')" id="nav-material" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-base leading-none">🏷️</span>
+        <span class="text-[10px] mt-1 leading-tight">ราคาสินค้า</span>
+      </button>
+      <button onclick="switchTab('labor')" id="nav-labor" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-base leading-none">👷</span>
+        <span class="text-[10px] mt-1 leading-tight">ค่าแรง/ติดตั้ง</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
+        <span class="text-base leading-none">📉</span>
+        <span class="text-[10px] mt-1 leading-tight">แรงดันตก/บิล</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: QUOTATION PDF A4 BUILDER ==================== -->
+  <div id="quotation-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-2 sm:p-4">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between no-print">
+        <h3 class="font-bold text-sm">📄 สร้างใบเสนอราคา PDF (A4) &amp; โปรไฟล์ผู้เสนอราคา</h3>
+        <button onclick="closeQuotationModal()" class="text-slate-300 hover:text-white text-sm font-bold px-2">✕ ปิด</button>
+      </div>
+
+      <!-- SETTINGS & PROFILE -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 space-y-3 text-xs no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="font-semibold text-slate-700">รูปแบบใบเสนอราคา</label>
+            <select id="qt-mode" onchange="renderQuotationPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="all">รวมค่าวัสดุอุปกรณ์ + ค่าแรงติดตั้ง</option>
+              <option value="material">เฉพาะค่าวัสดุอุปกรณ์</option>
+              <option value="labor">เฉพาะค่าแรงติดตั้ง</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">เลขที่เอกสาร</label>
+            <input id="qt-doc-no" type="text" oninput="renderQuotationPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-mono" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700">ชื่อลูกค้า / โครงการ</label>
+            <input id="qt-cust-name" type="text" placeholder="ระบุชื่อลูกค้าหรือหน้างาน" oninput="renderQuotationPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white" />
+          </div>
+        </div>
+
+        <details class="bg-white p-3 rounded-xl border border-slate-200">
+          <summary class="font-bold text-slate-800 cursor-pointer">⚙️ ตั้งค่าข้อมูลร้าน, โลโก้, ชื่อผู้เสนอราคาแยก &amp; ลายเซ็น</summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+            <div>
+              <label class="text-slate-600">ชื่อร้าน / บริษัท</label>
+              <input id="prof-shop" type="text" oninput="saveProfileAndPreview()" placeholder="เช่น PUROnG Electric Service" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="text-slate-600">เบอร์โทร / ไลน์ร้าน</label>
+              <input id="prof-phone" type="text" oninput="saveProfileAndPreview()" placeholder="08x-xxx-xxxx" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-slate-600">ที่อยู่ร้าน / เลขผู้เสียภาษี</label>
+              <input id="prof-addr" type="text" oninput="saveProfileAndPreview()" placeholder="ที่อยู่สำนักงานหรือร้านค้า" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="text-slate-600 font-semibold text-blue-700">ชื่อพนักงาน / ผู้เสนอราคา (แยกจากชื่อร้าน)</label>
+              <input id="prof-signer" type="text" oninput="saveProfileAndPreview()" placeholder="เช่น นายสมชาย ใจดี (ช่างผู้ดูแลงาน)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-blue-300 bg-blue-50/30" />
+            </div>
+            <div>
+              <label class="text-slate-600 font-semibold text-blue-700">ตำแหน่ง / เบอร์ติดต่อผู้เสนอราคา</label>
+              <input id="prof-signer-role" type="text" oninput="saveProfileAndPreview()" placeholder="เช่น หัวหน้าทีมช่าง โทร. 08x-xxx-xxxx" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-blue-300 bg-blue-50/30" />
+            </div>
+            <div>
+              <label class="text-slate-600">อัปโหลดโลโก้ร้าน (รูปภาพ)</label>
+              <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full mt-1 text-[11px]" />
+              <button onclick="clearLogo()" class="text-[11px] text-rose-600 underline mt-1">ลบโลโก้</button>
+            </div>
+            <div>
+              <label class="text-slate-600">เซ็นชื่อผู้เสนอราคา (ใช้นิ้วหรือเมาส์วาด)</label>
+              <canvas id="sig-canvas" width="240" height="80" class="mt-1 border border-slate-300 rounded-lg bg-slate-50 touch-none cursor-crosshair"></canvas>
+              <div class="flex gap-2 mt-1">
+                <button onclick="clearSignature()" class="text-[11px] text-rose-600 underline">ล้างลายเซ็น</button>
+                <span class="text-[10px] text-slate-400">บันทึกอัตโนมัติ</span>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="flex gap-2 flex-wrap">
+          <button onclick="window.print()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow">🖨️ พิมพ์ / บันทึกเป็น PDF (A4)</button>
+          <button onclick="saveQuotationHistory()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs">💾 บันทึกประวัติ</button>
+          <button onclick="copyQuotationText()" class="py-2.5 px-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">📋 คัดลอก LINE</button>
+        </div>
+      </div>
+
+      <!-- A4 PREVIEW AREA -->
+      <div id="quotation-print-area" class="p-6 bg-white text-slate-900 space-y-4 text-xs">
+        <div class="flex items-start justify-between border-b-2 border-slate-900 pb-3 gap-4">
+          <div class="flex items-center gap-3">
+            <img id="qt-logo-img" src="" alt="Logo" class="hidden w-14 h-14 object-contain rounded-lg border border-slate-200" />
+            <div>
+              <div id="qt-view-shop" class="text-lg font-bold text-slate-900">PUROnG Electric Service</div>
+              <div id="qt-view-addr" class="text-[11px] text-slate-600">บริการติดตั้ง ซ่อมแซม และออกแบบระบบไฟฟ้าตามมาตรฐาน วสท.</div>
+              <div id="qt-view-phone" class="text-[11px] text-slate-600"></div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-base font-bold text-blue-800">ใบเสนอราคา / QUOTATION</div>
+            <div class="text-[11px] text-slate-600">เลขที่: <span id="qt-view-no" class="font-bold"></span></div>
+            <div class="text-[11px] text-slate-600">วันที่: <span id="qt-view-date"></span></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex justify-between">
+          <div><span class="text-slate-500">เรียนลูกค้า / โครงการ:</span> <span id="qt-view-cust" class="font-bold">ลูกค้าทั่วไป</span></div>
+          <div><span class="text-slate-500">ประเภทงาน:</span> <span id="qt-view-type" class="font-semibold">วัสดุอุปกรณ์และค่าแรงติดตั้ง</span></div>
+        </div>
+
+        <table class="w-full border-collapse border border-slate-300 text-[11px]">
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th class="border border-slate-300 p-2 w-10 text-center">ลำดับ</th>
+              <th class="border border-slate-300 p-2 text-left">รายการวัสดุอุปกรณ์ / งานติดตั้ง</th>
+              <th class="border border-slate-300 p-2 w-16 text-center">จำนวน</th>
+              <th class="border border-slate-300 p-2 w-20 text-right">ราคา/หน่วย</th>
+              <th class="border border-slate-300 p-2 w-24 text-right">รวมเงิน (บาท)</th>
+            </tr>
+          </thead>
+          <tbody id="qt-table-body"></tbody>
+          <tfoot id="qt-table-foot" class="bg-slate-50 font-semibold"></tfoot>
+        </table>
+
+        <div class="grid grid-cols-2 gap-6 pt-6 text-center text-[11px]">
+          <div class="space-y-1">
+            <div class="h-14 flex items-end justify-center">
+              <img id="qt-sig-img" src="" alt="Signature" class="hidden max-h-14 object-contain" />
+            </div>
+            <div class="border-t border-slate-400 pt-1 font-semibold" id="qt-view-signer">( ผู้เสนอราคา )</div>
+            <div class="text-slate-500" id="qt-view-signer-role">ผู้เสนอราคา / ตัวแทนร้าน</div>
+          </div>
+          <div class="space-y-1">
+            <div class="h-14"></div>
+            <div class="border-t border-slate-400 pt-1 font-semibold">( .................................................... )</div>
+            <div class="text-slate-500">ผู้อนุมัติสั่งจ้าง / ลูกค้า</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: RATE EDITOR ==================== -->
+  <div id="rate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-3">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 id="rate-modal-title" class="font-bold text-sm">⚙️ ตั้งค่าราคาเริ่มต้น</h3>
+        <button onclick="closeRateModal()" class="text-xs font-bold px-2">✕ ปิด</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex justify-between items-center flex-wrap gap-2">
+          <button onclick="addNewRateItem()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold">+ เพิ่มรายการใหม่</button>
+          <button onclick="resetDefaultRates()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-semibold">คืนค่าราคากลางเริ่มต้น</button>
+        </div>
+        <div id="rate-editor-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SELECTIVE BACKUP / IMPORT ==================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm overflow-y-auto p-3">
+    <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="font-bold text-sm">💾 สำรอง &amp; นำเข้าข้อมูล (เลือกหมวดหมู่ได้)</h3>
+        <button onclick="closeBackupModal()" class="text-xs font-bold px-2">✕ ปิด</button>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs">
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl space-y-2">
+          <div class="font-bold text-blue-900">1. ส่งออกข้อมูล (Export) เพื่อสำรองหรือส่งให้ทีมงาน</div>
+          <div class="flex gap-2">
+            <button onclick="exportDataJSON()" class="flex-1 py-2 px-3 rounded-xl bg-blue-600 text-white font-semibold">⬇️ ดาวน์โหลดไฟล์ .json</button>
+            <button onclick="copyBackupCode()" class="flex-1 py-2 px-3 rounded-xl bg-slate-800 text-white font-semibold">📋 คัดลอกรหัสส่ง LINE</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2.5">
+          <div class="font-bold text-slate-800">2. เลือกหมวดหมู่ที่ต้องการนำเข้า (Selective Import)</div>
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="imp-chk-rates" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+              <span>ราคากลางสินค้า (8 หมวด) และเรตค่าแรงติดตั้ง</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="imp-chk-catalog" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+              <span>คลังรายการสินค้า / อุปกรณ์ที่บันทึกไว้</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="imp-chk-panel" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+              <span>รายการวงจรตู้ไฟ และประวัติใบเสนอราคา</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-amber-800 font-medium">
+              <input id="imp-chk-profile" type="checkbox" class="w-4 h-4 accent-amber-600" />
+              <span>ข้อมูลร้าน โลโก้ และลายเซ็นผู้เสนอราคา (ไม่ติ๊ก = คงข้อมูลเดิมของเครื่องนี้ไว้)</span>
+            </label>
+          </div>
+
+          <div class="pt-1">
+            <label class="block text-slate-600 mb-1">เลือกไฟล์สำรอง (.json):</label>
+            <input type="file" accept=".json" onchange="previewImportFile(event)" class="w-full text-xs" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">หรือวางรหัสข้อความที่คัดลอกจาก LINE:</label>
+            <textarea id="imp-text-code" rows="2" oninput="previewImportText()" placeholder="วางโค้ดข้อมูลที่นี่..." class="w-full p-2 rounded-xl border border-slate-300 font-mono text-[11px]"></textarea>
+          </div>
+          <div id="imp-preview-box" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium"></div>
+          <button onclick="confirmSelectiveImport()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">✅ ยืนยันนำเข้าข้อมูลตามหมวดที่ติ๊กเลือก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== PWA MANIFEST & SERVICE WORKER ====================
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0f172a"/><path d="M292 64L128 288h128l-36 160 164-224H256l36-160z" fill="#fbbf24"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
+      document.getElementById('apple-touch-icon').href = iconUrl;
+      const manifest = {
+        name: 'PUROnG Electric Pro',
+        short_name: 'PUROnG Elec',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(mBlob);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE = 'purong-elec-v1';
+          self.addEventListener('install', e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']).catch(() => {})));
+            self.skipWaiting();
+          });
+          self.addEventListener('fetch', e => {
+            e.respondWith(fetch(e.request).then(r => {
+              const copy = r.clone();
+              caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+              return r;
+            }).catch(() => caches.match(e.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    function triggerInstallPWA() {
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+      else { alert('วิธีติดตั้งลงหน้าจอมือถือ:\n• Android (Chrome): กดจุด 3 จุดมุมขวาบน > "เพิ่มลงในหน้าจอหลัก"\n• iPhone (Safari): กดปุ่มแชร์ด้านล่าง > "เพิ่มไปยังหน้าจอโฮม"'); }
+    }
+    function updateOnlineStatus() {
+      const badge = document.getElementById('net-badge');
+      if (navigator.onLine) {
+        badge.textContent = '● พร้อมออฟไลน์';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium';
+      } else {
+        badge.textContent = '● โหมดออฟไลน์';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium';
+      }
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    // ==================== DEFAULT DATA (NO BRANDS) ====================
+    const PRESETS = [
+      { name: 'น้ำอุ่น 3500W', watt: 3500, pf: 1.0, phase: 1, cont: false },
+      { name: 'น้ำอุ่น 4500W', watt: 4500, pf: 1.0, phase: 1, cont: false },
+      { name: 'น้ำร้อน 6000W', watt: 6000, pf: 1.0, phase: 1, cont: true },
+      { name: 'แอร์ 12,000 BTU', watt: 1100, pf: 0.85, phase: 1, cont: true },
+      { name: 'แอร์ 18,000 BTU', watt: 1650, pf: 0.85, phase: 1, cont: true },
+      { name: 'แอร์ 24,000 BTU', watt: 2200, pf: 0.85, phase: 1, cont: true },
+      { name: 'EV Charger 7.4kW', watt: 7400, pf: 0.95, phase: 1, cont: true },
+      { name: 'EV Charger 22kW (3P)', watt: 22000, pf: 0.95, phase: 3, cont: true },
+      { name: 'เตาแม่เหล็กไฟฟ้า', watt: 2200, pf: 0.95, phase: 1, cont: false }
+    ];
+
+    const DEFAULT_MATERIALS = [
+      // หมวดปลั๊ก
+      { id: 'm1', group: 'หมวดปลั๊ก', name: 'เต้ารับคู่มีกราวด์ 16A 250V', price: 135, unit: 'ชุด', qty: 0 },
+      { id: 'm2', group: 'หมวดปลั๊ก', name: 'เต้ารับคู่มีกราวด์ + ม่านนิรภัย', price: 165, unit: 'ชุด', qty: 0 },
+      { id: 'm3', group: 'หมวดปลั๊ก', name: 'เต้ารับเดี่ยวมีกราวด์ 16A', price: 90, unit: 'ชุด', qty: 0 },
+      { id: 'm4', group: 'หมวดปลั๊ก', name: 'ชุดปลั๊กกราวด์คู่ + หน้ากาก + บ็อกซ์ลอย', price: 185, unit: 'ชุด', qty: 0 },
+      // หมวดสวิตช์
+      { id: 'm5', group: 'หมวดสวิตช์', name: 'สวิตช์ทางเดียว 1 ช่อง 16A', price: 45, unit: 'ตัว', qty: 0 },
+      { id: 'm6', group: 'หมวดสวิตช์', name: 'สวิตช์ 2 ทาง (เปิด-ปิด 2 จุด)', price: 65, unit: 'ตัว', qty: 0 },
+      { id: 'm7', group: 'หมวดสวิตช์', name: 'หน้ากากพลาสติก 1-3 ช่อง', price: 32, unit: 'อัน', qty: 0 },
+      { id: 'm8', group: 'หมวดสวิตช์', name: 'หน้ากากพลาสติก 4-6 ช่อง', price: 65, unit: 'อัน', qty: 0 },
+      // หมวดหลอดไฟ
+      { id: 'm9', group: 'หมวดหลอดไฟ', name: 'หลอด LED Bulb 9W - 12W ขั้ว E27', price: 65, unit: 'หลอด', qty: 0 },
+      { id: 'm10', group: 'หมวดหลอดไฟ', name: 'โคมดาวน์ไลท์ LED 12W - 18W', price: 140, unit: 'ชุด', qty: 0 },
+      { id: 'm11', group: 'หมวดหลอดไฟ', name: 'ชุดรางหลอดยาว LED T8 18W-20W', price: 160, unit: 'ชุด', qty: 0 },
+      { id: 'm12', group: 'หมวดหลอดไฟ', name: 'โคมสปอร์ตไลท์ LED 50W กันน้ำ', price: 390, unit: 'โคม', qty: 0 },
+      // หมวดแป้นรอง / บ็อกซ์
+      { id: 'm13', group: 'หมวดแป้นรอง / บ็อกซ์', name: 'แป้นรองสวิตช์ / ปลั๊กพลาสติก', price: 15, unit: 'อัน', qty: 0 },
+      { id: 'm14', group: 'หมวดแป้นรอง / บ็อกซ์', name: 'บ็อกซ์ลอย PVC 2x4 นิ้ว', price: 18, unit: 'ใบ', qty: 0 },
+      { id: 'm15', group: 'หมวดแป้นรอง / บ็อกซ์', name: 'บ็อกซ์ฝังผนัง 2x4 นิ้ว', price: 15, unit: 'ใบ', qty: 0 },
+      { id: 'm16', group: 'หมวดแป้นรอง / บ็อกซ์', name: 'บ็อกซ์กันน้ำ 4x4 นิ้ว + ฝาปิด', price: 45, unit: 'ใบ', qty: 0 },
+      // หมวดตู้เมน
+      { id: 'm17', group: 'หมวดตู้เมน', name: 'ตู้คอนซูมเมอร์ยูนิต 4-6 ช่อง (ตู้เปล่า)', price: 980, unit: 'ตู้', qty: 0 },
+      { id: 'm18', group: 'หมวดตู้เมน', name: 'ตู้คอนซูมเมอร์ยูนิต 8-10 ช่อง (ตู้เปล่า)', price: 1350, unit: 'ตู้', qty: 0 },
+      { id: 'm19', group: 'หมวดตู้เมน', name: 'ตู้คอนซูมเมอร์ยูนิต 10 ช่อง ครบชุดพร้อมเมนกันดูด', price: 2950, unit: 'ชุด', qty: 0 },
+      { id: 'm20', group: 'หมวดตู้เมน', name: 'ตู้โหลดเซ็นเตอร์ 3 เฟส 12-18 ช่อง', price: 4800, unit: 'ตู้', qty: 0 },
+      // หมวดเบรกเกอร์
+      { id: 'm21', group: 'หมวดเบรกเกอร์', name: 'ลูกย่อยเบรกเกอร์ MCB 1P (10A-32A)', price: 135, unit: 'ตัว', qty: 0 },
+      { id: 'm22', group: 'หมวดเบรกเกอร์', name: 'ลูกย่อยกันดูด RCBO 1P 30mA (16A-32A)', price: 590, unit: 'ตัว', qty: 0 },
+      { id: 'm23', group: 'หมวดเบรกเกอร์', name: 'เมนเบรกเกอร์ 2P 50A-63A 10kA', price: 650, unit: 'ตัว', qty: 0 },
+      { id: 'm24', group: 'หมวดเบรกเกอร์', name: 'เมนเบรกเกอร์กันดูด RCBO 2P 50A-63A', price: 1650, unit: 'ตัว', qty: 0 },
+      // หมวดสายไฟ
+      { id: 'm25', group: 'หมวดสายไฟ', name: 'สายไฟ THW 1x1.5 sq.mm. (ยกม้วน 100 ม.)', price: 1090, unit: 'ม้วน', qty: 0 },
+      { id: 'm26', group: 'หมวดสายไฟ', name: 'สายไฟ THW 1x2.5 sq.mm. (ยกม้วน 100 ม.)', price: 1750, unit: 'ม้วน', qty: 0 },
+      { id: 'm27', group: 'หมวดสายไฟ', name: 'สายไฟ THW 1x4 sq.mm. (ยกม้วน 100 ม.)', price: 2790, unit: 'ม้วน', qty: 0 },
+      { id: 'm28', group: 'หมวดสายไฟ', name: 'สายไฟ THW 1x6 sq.mm. (ยกม้วน 100 ม.)', price: 4150, unit: 'ม้วน', qty: 0 },
+      { id: 'm29', group: 'หมวดสายไฟ', name: 'สายไฟ THW 1x16 sq.mm. (แบ่งตัดเมตร)', price: 95, unit: 'เมตร', qty: 0 },
+      { id: 'm30', group: 'หมวดสายไฟ', name: 'สายไฟ VAF 2x2.5 sq.mm. (ยกม้วน 100 ม.)', price: 2850, unit: 'ม้วน', qty: 0 },
+      // หมวดอุปกรณ์อื่นๆ
+      { id: 'm31', group: 'หมวดอุปกรณ์อื่นๆ', name: 'ท่อร้อยสาย PVC สีเหลือง/ขาว 1/2" - 3/4" (ยาว 4 ม.)', price: 45, unit: 'เส้น', qty: 0 },
+      { id: 'm32', group: 'หมวดอุปกรณ์อื่นๆ', name: 'แท่งกราวด์ทองแดง 5/8" ยาว 1.8 ม. + แคลมป์', price: 320, unit: 'ชุด', qty: 0 }
+    ];
+
+    const DEFAULT_LABOR = [
+      { id: 'l1', group: 'หมวดจุดปลั๊ก / สวิตช์ / แสงสว่าง', name: 'ค่าแรงเดินจุดปลั๊กไฟ (เต้ารับ)', price: 350, unit: 'จุด', qty: 0 },
+      { id: 'l2', group: 'หมวดจุดปลั๊ก / สวิตช์ / แสงสว่าง', name: 'ค่าแรงเดินจุดสวิตช์ไฟ (ทางเดียว/2ทาง)', price: 300, unit: 'จุด', qty: 0 },
+      { id: 'l3', group: 'หมวดจุดปลั๊ก / สวิตช์ / แสงสว่าง', name: 'ค่าแรงติดตั้งจุดหลอดไฟ / ดาวน์ไลท์', price: 300, unit: 'จุด', qty: 0 },
+      { id: 'l4', group: 'หมวดตู้เมน & เบรกเกอร์', name: 'ค่าแรงติดตั้งตู้คอนซูมเมอร์ 1 เฟส (รวมเข้าสาย)', price: 1500, unit: 'ตู้', qty: 0 },
+      { id: 'l5', group: 'หมวดตู้เมน & เบรกเกอร์', name: 'ค่าแรงติดตั้งตู้เมน 3 เฟส / MDB', price: 3500, unit: 'ตู้', qty: 0 },
+      { id: 'l6', group: 'หมวดตู้เมน & เบรกเกอร์', name: 'ค่าแรงเพิ่มลูกย่อยเบรกเกอร์ในตู้', price: 250, unit: 'ตัว', qty: 0 },
+      { id: 'l7', group: 'หมวดเครื่องใช้ไฟฟ้า & ระบบกราวด์', name: 'ค่าแรงเดินสาย + ติดตั้งเครื่องทำน้ำอุ่น', price: 800, unit: 'เครื่อง', qty: 0 },
+      { id: 'l8', group: 'หมวดเครื่องใช้ไฟฟ้า & ระบบกราวด์', name: 'ค่าแรงเดินสายเมน / ร้อยท่อเพิ่มเติม', price: 80, unit: 'เมตร', qty: 0 },
+      { id: 'l9', group: 'หมวดเครื่องใช้ไฟฟ้า & ระบบกราวด์', name: 'ค่าแรงตอกแท่งกราวด์ + ต่อสายหลักดิน', price: 1200, unit: 'ชุด', qty: 0 }
+    ];
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = {
+      phase: 1,
+      circuits: JSON.parse(localStorage.getItem('pr_circuits') || '[]'),
+      catalog: JSON.parse(localStorage.getItem('pr_catalog') || '[]'),
+      materials: JSON.parse(localStorage.getItem('pr_materials') || JSON.stringify(DEFAULT_MATERIALS)),
+      labor: JSON.parse(localStorage.getItem('pr_labor') || JSON.stringify(DEFAULT_LABOR)),
+      profile: JSON.parse(localStorage.getItem('pr_profile') || '{"shop":"PUROnG Electric Service","phone":"","addr":"บริการติดตั้ง ซ่อมแซม และออกแบบระบบไฟฟ้าตามมาตรฐาน วสท.","signer":"","signerRole":"","logo":"","sig":""}'),
+      quotations: JSON.parse(localStorage.getItem('pr_quotations') || '[]'),
+      billApps: [
+        { name: 'แอร์ 12,000 BTU', watt: 1000, count: 1, hrs: 8, days: 30 },
+        { name: 'ตู้เย็น 2 ประตู', watt: 150, count: 1, hrs: 24, days: 30 }
+      ]
+    };
+
+    function saveAllState() {
+      localStorage.setItem('pr_circuits', JSON.stringify(state.circuits));
+      localStorage.setItem('pr_catalog', JSON.stringify(state.catalog));
+      localStorage.setItem('pr_materials', JSON.stringify(state.materials));
+      localStorage.setItem('pr_labor', JSON.stringify(state.labor));
+      localStorage.setItem('pr_profile', JSON.stringify(state.profile));
+      localStorage.setItem('pr_quotations', JSON.stringify(state.quotations));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-blue-600', 'font-bold');
+        btn.classList.add('text-slate-500');
+      });
+      const active = document.getElementById('nav-' + tabId);
+      active.classList.remove('text-slate-500');
+      active.classList.add('text-blue-600', 'font-bold');
+      if (tabId === 'panel') renderPanel();
+      if (tabId === 'catalog') renderCatalog();
+      if (tabId === 'material') renderMaterialGroups();
+      if (tabId === 'labor') renderLaborGroups();
+      if (tabId === 'tools') { calcVDrop(); calcElectricBill(); calcConduit(); calcSolar(); }
+    }
+
+    // ==================== TAB 1: QUICK CALCULATOR ====================
+    const WIRE_TABLE = [
+      { size: '1.5', conduit: 15, clip: 18, pipe: '1/2" (15mm)' },
+      { size: '2.5', conduit: 21, clip: 24, pipe: '1/2" (15mm)' },
+      { size: '4', conduit: 28, clip: 32, pipe: '3/4" (20mm)' },
+      { size: '6', conduit: 36, clip: 41, pipe: '3/4" (20mm)' },
+      { size: '10', conduit: 50, clip: 57, pipe: '1" (25mm)' },
+      { size: '16', conduit: 66, clip: 76, pipe: '1" (25mm)' },
+      { size: '25', conduit: 88, clip: 101, pipe: '1-1/4" (32mm)' },
+      { size: '35', conduit: 109, clip: 125, pipe: '1-1/2" (40mm)' },
+      { size: '50', conduit: 131, clip: 151, pipe: '2" (50mm)' }
+    ];
+    const MCB_SIZES = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125];
+
+    function setPhase(p) {
+      state.phase = p;
+      document.getElementById('btn-phase-1').className = p === 1 ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm' : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+      document.getElementById('btn-phase-3').className = p === 3 ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm' : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+      runCalc();
+    }
+
+    let lastCalcData = {};
+    function runCalc() {
+      const val = parseFloat(document.getElementById('calc-val').value) || 0;
+      const unit = document.getElementById('calc-unit').value;
+      const pf = parseFloat(document.getElementById('calc-pf').value) || 1;
+      const install = document.getElementById('calc-install').value;
+      const isCont = document.getElementById('calc-cont').checked;
+      const volt = state.phase === 1 ? 220 : 380;
+      const factor3P = state.phase === 3 ? Math.sqrt(3) : 1;
+
+      let watt = 0, amp = 0, formula = '';
+      if (unit === 'A') {
+        amp = val;
+        watt = amp * volt * factor3P * pf;
+        formula = `${amp}A × ${volt}V${state.phase === 3 ? ' × 1.732' : ''} × ${pf} = ${Math.round(watt)}W`;
+      } else {
+        watt = unit === 'W' ? val : (unit === 'kW' ? val * 1000 : val * 746);
+        amp = watt / (volt * factor3P * pf);
+        formula = `${Math.round(watt)}W ÷ (${volt}V${state.phase === 3 ? ' × 1.732' : ''}${pf < 1 ? ' × ' + pf : ''}) = ${amp.toFixed(2)}A`;
+      }
+
+      const designAmp = isCont ? amp * 1.25 : amp;
+      const mcb = MCB_SIZES.find(s => s >= designAmp) || 125;
+      const wireObj = WIRE_TABLE.find(w => (install === 'clip' ? w.clip : w.conduit) >= mcb) || WIRE_TABLE[WIRE_TABLE.length - 1];
+      const gndSize = parseFloat(wireObj.size) <= 16 ? wireObj.size : '16';
+
+      document.getElementById('res-amp').textContent = amp.toFixed(2);
+      document.getElementById('res-formula').textContent = formula;
+      document.getElementById('res-mcb').textContent = mcb + 'A';
+      document.getElementById('res-pole').textContent = state.phase === 1 ? '1P / RCBO' : '3P / MCCB';
+      document.getElementById('res-wire').textContent = wireObj.size + ' sq.mm.';
+      document.getElementById('res-wire-type').textContent = install === 'clip' ? 'VAF (เกาะผนัง)' : (install === 'underground' ? 'NYY (ฝังดิน)' : 'IEC01 (THW)');
+      document.getElementById('res-gnd').textContent = gndSize + ' sq.mm.';
+      document.getElementById('res-pipe').textContent = wireObj.pipe;
+      document.getElementById('res-ampacity').textContent = `พิกัดสาย ${install === 'clip' ? wireObj.clip : wireObj.conduit}A`;
+
+      lastCalcData = { watt: Math.round(watt), amp: amp.toFixed(2), mcb, wire: wireObj.size, gnd: gndSize, pipe: wireObj.pipe, phase: state.phase };
+    }
+
+    function sendCalcToPanel() {
+      state.circuits.push({ id: Date.now(), name: `โหลด ${lastCalcData.watt}W (${lastCalcData.amp}A)`, watt: lastCalcData.watt, mcb: lastCalcData.mcb, line: 'L1' });
+      saveAllState();
+      showToast('เพิ่มโหลดเข้าหน้าตู้ไฟแล้ว');
+      switchTab('panel');
+    }
+
+    function sendCalcToCatalog() {
+      switchTab('catalog');
+      document.getElementById('cat-name').value = `โหลดไฟฟ้า ${lastCalcData.watt}W`;
+      document.getElementById('cat-info').value = `เบรกเกอร์ ${lastCalcData.mcb}A / สาย ${lastCalcData.wire} sq.mm. / สายดิน ${lastCalcData.gnd} sq.mm.`;
+      document.getElementById('cat-spec').value = `${lastCalcData.watt}W / ${lastCalcData.amp}A`;
+      document.getElementById('cat-watt').value = lastCalcData.watt;
+      showToast('ดึงค่าที่คำนวณมาที่ฟอร์มบันทึกแล้ว');
+    }
+
+    function copyCalcLine() {
+      const txt = `⚡ ผลคำนวณระบบไฟฟ้า (PUROnG Electric Pro)\n• ระบบ: ${lastCalcData.phase} เฟส (${lastCalcData.phase === 1 ? '220V' : '380V'})\n• กำลังไฟ: ${lastCalcData.watt.toLocaleString()} W | กระแส: ${lastCalcData.amp} A\n• ลูกเบรกเกอร์ (MCB): ${lastCalcData.mcb}A\n• ขนาดสายไฟ: ${lastCalcData.wire} sq.mm. | สายดิน: ${lastCalcData.gnd} sq.mm.\n• ท่อร้อยสายแนะนำ: ${lastCalcData.pipe}`;
+      navigator.clipboard.writeText(txt);
+      showToast('คัดลอกผลคำนวณส่ง LINE แล้ว');
+    }
+
+    // ==================== TAB 2: LOAD CENTER / MAIN BREAKER ====================
+    function addCircuit() {
+      const name = document.getElementById('cir-name').value.trim() || 'วงจรย่อย';
+      const watt = parseFloat(document.getElementById('cir-watt').value) || 0;
+      const mcb = parseInt(document.getElementById('cir-mcb').value) || 16;
+      const line = document.getElementById('cir-phase-line').value;
+      if (watt <= 0) return showToast('กรุณากรอกกำลังไฟ (Watt)');
+      state.circuits.push({ id: Date.now(), name, watt, mcb, line });
+      document.getElementById('cir-name').value = '';
+      document.getElementById('cir-watt').value = '';
+      saveAllState();
+      renderPanel();
+    }
+
+    function deleteCircuit(id) {
+      state.circuits = state.circuits.filter(c => c.id !== id);
+      saveAllState();
+      renderPanel();
+    }
+
+    function clearCircuits() {
+      state.circuits = [];
+      saveAllState();
+      renderPanel();
+    }
+
+    function importCatalogToPanel() {
+      const loads = state.catalog.filter(i => (parseFloat(i.watt) || 0) > 0);
+      if (!loads.length) return showToast('ไม่มีรายการที่มีค่าวัตต์ในคลังอุปกรณ์');
+      loads.forEach((item, idx) => {
+        const w = (parseFloat(item.watt) || 0) * (parseInt(item.qty) || 1);
+        const amp = w / 220;
+        const mcb = MCB_SIZES.find(s => s >= amp) || 20;
+        const lines = ['L1', 'L2', 'L3'];
+        state.circuits.push({ id: Date.now() + idx, name: item.name, watt: w, mcb, line: lines[idx % 3] });
+      });
+      saveAllState();
+      renderPanel();
+      showToast(`ดึง ${loads.length} รายการเข้าตู้ไฟแล้ว`);
+    }
+
+    function renderPanel() {
+      const phase = parseInt(document.getElementById('panel-phase').value);
+      const demand = parseFloat(document.getElementById('panel-demand').value);
+      const list = document.getElementById('circuit-list');
+      list.innerHTML = state.circuits.length ? state.circuits.map(c => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div>
+            <div class="font-bold text-slate-800">${c.name} ${phase === 3 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px]">${c.line}</span>` : ''}</div>
+            <div class="text-[11px] text-slate-500">${c.watt.toLocaleString()} W • ลูกย่อย MCB ${c.mcb}A</div>
+          </div>
+          <button onclick="deleteCircuit(${c.id})" class="text-rose-500 font-bold px-2 py-1">✕</button>
+        </div>
+      `).join('') : '<div class="text-center text-xs text-slate-400 py-4">ยังไม่มีวงจรย่อย เพิ่มโหลดด้านบนหรือดึงจากหน้าคำนวณ</div>';
+
+      const totalW = state.circuits.reduce((s, c) => s + c.watt, 0);
+      const demandW = totalW * demand;
+      const amp = phase === 1 ? (demandW / (220 * 0.85)) : (demandW / (380 * 1.732 * 0.85));
+      const mainMcb = [16, 20, 32, 40, 50, 63, 80, 100, 125, 160].find(s => s >= amp) || 100;
+
+      document.getElementById('panel-total-watt').textContent = `${totalW.toLocaleString()} W (ใช้งานจริง ${amp.toFixed(1)} A)`;
+      document.getElementById('panel-main-mcb').textContent = `${mainMcb}A (${phase === 1 ? '2P' : '3P'})`;
+
+      let meter = '15(45)A 1P', mWire = '16 sq.mm.', gWire = '10 sq.mm.';
+      if (phase === 1) {
+        if (mainMcb <= 16) { meter = '5(15)A 1P'; mWire = '4 sq.mm.'; gWire = '4 sq.mm.'; }
+        else if (mainMcb <= 50) { meter = '15(45)A 1P'; mWire = '16 sq.mm.'; gWire = '10 sq.mm.'; }
+        else { meter = '30(100)A 1P'; mWire = '35 sq.mm.'; gWire = '16 sq.mm.'; }
+      } else {
+        if (mainMcb <= 50) { meter = '15(45)A 3P'; mWire = '16 sq.mm.'; gWire = '10 sq.mm.'; }
+        else if (mainMcb <= 100) { meter = '30(100)A 3P'; mWire = '35 sq.mm.'; gWire = '16 sq.mm.'; }
+        else { meter = '50(150)A 3P'; mWire = '70 sq.mm.'; gWire = '25 sq.mm.'; }
+      }
+      document.getElementById('panel-meter').textContent = meter;
+      document.getElementById('panel-main-wire').textContent = mWire;
+      document.getElementById('panel-gnd-wire').textContent = gWire;
+
+      const pbBox = document.getElementById('phase-balance-box');
+      if (phase === 3) {
+        pbBox.classList.remove('hidden');
+        const sums = { L1: 0, L2: 0, L3: 0 };
+        state.circuits.forEach(c => { sums[c.line || 'L1'] += c.watt; });
+        document.getElementById('phase-balance-bars').innerHTML = ['L1', 'L2', 'L3'].map(l => `
+          <div class="bg-slate-900 p-2 rounded-lg">
+            <div class="text-slate-400">${l}</div>
+            <div class="font-bold text-white">${sums[l].toLocaleString()} W</div>
+            <div class="text-sky-400">${(sums[l] / 220).toFixed(1)} A</div>
+          </div>
+        `).join('');
+      } else {
+        pbBox.classList.add('hidden');
+      }
+    }
+
+    function copyPanelLine() {
+      const txt = `🧰 สเปกตู้เมนไฟฟ้า (PUROnG Electric Pro)\n• โหลดรวม: ${document.getElementById('panel-total-watt').textContent}\n• เมนเบรกเกอร์: ${document.getElementById('panel-main-mcb').textContent}\n• ขนาดมิเตอร์: ${document.getElementById('panel-meter').textContent}\n• สายเมนเข้าตู้: ${document.getElementById('panel-main-wire').textContent} | สายหลักดิน: ${document.getElementById('panel-gnd-wire').textContent}\n• จำนวนวงจรย่อย: ${state.circuits.length} วงจร`;
+      navigator.clipboard.writeText(txt);
+      showToast('คัดลอกสเปกตู้เมนส่ง LINE แล้ว');
+    }
+
+    // ==================== TAB 3: CATALOG & PRESETS ====================
+    let selectedPreset = null;
+    function renderPresets() {
+      document.getElementById('presets-grid').innerHTML = PRESETS.map((p, idx) => `
+        <button onclick="selectPreset(${idx})" class="p-2.5 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50/50 text-left transition">
+          <div class="font-bold text-xs text-slate-800 truncate">${p.name}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${p.watt.toLocaleString()}W • ${p.phase} เฟส</div>
+        </button>
+      `).join('');
+    }
+
+    function selectPreset(idx) {
+      selectedPreset = PRESETS[idx];
+      document.getElementById('preset-action-bar').classList.remove('hidden');
+      document.getElementById('preset-selected-label').textContent = `เลือก: ${selectedPreset.name} (${selectedPreset.watt}W)`;
+    }
+
+    function applyPresetToCalc() {
+      if (!selectedPreset) return;
+      setPhase(selectedPreset.phase);
+      document.getElementById('calc-val').value = selectedPreset.watt;
+      document.getElementById('calc-unit').value = 'W';
+      document.getElementById('calc-pf').value = selectedPreset.pf;
+      document.getElementById('calc-cont').checked = selectedPreset.cont;
+      runCalc();
+      switchTab('calc');
+    }
+
+    function applyPresetToForm() {
+      if (!selectedPreset) return;
+      document.getElementById('cat-name').value = selectedPreset.name;
+      document.getElementById('cat-group').value = 'เครื่องใช้ไฟฟ้า / โหลด';
+      document.getElementById('cat-info').value = `ระบบ ${selectedPreset.phase} เฟส PF ${selectedPreset.pf}`;
+      document.getElementById('cat-spec').value = `${selectedPreset.watt}W`;
+      document.getElementById('cat-watt').value = selectedPreset.watt;
+      showToast('กรอกข้อมูลลงฟอร์มแล้ว กดบันทึกได้เลย');
+    }
+
+    function toggleMarketPicker() {
+      const box = document.getElementById('market-picker-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('market-picker-list').innerHTML = state.materials.map(m => `
+          <button onclick="pickMarketItem('${m.id}')" class="p-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-left text-xs">
+            <div class="font-semibold text-slate-800 truncate">${m.name}</div>
+            <div class="text-[10px] text-slate-500">${m.group} • ${m.price.toLocaleString()} ฿/${m.unit}</div>
+          </button>
+        `).join('');
+      }
+    }
+
+    function pickMarketItem(id) {
+      const m = state.materials.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('cat-name').value = m.name;
+      document.getElementById('cat-info').value = m.group;
+      document.getElementById('cat-price').value = m.price;
+      document.getElementById('cat-unit').value = m.unit;
+      document.getElementById('market-picker-box').classList.add('hidden');
+      showToast('เลือกสินค้ามาตรฐานลงฟอร์มแล้ว');
+    }
+
+    function saveCatalogItem() {
+      const name = document.getElementById('cat-name').value.trim();
+      if (!name) return showToast('กรุณากรอกชื่อสินค้า / อุปกรณ์');
+      const editId = document.getElementById('cat-edit-id').value;
+      const item = {
+        id: editId ? parseInt(editId) : Date.now(),
+        name,
+        group: document.getElementById('cat-group').value,
+        info: document.getElementById('cat-info').value.trim(),
+        spec: document.getElementById('cat-spec').value.trim(),
+        watt: parseFloat(document.getElementById('cat-watt').value) || 0,
+        price: parseFloat(document.getElementById('cat-price').value) || 0,
+        qty: parseInt(document.getElementById('cat-qty').value) || 1,
+        unit: document.getElementById('cat-unit').value.trim() || 'ชิ้น',
+        note: document.getElementById('cat-note').value.trim(),
+        date: new Date().toLocaleDateString('th-TH')
+      };
+      if (editId) {
+        const idx = state.catalog.findIndex(x => x.id === parseInt(editId));
+        if (idx >= 0) state.catalog[idx] = item;
+      } else {
+        state.catalog.unshift(item);
+      }
+      saveAllState();
+      resetCatalogForm();
+      renderCatalog();
+      showToast('บันทึกข้อมูลสินค้าเรียบร้อย');
+    }
+
+    function editCatalogItem(id) {
+      const item = state.catalog.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('cat-edit-id').value = item.id;
+      document.getElementById('cat-name').value = item.name;
+      document.getElementById('cat-group').value = item.group;
+      document.getElementById('cat-info').value = item.info || '';
+      document.getElementById('cat-spec').value = item.spec || '';
+      document.getElementById('cat-watt').value = item.watt || 0;
+      document.getElementById('cat-price').value = item.price || 0;
+      document.getElementById('cat-qty').value = item.qty || 1;
+      document.getElementById('cat-unit').value = item.unit || 'ชิ้น';
+      document.getElementById('cat-note').value = item.note || '';
+      document.getElementById('cat-form-title').textContent = '✏️ แก้ไขข้อมูลสินค้า / อุปกรณ์';
+      document.getElementById('btn-cancel-cat-edit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCatalogForm() {
+      document.getElementById('cat-edit-id').value = '';
+      document.getElementById('cat-name').value = '';
+      document.getElementById('cat-info').value = '';
+      document.getElementById('cat-spec').value = '';
+      document.getElementById('cat-watt').value = '0';
+      document.getElementById('cat-price').value = '0';
+      document.getElementById('cat-qty').value = '1';
+      document.getElementById('cat-unit').value = 'ชิ้น';
+      document.getElementById('cat-note').value = '';
+      document.getElementById('cat-form-title').textContent = '📦 บันทึกสินค้า / อุปกรณ์ไฟฟ้า';
+      document.getElementById('btn-cancel-cat-edit').classList.add('hidden');
+    }
+
+    function deleteCatalogItem(id) {
+      state.catalog = state.catalog.filter(x => x.id !== id);
+      saveAllState();
+      renderCatalog();
+    }
+
+    function sendCatalogToCalc(id) {
+      const item = state.catalog.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('calc-val').value = item.watt || 1000;
+      document.getElementById('calc-unit').value = 'W';
+      runCalc();
+      switchTab('calc');
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('cat-search').value || '').toLowerCase();
+      const f = document.getElementById('cat-filter').value;
+      const filtered = state.catalog.filter(i => {
+        const matchF = f === 'ALL' || i.group === f;
+        const matchQ = !q || i.name.toLowerCase().includes(q) || (i.info || '').toLowerCase().includes(q) || (i.spec || '').toLowerCase().includes(q);
+        return matchF && matchQ;
+      });
+      document.getElementById('cat-count').textContent = filtered.length;
+      const totalVal = state.catalog.reduce((s, i) => s + (i.price * i.qty), 0);
+      document.getElementById('cat-total-val').textContent = totalVal.toLocaleString();
+
+      document.getElementById('catalog-list').innerHTML = filtered.length ? filtered.map(i => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 font-medium">${i.group}</span>
+              <div class="font-bold text-slate-900 text-sm mt-1">${i.name}</div>
+              ${i.info ? `<div class="text-slate-600 mt-0.5">ข้อมูล: ${i.info}</div>` : ''}
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                ${i.spec ? `สเปก: ${i.spec} • ` : ''}จำนวน: <b>${i.qty} ${i.unit}</b> • ราคา: <b>${(i.price * i.qty).toLocaleString()} ฿</b>
+              </div>
+              ${i.note ? `<div class="text-[10px] text-slate-400">หมายเหตุ: ${i.note}</div>` : ''}
+            </div>
+            <div class="flex flex-col gap-1 shrink-0">
+              <button onclick="sendCatalogToCalc(${i.id})" class="px-2 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold">คำนวณ</button>
+              <button onclick="editCatalogItem(${i.id})" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-semibold">แก้ไข</button>
+              <button onclick="deleteCatalogItem(${i.id})" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-semibold">ลบ</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="text-center text-xs text-slate-400 py-6">ยังไม่มีรายการสินค้าที่บันทึกไว้</div>';
+    }
+
+    function copyCatalogLine() {
+      if (!state.catalog.length) return showToast('ไม่มีรายการในคลัง');
+      const lines = state.catalog.map((i, idx) => `${idx + 1}. ${i.name}${i.info ? ` (${i.info})` : ''} — ${i.qty} ${i.unit} = ${(i.price * i.qty).toLocaleString()} ฿`);
+      const total = state.catalog.reduce((s, i) => s + (i.price * i.qty), 0);
+      navigator.clipboard.writeText(`📦 รายการสินค้า/อุปกรณ์ (PUROnG Electric Pro)\n${lines.join('\n')}\nรวมมูลค่า: ${total.toLocaleString()} บาท`);
+      showToast('คัดลอกรายการสินค้าทั้งหมดส่ง LINE แล้ว');
+    }
+
+    // ==================== TAB 4 & 5: GROUPED MATERIAL & LABOR ====================
+    let collapsedGroups = {};
+    function toggleGroup(key) {
+      collapsedGroups[key] = !collapsedGroups[key];
+      renderMaterialGroups();
+      renderLaborGroups();
+    }
+    function toggleAllGroups(type, expand) {
+      const list = type === 'material' ? state.materials : state.labor;
+      list.forEach(i => { collapsedGroups[type + '_' + i.group] = !expand; });
+      type === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+
+    function renderMaterialGroups() {
+      const q = (document.getElementById('mat-search').value || '').toLowerCase();
+      const groups = [...new Set(state.materials.map(m => m.group))];
+      document.getElementById('material-groups-container').innerHTML = groups.map(g => {
+        const items = state.materials.filter(m => m.group === g && (!q || m.name.toLowerCase().includes(q) || g.toLowerCase().includes(q)));
+        if (!items.length) return '';
+        const gQty = items.reduce((s, i) => s + (i.qty || 0), 0);
+        const gSum = items.reduce((s, i) => s + ((i.qty || 0) * i.price), 0);
+        const isCollapsed = collapsedGroups['material_' + g] && !q;
+        return `
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleGroup('material_${g}')" class="w-full px-3 py-2.5 bg-slate-100 hover:bg-slate-200/70 flex items-center justify-between text-left">
+              <div class="font-bold text-xs text-slate-800">${isCollapsed ? '▶' : '▼'} ${g} <span class="text-slate-500 font-normal">(${items.length})</span></div>
+              <div class="text-xs font-bold ${gQty > 0 ? 'text-blue-600' : 'text-slate-400'}">${gQty > 0 ? `${gQty} ชิ้น • ${gSum.toLocaleString()} ฿` : '0 ฿'}</div>
+            </button>
+            <div class="${isCollapsed ? 'hidden' : 'divide-y divide-slate-100 bg-white'}">
+              ${items.map(item => `
+                <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-semibold text-slate-800 leading-snug">${item.name}</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <input type="number" value="${item.price}" onchange="updateItemPrice('material','${item.id}',this.value)" class="w-20 px-2 py-0.5 rounded border border-slate-300 text-blue-700 font-bold text-xs" />
+                      <span class="text-[11px] text-slate-500">฿ / ${item.unit}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="changeItemQty('material','${item.id}',-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm">-</button>
+                    <span class="w-7 text-center font-bold ${item.qty > 0 ? 'text-blue-600' : 'text-slate-500'}">${item.qty}</span>
+                    <button onclick="changeItemQty('material','${item.id}',1)" class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateMaterialSummary();
+    }
+
+    function renderLaborGroups() {
+      const groups = [...new Set(state.labor.map(l => l.group))];
+      document.getElementById('labor-groups-container').innerHTML = groups.map(g => {
+        const items = state.labor.filter(l => l.group === g);
+        const gQty = items.reduce((s, i) => s + (i.qty || 0), 0);
+        const gSum = items.reduce((s, i) => s + ((i.qty || 0) * i.price), 0);
+        const isCollapsed = collapsedGroups['labor_' + g];
+        return `
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="toggleGroup('labor_${g}')" class="w-full px-3 py-2.5 bg-slate-100 hover:bg-slate-200/70 flex items-center justify-between text-left">
+              <div class="font-bold text-xs text-slate-800">${isCollapsed ? '▶' : '▼'} ${g}</div>
+              <div class="text-xs font-bold ${gQty > 0 ? 'text-emerald-600' : 'text-slate-400'}">${gQty > 0 ? `${gQty} จุด • ${gSum.toLocaleString()} ฿` : '0 ฿'}</div>
+            </button>
+            <div class="${isCollapsed ? 'hidden' : 'divide-y divide-slate-100 bg-white'}">
+              ${items.map(item => `
+                <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-semibold text-slate-800 leading-snug">${item.name}</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <input type="number" value="${item.price}" onchange="updateItemPrice('labor','${item.id}',this.value)" class="w-20 px-2 py-0.5 rounded border border-slate-300 text-emerald-700 font-bold text-xs" />
+                      <span class="text-[11px] text-slate-500">฿ / ${item.unit}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="changeItemQty('labor','${item.id}',-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-sm">-</button>
+                    <span class="w-7 text-center font-bold ${item.qty > 0 ? 'text-emerald-600' : 'text-slate-500'}">${item.qty}</span>
+                    <button onclick="changeItemQty('labor','${item.id}',1)" class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-sm">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateLaborSummary();
+    }
+
+    function changeItemQty(type, id, delta) {
+      const list = type === 'material' ? state.materials : state.labor;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, (item.qty || 0) + delta);
+      saveAllState();
+      type === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+
+    function updateItemPrice(type, id, val) {
+      const list = type === 'material' ? state.materials : state.labor;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.price = Math.max(0, parseFloat(val) || 0);
+      saveAllState();
+      type === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+
+    function resetSelectedQty(type) {
+      const list = type === 'material' ? state.materials : state.labor;
+      list.forEach(x => x.qty = 0);
+      saveAllState();
+      type === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+
+    function getMaterialTotals() {
+      const sub = state.materials.reduce((s, i) => s + ((i.qty || 0) * i.price), 0);
+      const disc = parseFloat(document.getElementById('mat-discount').value) || 0;
+      const afterDisc = Math.max(0, sub - disc);
+      const hasVat = document.getElementById('mat-vat').checked;
+      const vat = hasVat ? afterDisc * 0.07 : 0;
+      return { sub, disc, vat, grand: afterDisc + vat, qty: state.materials.reduce((s, i) => s + (i.qty || 0), 0) };
+    }
+
+    function updateMaterialSummary() {
+      const t = getMaterialTotals();
+      document.getElementById('mat-total-qty').textContent = t.qty;
+      document.getElementById('mat-grand-total').textContent = `${Math.round(t.grand).toLocaleString()} บาท`;
+    }
+
+    function getLaborTotals() {
+      const raw = state.labor.reduce((s, i) => s + ((i.qty || 0) * i.price), 0);
+      const factor = parseFloat(document.getElementById('labor-factor').value) || 1;
+      const extra = parseFloat(document.getElementById('labor-extra').value) || 0;
+      return { raw, factor, extra, grand: (raw * factor) + extra, qty: state.labor.reduce((s, i) => s + (i.qty || 0), 0) };
+    }
+
+    function updateLaborSummary() {
+      const t = getLaborTotals();
+      document.getElementById('lab-total-qty').textContent = t.qty;
+      document.getElementById('lab-grand-total').textContent = `${Math.round(t.grand).toLocaleString()} บาท`;
+    }
+
+    function importPanelToLabor() {
+      if (!state.circuits.length) return showToast('ยังไม่มีวงจรในหน้าตู้ไฟ');
+      const l4 = state.labor.find(x => x.id === 'l4');
+      const l6 = state.labor.find(x => x.id === 'l6');
+      if (l4) l4.qty = 1;
+      if (l6) l6.qty = state.circuits.length;
+      saveAllState();
+      renderLaborGroups();
+      showToast('ดึงจำนวนตู้เมนและลูกย่อยจากหน้าตู้ไฟแล้ว');
+    }
+
+    function copyMaterialLine(includeLabor) {
+      const selected = state.materials.filter(m => m.qty > 0);
+      if (!selected.length && !includeLabor) return showToast('กรุณาเลือกจำนวนสินค้าก่อน');
+      const mt = getMaterialTotals();
+      let txt = `🏷️ สรุปรายการวัสดุอุปกรณ์ (PUROnG Electric Pro)\n`;
+      selected.forEach((m, idx) => { txt += `${idx + 1}. ${m.name} × ${m.qty} ${m.unit} = ${(m.qty * m.price).toLocaleString()} ฿\n`; });
+      txt += `รวมค่าสินค้าสุทธิ: ${Math.round(mt.grand).toLocaleString()} บาท`;
+      if (includeLabor) {
+        const lt = getLaborTotals();
+        txt += `\n👷 รวมค่าแรงติดตั้ง: ${Math.round(lt.grand).toLocaleString()} บาท\n💰 ยอดรวมทั้งสิ้น: ${Math.round(mt.grand + lt.grand).toLocaleString()} บาท`;
+      }
+      navigator.clipboard.writeText(txt);
+      showToast('คัดลอกรายการส่ง LINE แล้ว');
+    }
+
+    function copyLaborLine() {
+      const selected = state.labor.filter(l => l.qty > 0);
+      if (!selected.length) return showToast('กรุณาเลือกจำนวนงานติดตั้งก่อน');
+      const lt = getLaborTotals();
+      let txt = `👷 สรุปค่าแรงติดตั้งระบบไฟฟ้า (PUROnG Electric Pro)\n`;
+      selected.forEach((l, idx) => { txt += `${idx + 1}. ${l.name} × ${l.qty} ${l.unit} = ${(l.qty * l.price).toLocaleString()} ฿\n`; });
+      txt += `รวมค่าแรงสุทธิ: ${Math.round(lt.grand).toLocaleString()} บาท`;
+      navigator.clipboard.writeText(txt);
+      showToast('คัดลอกค่าแรงส่ง LINE แล้ว');
+    }
+
+    // ==================== RATE EDITOR MODAL ====================
+    let currentRateType = 'material';
+    function openRateEditor(type) {
+      currentRateType = type;
+      document.getElementById('rate-modal-title').textContent = type === 'material' ? '⚙️ ตั้งค่าราคาสินค้าเริ่มต้น' : '⚙️ ตั้งค่าเรตค่าแรงเริ่มต้น';
+      document.getElementById('rate-modal').classList.remove('hidden');
+      renderRateEditorList();
+    }
+    function closeRateModal() { document.getElementById('rate-modal').classList.add('hidden'); }
+    function renderRateEditorList() {
+      const list = currentRateType === 'material' ? state.materials : state.labor;
+      document.getElementById('rate-editor-list').innerHTML = list.map((item, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-12 gap-1.5 items-center">
+          <input type="text" value="${item.name}" onchange="editRateField(${idx},'name',this.value)" class="col-span-6 px-2 py-1 rounded border border-slate-300 bg-white" />
+          <input type="number" value="${item.price}" onchange="editRateField(${idx},'price',this.value)" class="col-span-3 px-2 py-1 rounded border border-slate-300 bg-white font-bold text-blue-700" />
+          <input type="text" value="${item.unit}" onchange="editRateField(${idx},'unit',this.value)" class="col-span-2 px-2 py-1 rounded border border-slate-300 bg-white" />
+          <button onclick="deleteRateItem(${idx})" class="col-span-1 text-rose-600 font-bold text-center">✕</button>
+        </div>
+      `).join('');
+    }
+    function editRateField(idx, field, val) {
+      const list = currentRateType === 'material' ? state.materials : state.labor;
+      list[idx][field] = field === 'price' ? (parseFloat(val) || 0) : val;
+      saveAllState();
+      currentRateType === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+    function addNewRateItem() {
+      const list = currentRateType === 'material' ? state.materials : state.labor;
+      list.unshift({
+        id: 'custom_' + Date.now(),
+        group: currentRateType === 'material' ? 'หมวดอุปกรณ์อื่นๆ' : 'หมวดเครื่องใช้ไฟฟ้า & ระบบกราวด์',
+        name: 'รายการใหม่ (แตะเพื่อแก้ชื่อ)',
+        price: 100,
+        unit: currentRateType === 'material' ? 'ชิ้น' : 'จุด',
+        qty: 0
+      });
+      saveAllState();
+      renderRateEditorList();
+      currentRateType === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+    function deleteRateItem(idx) {
+      const list = currentRateType === 'material' ? state.materials : state.labor;
+      list.splice(idx, 1);
+      saveAllState();
+      renderRateEditorList();
+      currentRateType === 'material' ? renderMaterialGroups() : renderLaborGroups();
+    }
+    function resetDefaultRates() {
+      if (currentRateType === 'material') state.materials = JSON.parse(JSON.stringify(DEFAULT_MATERIALS));
+      else state.labor = JSON.parse(JSON.stringify(DEFAULT_LABOR));
+      saveAllState();
+      renderRateEditorList();
+      currentRateType === 'material' ? renderMaterialGroups() : renderLaborGroups();
+      showToast('คืนค่าราคากลางเริ่มต้นแล้ว');
+    }
+
+    // ==================== TAB 6: TOOLS & ELECTRICITY BILL ====================
+    function switchSubTool(sub) {
+      document.querySelectorAll('.sub-tool-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('sub-' + sub).classList.remove('hidden');
+      document.querySelectorAll('.sub-tool-btn').forEach(btn => {
+        btn.className = 'sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 shrink-0';
+      });
+      document.getElementById('sub-btn-' + sub).className = 'sub-tool-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white shrink-0';
+    }
+
+    function calcVDrop() {
+      const phase = parseInt(document.getElementById('vd-phase').value);
+      const wire = parseFloat(document.getElementById('vd-wire').value);
+      const amp = parseFloat(document.getElementById('vd-amp').value) || 0;
+      const dist = parseFloat(document.getElementById('vd-dist').value) || 0;
+      const volt = phase === 1 ? 220 : 380;
+      const factor = phase === 1 ? 2 : Math.sqrt(3);
+      const rho = 0.0178; // copper ohm*mm2/m
+      const vd = (factor * amp * dist * rho) / wire;
+      const pct = (vd / volt) * 100;
+      document.getElementById('vd-result').textContent = `${pct.toFixed(2)}% (${vd.toFixed(2)} V)`;
+      document.getElementById('vd-end-volt').textContent = `${(volt - vd).toFixed(1)} V`;
+      const badge = document.getElementById('vd-badge');
+      if (pct <= 3) { badge.textContent = '✓ ผ่านเกณฑ์ (≤ 3%)'; badge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300'; }
+      else if (pct <= 5) { badge.textContent = '⚠ เกิน 3% (วงจรย่อย)'; badge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300'; }
+      else { badge.textContent = '✕ เกิน 5% (อันตราย)'; badge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300'; }
+
+      const sizes = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95];
+      const rec = sizes.find(s => (((factor * amp * dist * rho) / s) / volt) * 100 <= 3) || 95;
+      document.getElementById('vd-rec-wire').textContent = rec + ' sq.mm.';
+    }
+
+    // ELECTRICITY BILL (PEA / MEA)
+    function toggleBillMode() {
+      const m = document.getElementById('bill-input-mode').value;
+      document.getElementById('bill-mode-direct').classList.toggle('hidden', m !== 'direct');
+      document.getElementById('bill-mode-meter').classList.toggle('hidden', m !== 'meter');
+      document.getElementById('bill-mode-appliances').classList.toggle('hidden', m !== 'appliances');
+      if (m === 'appliances') renderBillAppList();
+      calcElectricBill();
+    }
+    function setBillUnits(u) { document.getElementById('bill-units').value = u; calcElectricBill(); }
+    function addBillApplianceRow(name, watt, count, hrs, days) {
+      state.billApps.push({ name, watt, count, hrs, days });
+      renderBillAppList();
+      calcElectricBill();
+    }
+    function importPanelToBill() {
+      if (!state.circuits.length) return showToast('ไม่มีรายการในหน้าตู้ไฟ');
+      state.circuits.forEach(c => state.billApps.push({ name: c.name, watt: c.watt, count: 1, hrs: 4, days: 30 }));
+      renderBillAppList();
+      calcElectricBill();
+    }
+    function renderBillAppList() {
+      document.getElementById('bill-app-list').innerHTML = state.billApps.map((a, idx) => `
+        <div class="grid grid-cols-12 gap-1 bg-white p-2 rounded-lg border border-slate-200 text-[11px] items-center">
+          <input type="text" value="${a.name}" onchange="state.billApps[${idx}].name=this.value;calcElectricBill()" class="col-span-4 px-1.5 py-1 border rounded" />
+          <input type="number" value="${a.watt}" onchange="state.billApps[${idx}].watt=+this.value;calcElectricBill()" class="col-span-3 px-1.5 py-1 border rounded text-right" title="วัตต์" />
+          <input type="number" step="0.5" value="${a.hrs}" onchange="state.billApps[${idx}].hrs=+this.value;calcElectricBill()" class="col-span-2 px-1.5 py-1 border rounded text-right" title="ชม./วัน" />
+          <span class="col-span-2 text-right font-bold text-blue-700">${((a.watt * a.count * a.hrs * a.days) / 1000).toFixed(1)}u</span>
+          <button onclick="state.billApps.splice(${idx},1);renderBillAppList();calcElectricBill()" class="col-span-1 text-rose-500 font-bold text-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    let lastBillSummaryText = '';
+    function calcElectricBill() {
+      const mode = document.getElementById('bill-input-mode').value;
+      let units = 0;
+      if (mode === 'direct') units = Math.max(0, parseFloat(document.getElementById('bill-units').value) || 0);
+      else if (mode === 'meter') units = Math.max(0, (parseFloat(document.getElementById('bill-m-curr').value) || 0) - (parseFloat(document.getElementById('bill-m-prev').value) || 0));
+      else units = state.billApps.reduce((s, a) => s + ((a.watt * a.count * a.hrs * a.days) / 1000), 0);
+
+      const type = document.getElementById('bill-type').value;
+      document.getElementById('bill-tou-box').classList.toggle('hidden', type !== '12tou');
+      const ftRate = parseFloat(document.getElementById('bill-ft').value) || 0;
+      const hasVat = document.getElementById('bill-vat').checked;
+
+      let rows = [];
+      let serviceFee = 24.62;
+      if (type === '111') {
+        serviceFee = 8.19;
+        const tiers = [
+          { label: '15 หน่วยแรก (หน่วยที่ 1 - 15)', cap: 15, rate: 2.3488 },
+          { label: '10 หน่วยต่อไป (หน่วยที่ 16 - 25)', cap: 10, rate: 2.9882 },
+          { label: '10 หน่วยต่อไป (หน่วยที่ 26 - 35)', cap: 10, rate: 3.2405 },
+          { label: '65 หน่วยต่อไป (หน่วยที่ 36 - 100)', cap: 65, rate: 3.6237 },
+          { label: '50 หน่วยต่อไป (หน่วยที่ 101 - 150)', cap: 50, rate: 3.7171 },
+          { label: '250 หน่วยต่อไป (หน่วยที่ 151 - 400)', cap: 250, rate: 4.2218 },
+          { label: 'เกินกว่า 400 หน่วยขึ้นไป', cap: Infinity, rate: 4.4217 }
+        ];
+        let rem = units;
+        tiers.forEach(t => {
+          if (rem <= 0) return;
+          const u = Math.min(rem, t.cap);
+          rows.push({ label: t.label, u, rate: t.rate, amt: u * t.rate });
+          rem -= u;
+        });
+      } else if (type === '112') {
+        serviceFee = 24.62;
+        const tiers = [
+          { label: '150 หน่วยแรก (หน่วยที่ 1 - 150)', cap: 150, rate: 3.2484 },
+          { label: '250 หน่วยต่อไป (หน่วยที่ 151 - 400)', cap: 250, rate: 4.2218 },
+          { label: 'เกินกว่า 400 หน่วยขึ้นไป (หน่วยที่ 401+)', cap: Infinity, rate: 4.4217 }
+        ];
+        let rem = units;
+        tiers.forEach(t => {
+          if (rem <= 0) return;
+          const u = Math.min(rem, t.cap);
+          rows.push({ label: t.label, u, rate: t.rate, amt: u * t.rate });
+          rem -= u;
+        });
+      } else if (type === '12tou') {
+        serviceFee = 24.62;
+        const onPct = parseInt(document.getElementById('bill-tou-ratio').value) || 45;
+        document.getElementById('tou-on-pct').textContent = onPct;
+        document.getElementById('tou-off-pct').textContent = 100 - onPct;
+        const onU = units * (onPct / 100);
+        const offU = units - onU;
+        rows.push({ label: 'ช่วง On-Peak (09:00 - 22:00 น. จ.-ศ.)', u: onU, rate: 5.7982, amt: onU * 5.7982 });
+        rows.push({ label: 'ช่วง Off-Peak (22:00 - 09:00 น. & วันหยุด)', u: offU, rate: 2.6369, amt: offU * 2.6369 });
+      } else {
+        serviceFee = 33.29;
+        const tiers = [
+          { label: '150 หน่วยแรก (หน่วยที่ 1 - 150)', cap: 150, rate: 3.2484 },
+          { label: '250 หน่วยต่อไป (หน่วยที่ 151 - 400)', cap: 250, rate: 4.2218 },
+          { label: 'เกินกว่า 400 หน่วยขึ้นไป', cap: Infinity, rate: 4.4217 }
+        ];
+        let rem = units;
+        tiers.forEach(t => {
+          if (rem <= 0) return;
+          const u = Math.min(rem, t.cap);
+          rows.push({ label: t.label, u, rate: t.rate, amt: u * t.rate });
+          rem -= u;
+        });
+      }
+
+      const energyAmt = rows.reduce((s, r) => s + r.amt, 0);
+      const baseTotal = energyAmt + serviceFee;
+      const ftAmt = units * ftRate;
+      const beforeVat = baseTotal + ftAmt;
+      const vatAmt = hasVat ? beforeVat * 0.07 : 0;
+      const grandTotal = beforeVat + vatAmt;
+
+      document.getElementById('bill-total-units-badge').textContent = `${units.toFixed(1)} หน่วย`;
+      document.getElementById('bill-table-body').innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-1.5 px-3">${r.label}</td>
+          <td class="py-1.5 px-2 text-right">${r.u.toFixed(1)}</td>
+          <td class="py-1.5 px-2 text-right">${r.rate.toFixed(4)}</td>
+          <td class="py-1.5 px-3 text-right font-medium">${r.amt.toFixed(2)}</td>
+        </tr>
+      `).join('') + `
+        <tr class="bg-slate-50/70">
+          <td colspan="3" class="py-1.5 px-3 text-slate-600">ค่าบริการรายเดือน (Service Charge)</td>
+          <td class="py-1.5 px-3 text-right font-medium">${serviceFee.toFixed(2)}</td>
+        </tr>
+      `;
+      document.getElementById('bill-sub-base').textContent = baseTotal.toFixed(2);
+      document.getElementById('bill-sub-ft').textContent = ftAmt.toFixed(2);
+      document.getElementById('bill-sub-vat').textContent = vatAmt.toFixed(2);
+      document.getElementById('bill-avg-unit').textContent = units > 0 ? (grandTotal / units).toFixed(2) : '0.00';
+      document.getElementById('bill-grand-total').textContent = `${grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ฿`;
+
+      lastBillSummaryText = `🧾 ประมาณการบิลค่าไฟฟ้า (มาตรฐาน กฟภ./กฟน.)\n• จำนวนหน่วยที่ใช้: ${units.toFixed(1)} หน่วย\n• ค่าไฟฐาน + ค่าบริการ: ${baseTotal.toFixed(2)} บาท\n• ค่า Ft (${ftRate}): ${ftAmt.toFixed(2)} บาท\n• VAT 7%: ${vatAmt.toFixed(2)} บาท\n💰 ยอดสุทธิประมาณ: ${grandTotal.toFixed(2)} บาท (เฉลี่ย ${units > 0 ? (grandTotal / units).toFixed(2) : '0.00'} ฿/หน่วย)`;
+    }
+
+    function copyBillLine() {
+      navigator.clipboard.writeText(lastBillSummaryText);
+      showToast('คัดลอกตารางบิลค่าไฟส่ง LINE แล้ว');
+    }
+
+    function calcConduit() {
+      const areas = {
+        15: (+document.getElementById('c-w-15').value || 0) * 8.6,
+        25: (+document.getElementById('c-w-25').value || 0) * 11.9,
+        4: (+document.getElementById('c-w-4').value || 0) * 15.2,
+        6: (+document.getElementById('c-w-6').value || 0) * 22.9,
+        10: (+document.getElementById('c-w-10').value || 0) * 36.3,
+        16: (+document.getElementById('c-w-16').value || 0) * 50.3,
+        250: (+document.getElementById('c-w-25m').value || 0) * 75.4
+      };
+      const totalWireArea = Object.values(areas).reduce((a, b) => a + b, 0);
+      const reqPipeArea = totalWireArea / 0.4;
+      const pipes = [
+        { name: '1/2" (15mm)', area: 196 },
+        { name: '3/4" (20mm)', area: 333 },
+        { name: '1" (25mm)', area: 530 },
+        { name: '1-1/4" (32mm)', area: 897 },
+        { name: '1-1/2" (40mm)', area: 1256 },
+        { name: '2" (50mm)', area: 2042 }
+      ];
+      const rec = pipes.find(p => p.area >= reqPipeArea) || pipes[pipes.length - 1];
+      document.getElementById('conduit-area').textContent = totalWireArea.toFixed(1) + ' mm²';
+      document.getElementById('conduit-req-area').textContent = reqPipeArea.toFixed(1) + ' mm²';
+      document.getElementById('conduit-result').textContent = rec.name;
+    }
+
+    function calcSolar() {
+      const bill = parseFloat(document.getElementById('sol-bill').value) || 0;
+      const panelW = parseFloat(document.getElementById('sol-panel-w').value) || 550;
+      const dayPct = (parseFloat(document.getElementById('sol-day-pct').value) || 70) / 100;
+      const targetSave = bill * dayPct;
+      const estKwp = Math.max(1.5, (targetSave / 4.4) / 130);
+      const panels = Math.ceil((estKwp * 1000) / panelW);
+      const actualKwp = (panels * panelW) / 1000;
+      const monthlySave = actualKwp * 130 * 4.4;
+      const cost = actualKwp * 26500;
+      const roi = monthlySave > 0 ? (cost / (monthlySave * 12)) : 0;
+      document.getElementById('sol-kwp').textContent = `${actualKwp.toFixed(2)} kWp (${panels} แผง)`;
+      document.getElementById('sol-save').textContent = `${Math.round(monthlySave).toLocaleString()} ฿/เดือน`;
+      document.getElementById('sol-inv').textContent = `${Math.ceil(actualKwp)} kW / MCB ${actualKwp <= 5 ? '32A' : '50A'}`;
+      document.getElementById('sol-roi').textContent = `~${Math.round(cost).toLocaleString()} ฿ (${roi.toFixed(1)} ปี)`;
+    }
+
+    // ==================== QUOTATION PDF A4 & SIGNATURE ====================
+    let sigCtx, isDrawing = false;
+    function initSignaturePad() {
+      const canvas = document.getElementById('sig-canvas');
+      sigCtx = canvas.getContext('2d');
+      sigCtx.lineWidth = 2;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+      };
+      const start = (e) => { isDrawing = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+      const move = (e) => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+      const end = () => { if (!isDrawing) return; isDrawing = false; state.profile.sig = canvas.toDataURL(); saveAllState(); renderQuotationPreview(); };
+      canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+    }
+    function clearSignature() {
+      const canvas = document.getElementById('sig-canvas');
+      sigCtx.clearRect(0, 0, canvas.width, canvas.height);
+      state.profile.sig = '';
+      saveAllState();
+      renderQuotationPreview();
+    }
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const scale = Math.min(1, 200 / img.width);
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          state.profile.logo = c.toDataURL('image/png');
+          saveAllState();
+          renderQuotationPreview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function clearLogo() { state.profile.logo = ''; saveAllState(); renderQuotationPreview(); }
+
+    function openQuotationModal(mode) {
+      document.getElementById('qt-mode').value = mode || 'all';
+      const now = new Date();
+      document.getElementById('qt-doc-no').value = `QT-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(state.quotations.length + 1).padStart(3, '0')}`;
+      document.getElementById('prof-shop').value = state.profile.shop || '';
+      document.getElementById('prof-phone').value = state.profile.phone || '';
+      document.getElementById('prof-addr').value = state.profile.addr || '';
+      document.getElementById('prof-signer').value = state.profile.signer || '';
+      document.getElementById('prof-signer-role').value = state.profile.signerRole || '';
+      document.getElementById('quotation-modal').classList.remove('hidden');
+      renderQuotationPreview();
+    }
+    function closeQuotationModal() { document.getElementById('quotation-modal').classList.add('hidden'); }
+    function saveProfileAndPreview() {
+      state.profile.shop = document.getElementById('prof-shop').value;
+      state.profile.phone = document.getElementById('prof-phone').value;
+      state.profile.addr = document.getElementById('prof-addr').value;
+      state.profile.signer = document.getElementById('prof-signer').value;
+      state.profile.signerRole = document.getElementById('prof-signer-role').value;
+      saveAllState();
+      renderQuotationPreview();
+    }
+
+    function renderQuotationPreview() {
+      const mode = document.getElementById('qt-mode').value;
+      document.getElementById('qt-view-shop').textContent = state.profile.shop || 'PUROnG Electric Service';
+      document.getElementById('qt-view-addr').textContent = state.profile.addr || '';
+      document.getElementById('qt-view-phone').textContent = state.profile.phone ? `โทร: ${state.profile.phone}` : '';
+      document.getElementById('qt-view-no').textContent = document.getElementById('qt-doc-no').value;
+      document.getElementById('qt-view-date').textContent = new Date().toLocaleDateString('th-TH');
+      document.getElementById('qt-view-cust').textContent = document.getElementById('qt-cust-name').value || 'ลูกค้าทั่วไป';
+      document.getElementById('qt-view-type').textContent = mode === 'all' ? 'วัสดุอุปกรณ์และค่าแรงติดตั้ง' : (mode === 'material' ? 'เฉพาะค่าวัสดุอุปกรณ์' : 'เฉพาะค่าแรงติดตั้ง');
+
+      const logoImg = document.getElementById('qt-logo-img');
+      if (state.profile.logo) { logoImg.src = state.profile.logo; logoImg.classList.remove('hidden'); }
+      else logoImg.classList.add('hidden');
+
+      const sigImg = document.getElementById('qt-sig-img');
+      if (state.profile.sig) { sigImg.src = state.profile.sig; sigImg.classList.remove('hidden'); }
+      else sigImg.classList.add('hidden');
+
+      document.getElementById('qt-view-signer').textContent = state.profile.signer ? `( ${state.profile.signer} )` : '( .................................................... )';
+      document.getElementById('qt-view-signer-role').textContent = state.profile.signerRole || 'ผู้เสนอราคา / ตัวแทนร้าน';
+
+      let rows = [];
+      if (mode === 'all' || mode === 'material') {
+        state.materials.filter(m => m.qty > 0).forEach(m => rows.push({ name: `[วัสดุ] ${m.name}`, qty: `${m.qty} ${m.unit}`, price: m.price, total: m.qty * m.price }));
+      }
+      if (mode === 'all' || mode === 'labor') {
+        const factor = parseFloat(document.getElementById('labor-factor').value) || 1;
+        state.labor.filter(l => l.qty > 0).forEach(l => rows.push({ name: `[ค่าแรง] ${l.name}`, qty: `${l.qty} ${l.unit}`, price: l.price * factor, total: l.qty * l.price * factor }));
+      }
+
+      const tbody = document.getElementById('qt-table-body');
+      tbody.innerHTML = rows.length ? rows.map((r, i) => `
+        <tr>
+          <td class="border border-slate-300 p-2 text-center">${i + 1}</td>
+          <td class="border border-slate-300 p-2">${r.name}</td>
+          <td class="border border-slate-300 p-2 text-center">${r.qty}</td>
+          <td class="border border-slate-300 p-2 text-right">${r.price.toLocaleString()}</td>
+          <td class="border border-slate-300 p-2 text-right font-semibold">${r.total.toLocaleString()}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="5" class="border border-slate-300 p-4 text-center text-slate-400">กรุณาเลือกรายการในหน้า "ราคาสินค้า" หรือ "ค่าแรง/ติดตั้ง" ก่อนสร้างใบเสนอราคา</td></tr>';
+
+      const grand = rows.reduce((s, r) => s + r.total, 0);
+      document.getElementById('qt-table-foot').innerHTML = `
+        <tr class="bg-amber-50 text-slate-950 font-bold text-xs">
+          <td colspan="4" class="border border-slate-300 p-2.5 text-right">รวมยอดเสนอราคาสุทธิทั้งสิ้น (บาท)</td>
+          <td class="border border-slate-300 p-2.5 text-right text-blue-800">${Math.round(grand).toLocaleString()} ฿</td>
+        </tr>
+      `;
+    }
+
+    function saveQuotationHistory() {
+      state.quotations.unshift({ id: Date.now(), no: document.getElementById('qt-doc-no').value, cust: document.getElementById('qt-cust-name').value || 'ลูกค้าทั่วไป', date: new Date().toLocaleDateString('th-TH') });
+      saveAllState();
+      showToast('บันทึกประวัติใบเสนอราคาแล้ว');
+    }
+
+    function copyQuotationText() {
+      const txt = `📄 ใบเสนอราคา ${document.getElementById('qt-doc-no').value}\nร้าน: ${state.profile.shop}\nเรียน: ${document.getElementById('qt-cust-name').value || 'ลูกค้าทั่วไป'}\nยอดเสนอราคาสุทธิ: ${document.getElementById('qt-table-foot').innerText.trim()}\nผู้เสนอราคา: ${state.profile.signer || '-'}`;
+      navigator.clipboard.writeText(txt);
+      showToast('คัดลอกสรุปใบเสนอราคาส่ง LINE แล้ว');
+    }
+
+    // ==================== SELECTIVE BACKUP / IMPORT ====================
+    let pendingImportData = null;
+    function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
+    function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
+
+    function buildExportPayload() {
+      return {
+        app: 'PUROnG Electric Pro',
+        exportedAt: new Date().toISOString(),
+        materials: state.materials,
+        labor: state.labor,
+        catalog: state.catalog,
+        circuits: state.circuits,
+        quotations: state.quotations,
+        profile: state.profile
+      };
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(buildExportPayload(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `PUROnG-Electric-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย');
+    }
+
+    function copyBackupCode() {
+      navigator.clipboard.writeText(JSON.stringify(buildExportPayload()));
+      showToast('คัดลอกรหัสข้อมูลส่ง LINE แล้ว');
+    }
+
+    function showImportPreview(obj) {
+      pendingImportData = obj;
+      const box = document.getElementById('imp-preview-box');
+      box.classList.remove('hidden');
+      box.textContent = `พบข้อมูลพร้อมนำเข้า: สินค้ามาตรฐาน ${(obj.materials || []).length} รายการ, เรตค่าแรง ${(obj.labor || []).length} รายการ, คลังอุปกรณ์ ${(obj.catalog || []).length} ชิ้น`;
+    }
+
+    function previewImportFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try { showImportPreview(JSON.parse(ev.target.result)); }
+        catch { showToast('รูปแบบไฟล์ไม่ถูกต้อง'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function previewImportText() {
+      const raw = document.getElementById('imp-text-code').value.trim();
+      if (!raw) return;
+      try { showImportPreview(JSON.parse(raw)); } catch {}
+    }
+
+    function confirmSelectiveImport() {
+      if (!pendingImportData) return showToast('กรุณาเลือกไฟล์หรือวางรหัสข้อมูลก่อน');
+      if (document.getElementById('imp-chk-rates').checked) {
+        if (pendingImportData.materials) state.materials = pendingImportData.materials;
+        if (pendingImportData.labor) state.labor = pendingImportData.labor;
+      }
+      if (document.getElementById('imp-chk-catalog').checked && pendingImportData.catalog) {
+        state.catalog = pendingImportData.catalog;
+      }
+      if (document.getElementById('imp-chk-panel').checked) {
+        if (pendingImportData.circuits) state.circuits = pendingImportData.circuits;
+        if (pendingImportData.quotations) state.quotations = pendingImportData.quotations;
+      }
+      if (document.getElementById('imp-chk-profile').checked && pendingImportData.profile) {
+        state.profile = pendingImportData.profile;
+      }
+      saveAllState();
+      renderMaterialGroups();
+      renderLaborGroups();
+      renderCatalog();
+      renderPanel();
+      closeBackupModal();
+      showToast('นำเข้าข้อมูลตามหมวดที่เลือกเรียบร้อยแล้ว');
+    }
+
+    // ==================== INITIALIZE ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      runCalc();
+      renderPresets();
+      renderPanel();
+      renderCatalog();
+      renderMaterialGroups();
+      renderLaborGroups();
+      initSignaturePad();
+      updateOnlineStatus();
+    });
+  </script>
+</body>
+</html>
