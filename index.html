@@ -32,7 +32,6 @@
       --rose: #e11d48;
       --sky: #0284c7;
       --indigo: #4f46e5;
-      --radius: 14px;
     }
     * { box-sizing: border-box; font-family: 'Prompt', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     html { font-size: 100%; overflow-x: hidden; max-width: 100%; }
@@ -61,9 +60,9 @@
       outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
-    input[type="checkbox"] { width: 22px; height: 22px; min-height: 22px; accent-color: var(--blue); cursor: pointer; }
+    input[type="checkbox"] { width: 22px; height: 22px; min-height: 22px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
     input[type="range"] { padding: 0; min-height: 28px; border: none; background: transparent; }
-    input[type="file"] { padding: 8px; font-size: 13px !important; min-height: 40px; }
+    input[type="file"] { padding: 8px; font-size: 13px !important; min-height: 42px; }
     .hidden { display: none !important; }
     .container { max-width: 780px; margin: 0 auto; padding: 10px; }
 
@@ -71,7 +70,7 @@
     .app-header {
       position: sticky; top: 0; z-index: 40;
       background: var(--dark); color: #fff;
-      box-shadow: 0 4px 12px rgba(15,23,42,.22);
+      box-shadow: 0 4px 12px rgba(15,23,42,.24);
     }
     .header-inner { max-width: 780px; margin: 0 auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
     .header-row1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -84,17 +83,18 @@
     }
     .brand-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 11px; color: #94a3b8; display: none; }
-    @media (min-width: 520px) { .brand-sub { display: block; } }
-    .header-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    @media (min-width: 560px) { .brand-sub { display: block; } }
+    .header-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
     .h-btn {
-      min-height: 38px; padding: 6px 9px; border-radius: 10px;
-      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      transition: transform .1s;
+      min-height: 36px; padding: 5px 8px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      transition: transform .1s; white-space: nowrap;
     }
     .h-btn:active { transform: scale(.95); }
     .h-btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
     .h-btn-amber { background: var(--amber-bright); color: #020617; }
     .h-btn-blue { background: var(--blue); color: #fff; }
+    .h-btn-emerald { background: var(--emerald); color: #fff; }
 
     .header-row2 {
       display: flex; align-items: center; gap: 6px;
@@ -144,7 +144,6 @@
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     @media (max-width: 520px) { .grid-2-sm { grid-template-columns: 1fr; } }
 
     /* BUTTONS */
@@ -208,18 +207,27 @@
 
     /* TOAST */
     .toast {
-      position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 90;
+      position: fixed; top: 96px; left: 50%; transform: translateX(-50%); z-index: 95;
       background: var(--dark); color: #fff; font-size: 14px; font-weight: 600;
-      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 25px rgba(0,0,0,.3);
+      padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 25px rgba(0,0,0,.35);
       border: 1px solid #334155; max-width: 92vw; text-align: center;
     }
 
-    /* MODALS */
+    /* MODALS — STRICTLY HIDDEN BY DEFAULT, OPEN ONLY WITH .open */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(2,6,23,.75); backdrop-filter: blur(3px);
-      display: flex; align-items: flex-start; justify-content: center;
-      overflow-y: auto; padding: 10px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2,6,23,.75);
+      backdrop-filter: blur(3px);
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    .modal-backdrop.open {
+      display: flex;
     }
     .modal-box {
       width: 100%; max-width: 780px; background: #fff;
@@ -269,7 +277,7 @@
 </head>
 <body>
 
-  <!-- ==================== STICKY 2-ROW HEADER ==================== -->
+  <!-- ==================== 2-ROW STICKY DARK HEADER ==================== -->
   <header class="app-header no-print">
     <div class="header-inner">
       <div class="header-row1">
@@ -277,21 +285,21 @@
           <div class="brand-icon">⚡</div>
           <div style="min-width:0">
             <div class="brand-title">PUROnG Electric Pro</div>
-            <div class="brand-sub">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา • เอกสาร A4</div>
+            <div class="brand-sub">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</div>
           </div>
         </div>
         <div class="header-actions">
           <button id="btn-font-toggle" onclick="toggleFontSize()" class="h-btn h-btn-dark" style="color:#fcd34d" title="ขยาย/ลดตัวอักษร">ก+</button>
           <button onclick="openDocModal('quotation')" class="h-btn h-btn-amber">📄 เอกสาร A4</button>
-          <button onclick="openBackupModal('backup')" class="h-btn h-btn-dark" title="สำรอง/ตั้งค่า/Google Sheet">💾</button>
+          <button onclick="openCloudModal()" class="h-btn h-btn-dark">☁️ คลาวด์</button>
+          <button id="btn-auth-header" onclick="openAuthModal()" class="h-btn h-btn-dark">👤 เข้าสู่ระบบ</button>
+          <button onclick="openBackupModal()" class="h-btn h-btn-dark">💾 สำรอง</button>
           <button onclick="triggerInstallPWA()" class="h-btn h-btn-blue" title="ติดตั้งแอปลงมือถือ">📲</button>
         </div>
       </div>
       <div class="header-row2">
         <span id="net-badge" class="pill pill-green">● พร้อมออฟไลน์</span>
-        <button onclick="openFloorPlanShortcut()" class="pill pill-indigo">📐 แบบติดตั้ง</button>
-        <button onclick="openBackupModal('gsheet')" id="gsheet-header-badge" class="pill pill-amber">☁️ Google Sheet</button>
-        <button onclick="openBackupModal('firebase')" id="online-users-badge" class="pill pill-sky">🟢 ออนไลน์ 1</button>
+        <button onclick="openOnlineModal()" id="online-users-badge" class="pill pill-sky">🟢 ออนไลน์ 1</button>
         <span id="visit-counter-badge" class="pill pill-amber">👁️ เข้าชม 1</span>
       </div>
     </div>
@@ -332,9 +340,9 @@
             <label class="label">Power Factor (PF)</label>
             <select id="calc-pf" onchange="runCalc()">
               <option value="1">1.00 (น้ำอุ่น/ฮีตเตอร์)</option>
+              <option value="0.95">0.95 (EV Charger/LED)</option>
               <option value="0.85" selected>0.85 (โหลดทั่วไป/แอร์)</option>
               <option value="0.8">0.80 (มอเตอร์/ปั๊มน้ำ)</option>
-              <option value="0.95">0.95 (EV Charger/LED)</option>
             </select>
           </div>
           <div>
@@ -391,9 +399,9 @@
           </div>
 
           <div class="grid-3">
-            <button onclick="sendCalcToPanel()" class="btn btn-blue" style="font-size:13px;padding:8px 6px;">+ เข้าตู้ไฟ</button>
-            <button onclick="sendCalcToCatalog()" class="btn btn-emerald" style="font-size:13px;padding:8px 6px;">+ เก็บเข้าคลัง</button>
-            <button onclick="copyCalcLine()" class="btn btn-amber" style="font-size:13px;padding:8px 6px;">📋 ส่ง LINE</button>
+            <button onclick="sendCalcToPanel()" class="btn btn-blue" style="font-size:12px;padding:8px 4px;">+ เข้าตู้ไฟ/เมน</button>
+            <button onclick="sendCalcToCatalog()" class="btn btn-emerald" style="font-size:12px;padding:8px 4px;">+ เก็บเข้าคลัง</button>
+            <button onclick="copyCalcLine()" class="btn btn-amber" style="font-size:12px;padding:8px 4px;">📋 คัดลอก LINE</button>
           </div>
         </div>
       </div>
@@ -429,7 +437,6 @@
               <option value="32">MCB 32A</option>
               <option value="40">MCB 40A</option>
               <option value="50">MCB 50A</option>
-              <option value="63">MCB 63A</option>
             </select>
             <select id="cir-phase-line">
               <option value="L1">เฟส L1</option>
@@ -450,7 +457,7 @@
         <div class="dark-card">
           <div class="row-between">
             <div>
-              <div style="font-size:12px;color:#94a3b8;">โหลดรวมทั้งหมด / หลังคูณ Demand</div>
+              <div style="font-size:12px;color:#94a3b8;">โหลดรวมทั้งหมด / กระแสออกแบบ</div>
               <div id="panel-total-watt" style="font-size:17px;font-weight:700;">0 W (0.0 A)</div>
             </div>
             <div style="text-align:right;">
@@ -473,7 +480,7 @@
             </div>
           </div>
           <div id="phase-balance-box" class="hidden dark-sub" style="display:flex;flex-direction:column;gap:8px;">
-            <div style="font-weight:700;color:#7dd3fc;font-size:13px;">สมดุลเฟส (3-Phase Balance)</div>
+            <div style="font-weight:700;color:#7dd3fc;font-size:13px;">สมดุลเฟส (3-Phase L1 / L2 / L3)</div>
             <div id="phase-balance-bars" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
           <button onclick="copyPanelLine()" class="btn btn-amber w-full">📋 คัดลอกสเปกตู้เมนส่ง LINE</button>
@@ -485,10 +492,10 @@
     <section id="tab-catalog" class="tab-view hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="card">
         <div class="row-between">
-          <h3 class="section-title">⚡ เครื่องใช้ไฟฟ้าด่วน (PRESETS)</h3>
+          <h3 class="section-title">⚡ เครื่องใช้ไฟฟ้าด่วน (9 PRESETS)</h3>
           <span class="muted">แตะเพื่อคำนวณหรือเพิ่มลงคลัง</span>
         </div>
-        <div id="presets-grid" class="grid-2"></div>
+        <div id="presets-grid" class="grid-3"></div>
         <div id="preset-action-bar" class="hidden sub-card row-between" style="background:#eff6ff;border-color:#bfdbfe;">
           <div id="preset-selected-label" style="font-weight:700;color:#1e3a8a;font-size:14px;"></div>
           <div class="row">
@@ -538,11 +545,11 @@
 
         <div class="grid-3">
           <div>
-            <label class="label">สเปก (W/A)</label>
-            <input id="cat-spec" type="text" placeholder="3500W" />
+            <label class="label">สเปก (W/A/sq.mm.)</label>
+            <input id="cat-spec" type="text" placeholder="3500W / 20A" />
           </div>
           <div>
-            <label class="label">กำลังไฟ (W)</label>
+            <label class="label">กำลังไฟ (Watt)</label>
             <input id="cat-watt" type="number" min="0" value="0" />
           </div>
           <div>
@@ -578,7 +585,7 @@
             <h3 class="section-title">คลังสินค้าที่บันทึกไว้ (<span id="cat-count">0</span>)</h3>
             <div style="font-size:13px;color:var(--emerald);font-weight:700;">มูลค่ารวม: <span id="cat-total-val">0</span> บาท</div>
           </div>
-          <button onclick="copyCatalogLine()" class="btn btn-sm btn-amber">📋 ส่ง LINE</button>
+          <button onclick="copyCatalogLine()" class="btn btn-sm btn-amber">📋 คัดลอก LINE</button>
         </div>
         <div class="grid-2 grid-2-sm">
           <input id="cat-search" type="text" oninput="renderCatalog()" placeholder="🔍 ค้นหาชื่อสินค้า ข้อมูล สเปก..." />
@@ -705,7 +712,7 @@
         <div class="row-between">
           <div>
             <h2 class="section-title">📐 ร่างแบบการติดตั้งไฟฟ้า &amp; ผังแบบบ้าน</h2>
-            <div class="muted">วางสัญลักษณ์ วสท. • วาดผนัง • เดินสายไฟ • ส่งยอดไปประเมินราคา</div>
+            <div class="muted">วางสัญลักษณ์ วสท. 10 ชนิด • วาดผนัง • เดินสายไฟ • ส่งยอดไปประเมินราคา</div>
           </div>
           <div class="row">
             <button onclick="fpUndo()" class="btn btn-sm btn-light">↩️ ย้อนกลับ</button>
@@ -722,7 +729,7 @@
             </div>
           </div>
           <div>
-            <label class="label">เทมเพลตผังแบบบ้าน</label>
+            <label class="label">เทมเพลตผังแบบบ้าน (4 แบบ)</label>
             <select id="fp-template" onchange="fpLoadTemplate(this.value)">
               <option value="blank">1) กระดาษเปล่า (กริด)</option>
               <option value="studio">2) ห้องสตูดิโอ / ออฟฟิศ</option>
@@ -751,7 +758,7 @@
           <div class="row-between" style="font-size:13px;">
             <div class="row" style="flex:1;">
               <span>ความจางพื้นหลัง:</span>
-              <input id="fp-bg-alpha" type="range" min="10" max="100" value="45" oninput="fpRender()" style="width:120px;" />
+              <input id="fp-bg-alpha" type="range" min="10" max="100" value="45" oninput="fpRender()" style="width:110px;" />
             </div>
             <div class="row">
               <label class="row" style="gap:4px;"><input id="fp-grid" type="checkbox" checked onchange="fpRender()" /> เส้นกริด</label>
@@ -772,11 +779,12 @@
             <option value="#10b981">สายแอร์/น้ำอุ่น (เขียว)</option>
             <option value="#f59e0b">สายเมน (ส้ม)</option>
           </select>
+          <label class="row" style="font-size:12px;font-weight:600;"><input id="fp-wire-dashed" type="checkbox" checked /> เส้นประ</label>
         </div>
 
         <!-- 10 EIT SYMBOLS -->
         <div>
-          <div class="label">แตะเลือกสัญลักษณ์มาตรฐาน วสท. แล้วแตะวางบนผัง:</div>
+          <div class="label">แตะเลือกสัญลักษณ์มาตรฐาน วสท. (10 ชนิด) แล้วแตะวางบนผัง:</div>
           <div id="fp-symbol-palette" class="row" style="flex-wrap:wrap;gap:6px;"></div>
         </div>
 
@@ -793,7 +801,7 @@
 
         <!-- SUMMARY & EXPORT -->
         <div class="dark-card">
-          <div style="font-size:13px;color:#7dd3fc;font-weight:700;">สรุปจำนวนจุดอุปกรณ์จากแบบติดตั้งอัตโนมัติ</div>
+          <div style="font-size:13px;color:#7dd3fc;font-weight:700;">สรุปจำนวนจุดอุปกรณ์จากแบบติดตั้งอัตโนมัติ (BOM)</div>
           <div id="fp-summary-tags" class="row" style="flex-wrap:wrap;gap:6px;font-size:12px;"></div>
           <div class="grid-2 grid-2-sm">
             <button onclick="fpSyncToPricing()" class="btn btn-emerald">⚡ ส่งจำนวนจุดไปหน้า "ราคา" &amp; "ค่าแรง"</button>
@@ -947,7 +955,7 @@
       <div id="sub-lux" class="sub-tool-view hidden card">
         <div>
           <h2 class="section-title">💡 คำนวณแสงสว่าง &amp; จำนวนหลอดไฟ (Lux)</h2>
-          <div class="muted">คำนวณจำนวนโคม/หลอด LED ที่เหมาะสมตามขนาดและประเภทห้อง</div>
+          <div class="muted">คำนวณค่าลูเมนที่ต้องการและจำนวนหลอด LED ตามขนาดห้อง</div>
         </div>
         <div class="grid-2">
           <div><label class="label">ความกว้างห้อง (เมตร)</label><input id="lux-w" type="number" step="0.5" value="4" oninput="calcLux()" /></div>
@@ -955,11 +963,11 @@
           <div>
             <label class="label">ประเภทห้อง (ค่า Lux)</label>
             <select id="lux-room" onchange="calcLux()">
+              <option value="100">โรงรถ / ห้องเก็บของ (100 Lux)</option>
               <option value="150">ห้องนอน / ทางเดิน (150 Lux)</option>
               <option value="200" selected>ห้องนั่งเล่น / รับแขก (200 Lux)</option>
               <option value="300">ห้องครัว / ห้องน้ำ (300 Lux)</option>
               <option value="400">ห้องทำงาน / ออฟฟิศ (400 Lux)</option>
-              <option value="500">ร้านค้า / โรงงาน (500 Lux)</option>
             </select>
           </div>
           <div>
@@ -976,11 +984,12 @@
           <div class="row-between">
             <div>
               <div style="font-size:12px;color:#94a3b8;">จำนวนหลอดไฟ LED ที่แนะนำ</div>
-              <div id="lux-count" style="font-size:28px;font-weight:700;color:#fbbf24;">5 หลอด</div>
+              <div id="lux-count" style="font-size:26px;font-weight:700;color:#fbbf24;">6 หลอด (LED 12W)</div>
+              <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">ความสว่างที่ต้องการ: <b id="lux-lumens" style="color:#38bdf8;">4,000 lm</b></div>
             </div>
             <div style="text-align:right;font-size:13px;">
               <div>พื้นที่: <b id="lux-area" style="color:#38bdf8;">20.0 ตร.ม.</b></div>
-              <div>กำลังไฟรวม: <b id="lux-watt" style="color:#34d399;">60 W</b></div>
+              <div>กำลังไฟรวม: <b id="lux-watt" style="color:#34d399;">72 W</b></div>
             </div>
           </div>
           <button onclick="copyLuxLine()" class="btn btn-amber w-full">📋 คัดลอกผลคำนวณแสงสว่างส่ง LINE</button>
@@ -1000,6 +1009,14 @@
           <div><label class="label">6 sq.mm.</label><input id="c-w-6" type="number" min="0" value="0" oninput="calcConduit()" /></div>
           <div><label class="label">10 sq.mm.</label><input id="c-w-10" type="number" min="0" value="0" oninput="calcConduit()" /></div>
           <div><label class="label">16 sq.mm.</label><input id="c-w-16" type="number" min="0" value="0" oninput="calcConduit()" /></div>
+          <div><label class="label">25 sq.mm.</label><input id="c-w-25m" type="number" min="0" value="0" oninput="calcConduit()" /></div>
+          <div style="grid-column:span 2;">
+            <label class="label">ชนิดท่อร้อยสาย</label>
+            <select id="c-pipe-type" onchange="calcConduit()">
+              <option value="PVC">ท่อ PVC (Class 8.5)</option>
+              <option value="EMT">ท่อเหล็กบาง EMT</option>
+            </select>
+          </div>
         </div>
         <div class="dark-card row-between">
           <div style="font-size:13px;">
@@ -1076,24 +1093,23 @@
     </div>
   </nav>
 
-  <!-- ==================== MODAL 1: A4 DOCUMENTS (4 TYPES + SLIPS + GOOGLE SHEET) ==================== -->
-  <div id="doc-modal" class="modal-backdrop hidden">
+  <!-- ==================== MODAL 1: A4 DOCUMENTS (4 TYPES + SLIPS + CLOUD SYNC) ==================== -->
+  <div id="doc-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head no-print">
-        <h3 style="font-size:15px;">📄 ระบบเอกสารงานช่าง A4 (4 รูปแบบ + สลิป + Google Sheet)</h3>
+        <h3 style="font-size:15px;">📄 ระบบเอกสารงานช่าง A4 (4 รูปแบบ + สลิป + คลาวด์)</h3>
         <button onclick="closeDocModal()" class="h-btn h-btn-dark">✕ ปิด</button>
       </div>
 
       <div class="modal-body">
         <div class="no-print" style="padding:14px;background:#f8fafc;border-bottom:1px solid var(--border-soft);display:flex;flex-direction:column;gap:10px;">
-          <!-- 4 DOC TYPES -->
           <div class="grid-2 grid-2-sm">
             <div>
               <label class="label">ประเภทเอกสาร A4</label>
               <select id="doc-type" onchange="onDocTypeChange()">
                 <option value="quotation">1) ใบเสนอราคา (Quotation)</option>
                 <option value="deposit">2) ใบรับเงินมัดจำ (Deposit Receipt)</option>
-                <option value="receipt">3) ใบเสร็จรับเงิน / ใบแจ้งหนี้ (Receipt)</option>
+                <option value="receipt">3) ใบเสร็จรับเงิน / ใบแจ้งหนี้ (Receipt/Invoice)</option>
                 <option value="handover">4) ใบส่งมอบงาน &amp; ใบรับประกัน</option>
               </select>
             </div>
@@ -1129,9 +1145,9 @@
             </div>
           </div>
 
-          <!-- DEPOSIT SPECIFIC CONTROLS -->
+          <!-- DEPOSIT CONTROLS -->
           <div id="doc-deposit-box" class="hidden sub-card" style="background:#fffbeb;border-color:#fde68a;display:flex;flex-direction:column;gap:8px;">
-            <div style="font-weight:700;color:#92400e;font-size:14px;">💰 รายละเอียดการรับเงินมัดจำ (Deposit)</div>
+            <div style="font-weight:700;color:#92400e;font-size:14px;">💰 รายละเอียดการรับเงินมัดจำ (Deposit Receipt)</div>
             <div class="grid-3">
               <div>
                 <label class="label">เปอร์เซ็นต์มัดจำ (%)</label>
@@ -1148,12 +1164,12 @@
               </div>
               <div>
                 <label class="label">วันที่/เวลารับโอน</label>
-                <input id="doc-dep-time" type="text" placeholder="เช่น 15/12/69 14:30" oninput="renderDocPreview()" />
+                <input id="doc-dep-time" type="text" placeholder="15/12/69 14:30" oninput="renderDocPreview()" />
               </div>
             </div>
             <div class="grid-2 grid-2-sm">
               <div>
-                <label class="label">ช่องทางรับชำระมัดจำ</label>
+                <label class="label">ช่องทางรับโอนเงิน</label>
                 <select id="doc-dep-method" onchange="renderDocPreview()">
                   <option value="โอนผ่านบัญชีธนาคาร">โอนผ่านบัญชีธนาคาร</option>
                   <option value="พร้อมเพย์ (PromptPay)">พร้อมเพย์ (PromptPay)</option>
@@ -1167,7 +1183,7 @@
             </div>
           </div>
 
-          <!-- RECEIPT SPECIFIC CONTROLS -->
+          <!-- RECEIPT CONTROLS -->
           <div id="doc-receipt-box" class="hidden sub-card grid-2" style="background:#ecfdf5;border-color:#a7f3d0;">
             <div>
               <label class="label">วิธีชำระเงิน</label>
@@ -1186,7 +1202,7 @@
             </div>
           </div>
 
-          <!-- HANDOVER SPECIFIC CONTROLS -->
+          <!-- HANDOVER CONTROLS -->
           <div id="doc-handover-box" class="hidden sub-card" style="background:#eff6ff;border-color:#bfdbfe;">
             <label class="label">ระยะเวลารับประกันงานติดตั้ง</label>
             <select id="doc-warranty" onchange="renderDocPreview()">
@@ -1197,8 +1213,8 @@
             </select>
           </div>
 
-          <!-- SLIP / BILL IMAGE ATTACHMENTS -->
-          <div id="doc-slip-section" class="sub-card" style="background:#f0fdf4;border:1px solid #86efac;display:flex;flex-direction:column;gap:8px;">
+          <!-- MULTIPLE SLIPS / BILLS ATTACHMENT -->
+          <div class="sub-card" style="background:#f0fdf4;border:1px solid #86efac;display:flex;flex-direction:column;gap:8px;">
             <div class="row-between">
               <div style="font-weight:700;color:#166534;font-size:14px;">📎 แนบหลักฐานสลิปโอนเงิน / บิลค่าวัสดุ (<span id="slip-count">0</span> รูป)</div>
               <label class="row" style="font-size:12px;font-weight:600;color:#166534;cursor:pointer;">
@@ -1214,7 +1230,7 @@
             <label class="row" style="font-size:13px;font-weight:600;cursor:pointer;">
               <input id="doc-attach-fp" type="checkbox" onchange="renderDocPreview()" /> 📐 แนบภาพแบบการติดตั้งท้ายเอกสาร A4
             </label>
-            <button onclick="openBackupModal('gsheet')" class="btn btn-sm btn-indigo-soft">☁️ ตั้งค่าลิงก์ Google Sheet / Drive</button>
+            <span id="doc-cloud-user-status" class="pill pill-amber">ยังไม่ได้เข้าสู่ระบบคลาวด์</span>
           </div>
           <div>
             <label class="label">หมายเหตุเพิ่มเติม</label>
@@ -1260,7 +1276,7 @@
           <!-- ACTION BUTTONS -->
           <div class="grid-2 grid-2-sm">
             <button onclick="window.print()" class="btn btn-blue">🖨️ พิมพ์ / บันทึก PDF (A4)</button>
-            <button id="btn-sync-gsheet" onclick="syncDocToGoogleSheet()" class="btn btn-emerald">☁️ บันทึกลง Google Sheet &amp; ส่งรูปสลิป</button>
+            <button id="btn-sync-gsheet" onclick="syncDocToCentralCloud()" class="btn btn-emerald">☁️ บันทึกลง Google Sheet &amp; Drive</button>
             <button onclick="saveDocHistory()" class="btn btn-dark">💾 บันทึกประวัติในเครื่อง</button>
             <button onclick="copyDocLine()" class="btn btn-amber">📋 คัดลอกสรุปส่ง LINE</button>
           </div>
@@ -1307,13 +1323,11 @@
 
           <div id="pv-note" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:11px;color:#475569;"></div>
 
-          <!-- OPTIONAL ATTACHED FLOOR PLAN -->
           <div id="pv-fp-wrap" class="hidden" style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
             <div style="font-weight:700;font-size:11px;margin-bottom:6px;text-align:left;">📐 แบบผังการติดตั้งไฟฟ้าแนบท้ายเอกสาร</div>
             <img id="pv-fp-img" src="" alt="Floor Plan" style="max-width:100%;max-height:280px;object-fit:contain;" />
           </div>
 
-          <!-- OPTIONAL ATTACHED SLIPS / BILLS -->
           <div id="pv-slips-wrap" class="hidden" style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;">
             <div style="font-weight:700;font-size:11px;margin-bottom:6px;">📎 หลักฐานสลิปโอนเงิน / บิลแนบท้ายเอกสาร</div>
             <div id="pv-slips-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"></div>
@@ -1330,7 +1344,7 @@
             <div>
               <div style="height:54px;"></div>
               <div style="border-top:1px solid #94a3b8;padding-top:4px;font-weight:700;">( ................................................ )</div>
-              <div id="pv-customer-sign-label" style="color:#64748b;">ผู้อนุมัติสั่งจ้าง / ลูกค้า</div>
+              <div style="color:#64748b;">ผู้อนุมัติสั่งจ้าง / ลูกค้า</div>
             </div>
           </div>
         </div>
@@ -1338,8 +1352,159 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: RATE EDITOR ==================== -->
-  <div id="rate-modal" class="modal-backdrop hidden">
+  <!-- ==================== MODAL 2: USER ACCOUNT (LOGIN / REGISTER / FORGOT OTP) ==================== -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 style="font-size:15px;">👤 บัญชีผู้ใช้ PUROnG Electric Pro</h3>
+        <button onclick="closeAuthModal()" class="h-btn h-btn-dark">✕ ปิด</button>
+      </div>
+      <div class="modal-body" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
+
+        <!-- LOGGED IN VIEW -->
+        <div id="auth-logged-in-view" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="sub-card" style="background:#ecfdf5;border-color:#6ee7b7;">
+            <div style="font-weight:700;color:#065f46;font-size:16px;" id="auth-user-name">-</div>
+            <div style="color:#047857;font-size:13px;" id="auth-user-email">-</div>
+            <div style="color:#065f46;font-size:12px;margin-top:4px;">แท็บชีตส่วนตัว: <b id="auth-user-tab">-</b></div>
+          </div>
+          <div class="grid-2">
+            <button onclick="openUserDriveFolder()" class="btn btn-blue">📁 โฟลเดอร์ Drive ของฉัน</button>
+            <button onclick="fetchMyCloudDocs()" class="btn btn-emerald">☁️ ดึงประวัติเอกสาร</button>
+          </div>
+          <div id="cloud-my-docs-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+          <button onclick="logoutUser()" class="btn btn-rose-soft w-full">🚪 ออกจากระบบ</button>
+        </div>
+
+        <!-- GUEST / AUTH TABS VIEW -->
+        <div id="auth-guest-view" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="grid-3" style="background:#e2e8f0;padding:4px;border-radius:12px;">
+            <button id="auth-tab-login" onclick="switchAuthTab('login')" class="seg-btn active">เข้าสู่ระบบ</button>
+            <button id="auth-tab-register" onclick="switchAuthTab('register')" class="seg-btn">สมัครสมาชิก</button>
+            <button id="auth-tab-forgot" onclick="switchAuthTab('forgot')" class="seg-btn">ลืมรหัสผ่าน</button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <div id="auth-form-login" style="display:flex;flex-direction:column;gap:10px;">
+            <div><label class="label">อีเมล</label><input id="login-email" type="email" placeholder="example@gmail.com" /></div>
+            <div><label class="label">รหัสผ่าน</label><input id="login-pass" type="password" placeholder="กรอกรหัสผ่าน" /></div>
+            <button id="btn-do-login" onclick="submitLogin()" class="btn btn-blue w-full">🔐 เข้าสู่ระบบ</button>
+          </div>
+
+          <!-- REGISTER FORM -->
+          <div id="auth-form-register" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div><label class="label">ชื่อ-นามสกุล / ชื่อช่าง *</label><input id="reg-name" type="text" placeholder="เช่น ช่างต้น การไฟฟ้า" /></div>
+            <div><label class="label">อีเมล (ใช้แยกชีตและโฟลเดอร์ส่วนตัว) *</label><input id="reg-email" type="email" placeholder="example@gmail.com" /></div>
+            <div><label class="label">ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร) *</label><input id="reg-pass" type="password" placeholder="ตั้งรหัสผ่าน" /></div>
+            <button id="btn-do-register" onclick="submitRegister()" class="btn btn-emerald w-full">✨ สมัครสมาชิก &amp; สร้างพื้นที่ส่วนตัว</button>
+          </div>
+
+          <!-- FORGOT PASSWORD OTP FORM -->
+          <div id="auth-form-forgot" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label class="label">อีเมลที่ลงทะเบียนไว้</label>
+              <div class="row">
+                <input id="forgot-email" type="email" placeholder="example@gmail.com" />
+                <button id="btn-send-otp" onclick="submitForgotOtp()" class="btn btn-sm btn-amber" style="flex-shrink:0;">ส่ง OTP</button>
+              </div>
+            </div>
+            <div><label class="label">รหัส OTP 6 หลัก (ตรวจสอบในอีเมล)</label><input id="forgot-otp" type="text" maxlength="6" placeholder="123456" /></div>
+            <div><label class="label">ตั้งรหัสผ่านใหม่</label><input id="forgot-newpass" type="password" placeholder="รหัสผ่านใหม่" /></div>
+            <button id="btn-reset-pass" onclick="submitResetPassword()" class="btn btn-blue w-full">✅ ยืนยันเปลี่ยนรหัสผ่าน</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: CENTRAL GOOGLE CLOUD & CODE.GS ==================== -->
+  <div id="cloud-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:680px;">
+      <div class="modal-head">
+        <h3 style="font-size:15px;">☁️ ตั้งค่าคลาวด์กลาง (Google Sheet &amp; Drive 1 บัญชี แยกรายบุคคล)</h3>
+        <button onclick="closeCloudModal()" class="h-btn h-btn-dark">✕ ปิด</button>
+      </div>
+      <div class="modal-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <div class="sub-card" style="background:#ecfdf5;border-color:#6ee7b7;display:flex;flex-direction:column;gap:8px;">
+          <div class="row-between">
+            <b style="color:#065f46;">สถานะการเชื่อมต่อคลาวด์กลาง</b>
+            <span id="cloud-status-pill" class="pill pill-amber">ยังไม่ตั้งค่า</span>
+          </div>
+          <div>
+            <label class="label">1) Central Apps Script Web App URL (/exec) *</label>
+            <input id="cloud-webapp-url" type="url" placeholder="https://script.google.com/macros/s/...../exec" style="font-family:monospace;" />
+          </div>
+          <div>
+            <label class="label">2) ลิงก์ Google Sheet กลาง (สำหรับแอดมินเปิดดู)</label>
+            <div class="row">
+              <input id="cloud-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/....." />
+              <button onclick="openExternalUrl('cloud-sheet-url')" class="btn btn-sm btn-emerald" style="flex-shrink:0;">เปิด Sheet ↗</button>
+            </div>
+          </div>
+          <div>
+            <label class="label">3) ลิงก์โฟลเดอร์ Google Drive กลาง (สำหรับแอดมินเปิดดู)</label>
+            <div class="row">
+              <input id="cloud-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/....." />
+              <button onclick="openExternalUrl('cloud-drive-url')" class="btn btn-sm btn-blue" style="flex-shrink:0;">เปิด Drive ↗</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <button onclick="saveCloudConfig()" class="btn btn-emerald">💾 บันทึกลิงก์</button>
+            <button id="btn-test-cloud" onclick="testCloudPing()" class="btn btn-blue">🔌 ทดสอบเชื่อมต่อ</button>
+            <button onclick="clearCloudConfig()" class="btn btn-rose-soft">ล้างค่า</button>
+          </div>
+        </div>
+
+        <div class="sub-card" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="row-between">
+            <b>📋 โค้ด Google Apps Script (Code.gs) ฉบับสมบูรณ์</b>
+            <button onclick="copyGasCode()" class="btn btn-sm btn-dark">📋 คัดลอก Code.gs</button>
+          </div>
+          <div class="muted">
+            <b>วิธีติดตั้ง (ทำครั้งเดียว):</b> สร้าง Google Sheet ใหม่ &gt; เมนู <b>ส่วนขยาย &gt; Apps Script</b> &gt; วางโค้ดด้านล่างแทนที่ทั้งหมด &gt; กด <b>ทำให้ใช้งานได้ (Deploy) &gt; เว็บแอป</b> เลือกสิทธิ์เป็น <b>"ทุกคน (Anyone)"</b> แล้วนำลิงก์ <code>/exec</code> มาวางด้านบน (รองรับ ping, register, login, forgot_password OTP, reset_password, save_doc แยกชีต+Master_All+อัปโหลดสลิปเข้าโฟลเดอร์ตามอีเมล, และ get_my_docs)
+          </div>
+          <textarea id="gas-code-box" rows="10" readonly style="font-family:monospace;font-size:12px !important;background:#f8fafc;"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: SELECTIVE BACKUP / IMPORT ==================== -->
+  <div id="backup-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <h3 style="font-size:15px;">💾 สำรองข้อมูล &amp; นำเข้าแบบเลือกหมวดหมู่ (5 หมวด)</h3>
+        <button onclick="closeBackupModal()" class="h-btn h-btn-dark">✕ ปิด</button>
+      </div>
+      <div class="modal-body" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+        <div class="sub-card" style="background:#eff6ff;border-color:#bfdbfe;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;color:#1e3a8a;">1. ส่งออกข้อมูลสำรอง (Export)</div>
+          <div class="grid-2">
+            <button onclick="exportDataJSON()" class="btn btn-blue">⬇️ ดาวน์โหลดไฟล์ .json</button>
+            <button onclick="copyBackupCode()" class="btn btn-dark">📋 คัดลอกรหัสส่ง LINE</button>
+          </div>
+        </div>
+
+        <div class="sub-card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-weight:700;">2. นำเข้าข้อมูลแบบเลือกหมวดหมู่ (Selective Import)</div>
+          <label class="row" style="font-size:13px;"><input id="imp-chk-rates" type="checkbox" checked /> 1) ราคากลางสินค้า (8 หมวด) + เรตค่าแรง</label>
+          <label class="row" style="font-size:13px;"><input id="imp-chk-catalog" type="checkbox" checked /> 2) คลังรายการสินค้า / อุปกรณ์</label>
+          <label class="row" style="font-size:13px;"><input id="imp-chk-panel" type="checkbox" checked /> 3) ตู้ไฟ + แบบติดตั้ง + ประวัติเอกสาร</label>
+          <label class="row" style="font-size:13px;"><input id="imp-chk-customers" type="checkbox" checked /> 4) ฐานข้อมูลลูกค้า / หน้างาน</label>
+          <label class="row" style="font-size:13px;color:#92400e;"><input id="imp-chk-profile" type="checkbox" /> 5) โปรไฟล์ร้าน โลโก้ และลายเซ็นผู้เสนอราคา</label>
+
+          <input type="file" accept=".json" onchange="previewImportFile(event)" />
+          <textarea id="imp-text-code" rows="2" oninput="previewImportText()" placeholder="หรือวางรหัสสำรองข้อมูลจาก LINE ที่นี่..."></textarea>
+          <div id="imp-preview-box" class="hidden sub-card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-size:12px;"></div>
+          <button onclick="confirmSelectiveImport()" class="btn btn-emerald w-full">✅ ยืนยันนำเข้าข้อมูลตามหมวดที่เลือก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: RATE EDITOR ==================== -->
+  <div id="rate-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:640px;">
       <div class="modal-head">
         <h3 id="rate-modal-title" style="font-size:15px;">⚙️ ตั้งค่าราคาเริ่มต้น</h3>
@@ -1355,104 +1520,26 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: BACKUP + GOOGLE SHEET + FIREBASE ==================== -->
-  <div id="backup-modal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:640px;">
+  <!-- ==================== MODAL 6: ONLINE PRESENCE (FIREBASE) ==================== -->
+  <div id="online-modal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:480px;">
       <div class="modal-head">
-        <h3 style="font-size:15px;">💾 สำรองข้อมูล / Google Sheet ส่วนตัว / ออนไลน์</h3>
-        <button onclick="closeBackupModal()" class="h-btn h-btn-dark">✕ ปิด</button>
+        <h3 style="font-size:15px;">🟢 นับผู้ใช้งานออนไลน์เรียลไทม์ (Firebase)</h3>
+        <button onclick="closeOnlineModal()" class="h-btn h-btn-dark">✕ ปิด</button>
       </div>
-      <div class="modal-body" style="padding:14px;display:flex;flex-direction:column;gap:14px;">
-
-        <!-- SECTION A: GOOGLE SHEET & GOOGLE DRIVE PER-USER -->
-        <div id="gsheet-config-section" class="sub-card" style="background:#ecfdf5;border:1px solid #6ee7b7;display:flex;flex-direction:column;gap:10px;">
-          <div class="row-between">
-            <div style="font-weight:700;color:#065f46;font-size:15px;">☁️ เชื่อมต่อ Google Sheet &amp; โฟลเดอร์เก็บรูปภาพ (ส่วนตัว)</div>
-            <span id="gsheet-status-pill" class="pill pill-amber" style="background:#fef3c7;color:#92400e;">ยังไม่ตั้งค่า</span>
-          </div>
-          <p class="muted" style="color:#047857;">ข้อมูลลิงก์เหล่านี้เก็บแยกอิสระเฉพาะเครื่องของคุณ เพื่อให้บันทึกเอกสารและอัปโหลดรูปสลิปเข้า Google Sheet / Drive ของคุณเองได้ทันที</p>
-
-          <div>
-            <label class="label">1) ลิงก์ Web App สำหรับบันทึกข้อมูล (Google Apps Script URL) *</label>
-            <input id="gs-webapp-url" type="url" placeholder="https://script.google.com/macros/s/...../exec" style="font-family:monospace;" />
-          </div>
-          <div>
-            <label class="label">2) ลิงก์ Google Sheet ของฉัน (ตารางเก็บข้อมูล)</label>
-            <div class="row">
-              <input id="gs-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/....." />
-              <button onclick="openUserLink('gs-sheet-url')" class="btn btn-sm btn-emerald" style="flex-shrink:0;">เปิด Sheet ↗</button>
-            </div>
-          </div>
-          <div>
-            <label class="label">3) ลิงก์โฟลเดอร์ Google Drive เก็บรูปภาพ/สลิป</label>
-            <div class="row">
-              <input id="gs-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/....." />
-              <button onclick="openUserLink('gs-drive-url')" class="btn btn-sm btn-blue" style="flex-shrink:0;">เปิดโฟลเดอร์ ↗</button>
-            </div>
-          </div>
-
-          <div class="row">
-            <button onclick="saveGoogleSheetConfig()" class="btn btn-emerald" style="flex:1;">💾 บันทึกลิงก์เชื่อมต่อ</button>
-            <button onclick="clearGoogleSheetConfig()" class="btn btn-rose-soft">ล้างลิงก์</button>
-          </div>
-
-          <details>
-            <summary>📋 คัดลอกโค้ด Google Apps Script (Code.gs) + วิธีตั้งค่า 3 ขั้นตอน</summary>
-            <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#334155;">
-              <div>
-                <b>ขั้นตอนที่ 1:</b> สร้าง Google Sheet ใหม่ แล้วไปที่เมนู <b>ส่วนขยาย (Extensions) &gt; Apps Script</b><br />
-                <b>ขั้นตอนที่ 2:</b> ลบโค้ดเดิมออก แล้วกดปุ่มด้านล่างเพื่อคัดลอกโค้ดไปวาง จากนั้นกดบันทึก<br />
-                <b>ขั้นตอนที่ 3:</b> กด <b>ทำให้ใช้งานได้ (Deploy) &gt; รายการใหม่ &gt; เว็บแอป</b> เลือกสิทธิ์ผู้เข้าถึงเป็น <b>"ทุกคน (Anyone)"</b> แล้วนำลิงก์ <code>/exec</code> มาวางในช่องที่ 1 ด้านบน
-              </div>
-              <button onclick="copyAppsScriptCode()" class="btn btn-sm btn-dark w-full">📋 คัดลอกโค้ด Code.gs (พร้อมใช้งานจริง)</button>
-              <textarea id="apps-script-preview" rows="5" readonly style="font-family:monospace;font-size:11px !important;background:#f8fafc;"></textarea>
-            </div>
-          </details>
+      <div class="modal-body" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+        <div class="muted">วางลิงก์ Firebase Realtime Database URL (ฟรี) เพื่อนับจำนวนผู้ใช้งานที่เปิดแอปพร้อมกันแบบสดๆ</div>
+        <input id="fb-db-url" type="url" placeholder="https://your-project-default-rtdb.firebasedatabase.app" style="font-family:monospace;" />
+        <div class="row">
+          <button onclick="saveFirebaseDbUrl()" class="btn btn-blue" style="flex:1;">บันทึกและเชื่อมต่อ</button>
+          <button onclick="clearFirebaseDbUrl()" class="btn btn-rose-soft">ยกเลิก</button>
         </div>
-
-        <!-- SECTION B: EXPORT JSON / LINE -->
-        <div class="sub-card" style="background:#eff6ff;border-color:#bfdbfe;display:flex;flex-direction:column;gap:8px;">
-          <div style="font-weight:700;color:#1e3a8a;">📦 สำรองข้อมูลในเครื่อง (Export)</div>
-          <div class="grid-2">
-            <button onclick="exportDataJSON()" class="btn btn-blue">⬇️ โหลดไฟล์ .json</button>
-            <button onclick="copyBackupCode()" class="btn btn-dark">📋 คัดลอกส่ง LINE</button>
-          </div>
-        </div>
-
-        <!-- SECTION C: SELECTIVE IMPORT (5 CATEGORIES) -->
-        <div class="sub-card" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-weight:700;">📥 นำเข้าข้อมูลแบบเลือกหมวดหมู่ (Selective Import)</div>
-          <label class="row" style="font-size:13px;"><input id="imp-chk-rates" type="checkbox" checked /> ราคากลางสินค้า (8 หมวด) + เรตค่าแรง</label>
-          <label class="row" style="font-size:13px;"><input id="imp-chk-catalog" type="checkbox" checked /> คลังรายการสินค้า/อุปกรณ์</label>
-          <label class="row" style="font-size:13px;"><input id="imp-chk-panel" type="checkbox" checked /> ตู้ไฟ + ประวัติเอกสาร + แบบติดตั้ง</label>
-          <label class="row" style="font-size:13px;"><input id="imp-chk-customers" type="checkbox" checked /> ฐานข้อมูลลูกค้า / หน้างาน</label>
-          <label class="row" style="font-size:13px;color:#92400e;"><input id="imp-chk-profile" type="checkbox" /> โปรไฟล์ร้าน โลโก้ ลายเซ็น และลิงก์ Google Sheet</label>
-
-          <input type="file" accept=".json" onchange="previewImportFile(event)" />
-          <textarea id="imp-text-code" rows="2" oninput="previewImportText()" placeholder="หรือวางรหัสสำรองข้อมูลจาก LINE ที่นี่..."></textarea>
-          <div id="imp-preview-box" class="hidden sub-card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-size:12px;"></div>
-          <button onclick="confirmSelectiveImport()" class="btn btn-emerald w-full">✅ ยืนยันนำเข้าข้อมูล</button>
-        </div>
-
-        <!-- SECTION D: FIREBASE ONLINE PRESENCE -->
-        <div id="firebase-config-section" class="sub-card" style="background:#f0f9ff;border-color:#bae6fd;display:flex;flex-direction:column;gap:8px;">
-          <div class="row-between">
-            <div style="font-weight:700;color:#0c4a6e;">🟢 นับผู้ใช้ออนไลน์เรียลไทม์ (Firebase ฟรี)</div>
-            <span id="fb-status-pill" class="pill pill-amber">ยังไม่เชื่อมต่อ</span>
-          </div>
-          <input id="fb-db-url" type="url" placeholder="https://your-project-default-rtdb.firebasedatabase.app" style="font-family:monospace;" />
-          <div class="row">
-            <button onclick="saveFirebaseDbUrl()" class="btn btn-blue" style="flex:1;">บันทึกและเชื่อมต่อ</button>
-            <button onclick="clearFirebaseDbUrl()" class="btn btn-rose-soft">ยกเลิก</button>
-          </div>
-        </div>
-
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: PWA INSTALL GUIDE ==================== -->
-  <div id="install-modal" class="modal-backdrop hidden">
+  <!-- ==================== MODAL 7: PWA INSTALL GUIDE ==================== -->
+  <div id="install-modal" class="modal-backdrop">
     <div class="modal-box" style="max-width:460px;">
       <div class="modal-head">
         <h3 style="font-size:15px;">📲 ติดตั้งแอป PUROnG Electric Pro</h3>
@@ -1466,8 +1553,163 @@
     </div>
   </div>
 
+  <!-- ==================== CODE.GS TEMPLATE (SAFE TEXT/PLAIN) ==================== -->
+  <script type="text/plain" id="gas-code-template">function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents);
+    var action = req.action || 'save_doc';
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'ping') {
+      return jsonOut({ status: 'ok', message: 'Connected to PUROnG Central Cloud' });
+    }
+
+    var usersSheet = getOrCreateSheet(ss, 'Users', ['Email', 'Name', 'PasswordHash', 'Salt', 'SheetTab', 'DriveFolderId', 'DriveFolderUrl', 'OtpCode', 'OtpExpire', 'CreatedAt']);
+
+    if (action === 'register') {
+      var email = String(req.email || '').trim().toLowerCase();
+      var name = String(req.name || '').trim();
+      var pass = String(req.password || '');
+      if (!email || !name || pass.length < 4) return jsonOut({ status: 'error', message: 'กรุณากรอกข้อมูลให้ครบถ้วน' });
+      if (findUserRow(usersSheet, email) > 0) return jsonOut({ status: 'error', message: 'อีเมลนี้ถูกลงทะเบียนไว้แล้ว' });
+
+      var salt = Utilities.getUuid().slice(0, 8);
+      var hash = sha256Hex(pass + ':' + salt);
+      var tabName = makeSafeTabName(email);
+      getOrCreateSheet(ss, tabName, ['วันที่บันทึก', 'เลขที่เอกสาร', 'ประเภทเอกสาร', 'ชื่อลูกค้า', 'เบอร์โทร', 'ยอดรวมงาน', 'ยอดมัดจำ', 'ยอดคงเหลือ', 'วิธีชำระเงิน', 'หมายเหตุ', 'ลิงก์รูปสลิป']);
+
+      var rootFolder = getOrCreateFolder(DriveApp.getRootFolder(), 'PUROnG_Electric_Users');
+      var userFolder = getOrCreateFolder(rootFolder, email);
+      userFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+      usersSheet.appendRow([email, name, hash, salt, tabName, userFolder.getId(), userFolder.getUrl(), '', '', new Date()]);
+      return jsonOut({ status: 'ok', user: { email: email, name: name, tabName: tabName, folderUrl: userFolder.getUrl(), token: hash } });
+    }
+
+    if (action === 'login') {
+      var email = String(req.email || '').trim().toLowerCase();
+      var pass = String(req.password || '');
+      var rowIdx = findUserRow(usersSheet, email);
+      if (rowIdx < 2) return jsonOut({ status: 'error', message: 'ไม่พบบัญชีอีเมลนี้ในระบบ' });
+      var row = usersSheet.getRange(rowIdx, 1, 1, 10).getValues()[0];
+      var expected = sha256Hex(pass + ':' + row[3]);
+      if (expected !== row[2]) return jsonOut({ status: 'error', message: 'รหัสผ่านไม่ถูกต้อง' });
+      return jsonOut({ status: 'ok', user: { email: row[0], name: row[1], tabName: row[4], folderUrl: row[6], token: row[2] } });
+    }
+
+    if (action === 'forgot_password') {
+      var email = String(req.email || '').trim().toLowerCase();
+      var rowIdx = findUserRow(usersSheet, email);
+      if (rowIdx < 2) return jsonOut({ status: 'error', message: 'ไม่พบอีเมลนี้ในระบบ' });
+      var otp = String(Math.floor(100000 + Math.random() * 900000));
+      var exp = Date.now() + (15 * 60 * 1000);
+      usersSheet.getRange(rowIdx, 8).setValue(otp);
+      usersSheet.getRange(rowIdx, 9).setValue(exp);
+      MailApp.sendEmail(email, 'รหัส OTP กู้คืนรหัสผ่าน PUROnG Electric Pro', 'รหัส OTP ของคุณคือ: ' + otp + ' (มีอายุ 15 นาที)');
+      return jsonOut({ status: 'ok', message: 'ส่งรหัส OTP ไปที่อีเมลเรียบร้อยแล้ว' });
+    }
+
+    if (action === 'reset_password') {
+      var email = String(req.email || '').trim().toLowerCase();
+      var otp = String(req.otp || '').trim();
+      var newPass = String(req.newPassword || '');
+      var rowIdx = findUserRow(usersSheet, email);
+      if (rowIdx < 2) return jsonOut({ status: 'error', message: 'ไม่พบอีเมลนี้' });
+      var row = usersSheet.getRange(rowIdx, 1, 1, 10).getValues()[0];
+      if (String(row[7]) !== otp || Date.now() > Number(row[8])) return jsonOut({ status: 'error', message: 'รหัส OTP ไม่ถูกต้องหรือหมดอายุ' });
+      var salt = Utilities.getUuid().slice(0, 8);
+      var hash = sha256Hex(newPass + ':' + salt);
+      usersSheet.getRange(rowIdx, 3).setValue(hash);
+      usersSheet.getRange(rowIdx, 4).setValue(salt);
+      usersSheet.getRange(rowIdx, 8).setValue('');
+      return jsonOut({ status: 'ok', message: 'เปลี่ยนรหัสผ่านสำเร็จ' });
+    }
+
+    if (action === 'save_doc') {
+      var email = String(req.email || '').trim().toLowerCase();
+      var token = String(req.token || '');
+      var rowIdx = findUserRow(usersSheet, email);
+      if (rowIdx < 2) return jsonOut({ status: 'error', message: 'กรุณาเข้าสู่ระบบก่อนบันทึก' });
+      var uRow = usersSheet.getRange(rowIdx, 1, 1, 10).getValues()[0];
+      if (uRow[2] !== token) return jsonOut({ status: 'error', message: 'สิทธิ์การเข้าใช้งานหมดอายุ กรุณาเข้าสู่ระบบใหม่' });
+
+      var userSheet = getOrCreateSheet(ss, uRow[4], ['วันที่บันทึก', 'เลขที่เอกสาร', 'ประเภทเอกสาร', 'ชื่อลูกค้า', 'เบอร์โทร', 'ยอดรวมงาน', 'ยอดมัดจำ', 'ยอดคงเหลือ', 'วิธีชำระเงิน', 'หมายเหตุ', 'ลิงก์รูปสลิป']);
+      var masterSheet = getOrCreateSheet(ss, 'Master_All', ['วันที่บันทึก', 'อีเมลช่าง', 'ชื่อช่าง', 'เลขที่เอกสาร', 'ประเภทเอกสาร', 'ชื่อลูกค้า', 'ยอดรวมงาน', 'ยอดมัดจำ', 'ยอดคงเหลือ', 'ลิงก์รูปสลิป']);
+
+      var folder = DriveApp.getFolderById(uRow[5]);
+      var links = [];
+      if (req.slips && req.slips.length) {
+        req.slips.forEach(function(s, idx) {
+          var b64 = s.dataUrl.split(',')[1];
+          var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', (req.docNo || 'DOC') + '_slip_' + (idx + 1) + '.jpg');
+          var f = folder.createFile(blob);
+          f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+          links.push((s.caption ? s.caption + ': ' : '') + f.getUrl());
+        });
+      }
+      var linkStr = links.join('\n');
+      var now = new Date();
+      userSheet.appendRow([now, req.docNo, req.docType, req.customer, req.phone, req.grandTotal, req.depositAmount, req.balanceAmount, req.payMethod, req.note, linkStr]);
+      masterSheet.appendRow([now, email, uRow[1], req.docNo, req.docType, req.customer, req.grandTotal, req.depositAmount, req.balanceAmount, linkStr]);
+      return jsonOut({ status: 'ok', uploaded: links.length });
+    }
+
+    if (action === 'get_my_docs') {
+      var email = String(req.email || '').trim().toLowerCase();
+      var token = String(req.token || '');
+      var rowIdx = findUserRow(usersSheet, email);
+      if (rowIdx < 2) return jsonOut({ status: 'error', message: 'ไม่พบบัญชีผู้ใช้' });
+      var uRow = usersSheet.getRange(rowIdx, 1, 1, 10).getValues()[0];
+      if (uRow[2] !== token) return jsonOut({ status: 'error', message: 'กรุณาเข้าสู่ระบบใหม่' });
+      var userSheet = ss.getSheetByName(uRow[4]);
+      if (!userSheet || userSheet.getLastRow() < 2) return jsonOut({ status: 'ok', docs: [] });
+      var vals = userSheet.getRange(2, 1, userSheet.getLastRow() - 1, 11).getValues();
+      var docs = vals.slice(-20).reverse().map(function(r) {
+        return { date: Utilities.formatDate(new Date(r[0]), 'GMT+7', 'dd/MM/yyyy HH:mm'), docNo: r[1], docType: r[2], customer: r[3], grand: r[5], deposit: r[6], links: r[10] };
+      });
+      return jsonOut({ status: 'ok', docs: docs });
+    }
+
+    return jsonOut({ status: 'error', message: 'Unknown action' });
+  } catch (err) {
+    return jsonOut({ status: 'error', message: err.toString() });
+  }
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function sha256Hex(str) {
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, str);
+  return raw.map(function(b) { var v = (b < 0 ? b + 256 : b).toString(16); return v.length === 1 ? '0' + v : v; }).join('');
+}
+function makeSafeTabName(email) {
+  return email.replace(/[^a-zA-Z0-9_@.-]/g, '_').slice(0, 45);
+}
+function getOrCreateSheet(ss, name, headers) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.appendRow(headers); }
+  return sh;
+}
+function getOrCreateFolder(parent, name) {
+  var it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+function findUserRow(sheet, email) {
+  var last = sheet.getLastRow();
+  if (last < 2) return -1;
+  var vals = sheet.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (String(vals[i][0]).trim().toLowerCase() === email) return i + 2;
+  }
+  return -1;
+}</script>
+
   <script>
-    // ==================== 1. SAFE STORAGE & HELPERS ====================
+    // ==================== 1. CENTRAL CLOUD CONFIG CONSTANT ====================
+    const DEFAULT_CENTRAL_GAS_URL = ''; // แอดมินสามารถวางลิงก์ /exec กลางตรงนี้ได้
+
+    // ==================== 2. SAFE STORAGE & HELPERS ====================
     const memStore = {};
     function safeGet(k, fb) {
       try { const r = window.localStorage.getItem(k); return r == null ? fb : JSON.parse(r); }
@@ -1482,13 +1724,15 @@
       try { window.localStorage.removeItem(k); } catch (e) {}
     }
     const el = (id) => document.getElementById(id);
-    const setText = (id, t) => { const n = el(id); if (n) n.textContent = t; };
-    const setHtml = (id, h) => { const n = el(id); if (n) n.innerHTML = h; };
+    const setText = (id, t) => { try { const n = el(id); if (n) n.textContent = t; } catch (e) {} };
+    const setHtml = (id, h) => { try { const n = el(id); if (n) n.innerHTML = h; } catch (e) {} };
 
     function showToast(msg) {
-      const t = el('toast'); if (!t) return;
-      t.textContent = msg; t.classList.remove('hidden');
-      clearTimeout(window._tT); window._tT = setTimeout(() => t.classList.add('hidden'), 2800);
+      try {
+        const t = el('toast'); if (!t) return;
+        t.textContent = msg; t.classList.remove('hidden');
+        clearTimeout(window._tT); window._tT = setTimeout(() => t.classList.add('hidden'), 2800);
+      } catch (e) {}
     }
 
     function copyTextSafe(text, msg) {
@@ -1506,7 +1750,7 @@
       } catch (e) {}
     }
 
-    // ==================== 2. FONT SIZE & PWA ====================
+    // ==================== 3. FONT SIZE & PWA ====================
     let isLargeFont = Boolean(safeGet('pr_large_font', false));
     function applyFontSize() {
       document.documentElement.style.fontSize = isLargeFont ? '115%' : '100%';
@@ -1527,7 +1771,7 @@
       } catch (e) {}
       try {
         if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.hostname.includes('googleusercontent')) {
-          const sw = `const C='purong-v4';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./']).catch(()=>{})));self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return r;}).catch(()=>caches.match(e.request)));});`;
+          const sw = `const C='purong-v5';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./']).catch(()=>{})));self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return r;}).catch(()=>caches.match(e.request)));});`;
           navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw], { type: 'application/javascript' }))).catch(() => {});
         }
       } catch (e) {}
@@ -1537,9 +1781,9 @@
     window.addEventListener('beforeinstallprompt', (e) => { try { e.preventDefault(); deferredPrompt = e; } catch (err) {} });
     function triggerInstallPWA() {
       if (deferredPrompt) { try { deferredPrompt.prompt(); } catch (e) {} deferredPrompt = null; }
-      else el('install-modal')?.classList.remove('hidden');
+      else el('install-modal')?.classList.add('open');
     }
-    function closeInstallModal() { el('install-modal')?.classList.add('hidden'); }
+    function closeInstallModal() { el('install-modal')?.classList.remove('open'); }
     function updateOnlineStatus() {
       const b = el('net-badge'); if (!b) return;
       b.textContent = navigator.onLine ? '● พร้อมออฟไลน์' : '● โหมดออฟไลน์';
@@ -1548,13 +1792,14 @@
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
 
-    // ==================== 3. DEFAULT DATA ====================
+    // ==================== 4. DEFAULT DATA ====================
     const PRESETS = [
       { name: 'น้ำอุ่น 3500W', watt: 3500, pf: 1.0, phase: 1, cont: false },
       { name: 'น้ำอุ่น 4500W', watt: 4500, pf: 1.0, phase: 1, cont: false },
       { name: 'น้ำร้อน 6000W', watt: 6000, pf: 1.0, phase: 1, cont: true },
       { name: 'แอร์ 12,000 BTU', watt: 1100, pf: 0.85, phase: 1, cont: true },
       { name: 'แอร์ 18,000 BTU', watt: 1650, pf: 0.85, phase: 1, cont: true },
+      { name: 'แอร์ 24,000 BTU', watt: 2200, pf: 0.85, phase: 1, cont: true },
       { name: 'EV Charger 7.4kW', watt: 7400, pf: 0.95, phase: 1, cont: true },
       { name: 'EV Charger 22kW (3P)', watt: 22000, pf: 0.95, phase: 3, cont: true },
       { name: 'เตาแม่เหล็กไฟฟ้า', watt: 2200, pf: 0.95, phase: 1, cont: false }
@@ -1563,7 +1808,7 @@
     const DEFAULT_MATERIALS = [
       { id: 'm1', group: 'หมวดปลั๊ก', name: 'เต้ารับคู่มีกราวด์ 16A 250V', price: 135, unit: 'ชุด', qty: 0 },
       { id: 'm2', group: 'หมวดปลั๊ก', name: 'เต้ารับคู่มีกราวด์ + ม่านนิรภัย', price: 165, unit: 'ชุด', qty: 0 },
-      { id: 'm3', group: 'หมวดปลั๊ก', name: 'ชุดปลั๊กกราวด์คู่ + หน้ากาก + บ็อกซ์ลอย', price: 185, unit: 'ชุด', qty: 0 },
+      { id: 'm3', group: 'หมวดปลั๊ก', name: 'เต้ารับเดี่ยวมีกราวด์ 16A', price: 95, unit: 'ชุด', qty: 0 },
       { id: 'm4', group: 'หมวดสวิตช์', name: 'สวิตช์ทางเดียว 1 ช่อง 16A', price: 45, unit: 'ตัว', qty: 0 },
       { id: 'm5', group: 'หมวดสวิตช์', name: 'สวิตช์ 2 ทาง (เปิด-ปิด 2 จุด)', price: 65, unit: 'ตัว', qty: 0 },
       { id: 'm6', group: 'หมวดสวิตช์', name: 'หน้ากากพลาสติก 1-3 ช่อง', price: 32, unit: 'อัน', qty: 0 },
@@ -1594,7 +1839,7 @@
       { id: 'l8', group: 'หมวดเครื่องใช้ไฟฟ้า & กราวด์', name: 'ค่าแรงตอกแท่งกราวด์ + ต่อสายหลักดิน', price: 1200, unit: 'ชุด', qty: 0 }
     ];
 
-    // ==================== 4. STATE ====================
+    // ==================== 5. STATE ====================
     let state = {
       phase: 1,
       circuits: safeGet('pr_circuits', []),
@@ -1608,7 +1853,8 @@
         shop: 'PUROnG Electric Service', phone: '', addr: 'บริการติดตั้ง ซ่อมแซม และออกแบบระบบไฟฟ้าตามมาตรฐาน วสท.',
         signer: '', signerRole: '', logo: '', sig: ''
       }),
-      gsheet: safeGet('pr_gsheet', { webappUrl: '', sheetUrl: '', driveUrl: '' }),
+      cloud: safeGet('pr_cloud', { webappUrl: DEFAULT_CENTRAL_GAS_URL, sheetUrl: '', driveUrl: '' }),
+      user: safeGet('pr_user', null),
       billApps: [{ name: 'แอร์ 12,000 BTU', watt: 1000, count: 1, hrs: 8, days: 30 }]
     };
 
@@ -1621,37 +1867,42 @@
       safeSet('pr_docs', state.docs);
       safeSet('pr_floorplans', state.floorPlans);
       safeSet('pr_profile', state.profile);
-      safeSet('pr_gsheet', state.gsheet);
+      safeSet('pr_cloud', state.cloud);
+      safeSet('pr_user', state.user);
     }
 
-    // ==================== 5. NAVIGATION ====================
+    // ==================== 6. NAVIGATION ====================
     function switchTab(id) {
-      document.querySelectorAll('.tab-view').forEach(n => n.classList.add('hidden'));
-      el('tab-' + id)?.classList.remove('hidden');
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      el('nav-' + id)?.classList.add('active');
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
-      if (id === 'panel') renderPanel();
-      if (id === 'catalog') renderCatalog();
-      if (id === 'material') renderMaterialGroups();
-      if (id === 'labor') renderLaborGroups();
-      if (id === 'tools') { fpRender(); calcVDrop(); calcElectricBill(); calcLux(); calcConduit(); calcSolar(); }
-    }
-
-    function openFloorPlanShortcut() {
-      switchTab('tools');
-      switchSubTool('floorplan');
+      try {
+        document.querySelectorAll('.tab-view').forEach(n => n.classList.add('hidden'));
+        el('tab-' + id)?.classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        el('nav-' + id)?.classList.add('active');
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        if (id === 'panel') renderPanel();
+        if (id === 'catalog') renderCatalog();
+        if (id === 'material') renderMaterialGroups();
+        if (id === 'labor') renderLaborGroups();
+        if (id === 'tools') { fpRender(); calcVDrop(); calcElectricBill(); calcLux(); calcConduit(); calcSolar(); }
+      } catch (err) { console.error(err); }
     }
 
     function switchSubTool(sub) {
-      document.querySelectorAll('.sub-tool-view').forEach(n => n.classList.add('hidden'));
-      el('sub-' + sub)?.classList.remove('hidden');
-      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
-      el('sub-btn-' + sub)?.classList.add('active');
-      if (sub === 'floorplan') fpRender();
+      try {
+        document.querySelectorAll('.sub-tool-view').forEach(n => n.classList.add('hidden'));
+        el('sub-' + sub)?.classList.remove('hidden');
+        document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        el('sub-btn-' + sub)?.classList.add('active');
+        if (sub === 'floorplan') fpRender();
+        if (sub === 'vdrop') calcVDrop();
+        if (sub === 'bill') calcElectricBill();
+        if (sub === 'lux') calcLux();
+        if (sub === 'conduit') calcConduit();
+        if (sub === 'solar') calcSolar();
+      } catch (err) { console.error(err); }
     }
 
-    // ==================== 6. TAB 1: CALCULATOR ====================
+    // ==================== 7. TAB 1: CALCULATOR ====================
     const WIRE_TABLE = [
       { size: '1.5', conduit: 15, clip: 18, pipe: '1/2" (15mm)' },
       { size: '2.5', conduit: 21, clip: 24, pipe: '1/2" (15mm)' },
@@ -1674,37 +1925,39 @@
     }
 
     function runCalc() {
-      const val = Math.max(0, parseFloat(el('calc-val')?.value) || 0);
-      const unit = el('calc-unit')?.value || 'W';
-      const pf = parseFloat(el('calc-pf')?.value) || 1;
-      const install = el('calc-install')?.value || 'conduit';
-      const isCont = Boolean(el('calc-cont')?.checked);
-      const volt = state.phase === 1 ? 220 : 380;
-      const f3 = state.phase === 3 ? Math.sqrt(3) : 1;
-      let watt = 0, amp = 0, formula = '';
-      if (unit === 'A') {
-        amp = val; watt = amp * volt * f3 * pf;
-        formula = `${amp}A × ${volt}V${state.phase === 3 ? ' × 1.732' : ''} × ${pf} = ${Math.round(watt)}W`;
-      } else {
-        watt = unit === 'W' ? val : (unit === 'kW' ? val * 1000 : val * 746);
-        amp = watt / (volt * f3 * pf);
-        formula = `${Math.round(watt)}W ÷ (${volt}V${state.phase === 3 ? ' × 1.732' : ''}${pf < 1 ? ' × ' + pf : ''}) = ${amp.toFixed(2)}A`;
-      }
-      const dAmp = isCont ? amp * 1.25 : amp;
-      const mcb = MCB_SIZES.find(s => s >= dAmp) || 125;
-      const wObj = WIRE_TABLE.find(w => (install === 'clip' ? w.clip : w.conduit) >= mcb) || WIRE_TABLE[WIRE_TABLE.length - 1];
-      const gnd = parseFloat(wObj.size) <= 16 ? wObj.size : '16';
+      try {
+        const val = Math.max(0, parseFloat(el('calc-val')?.value) || 0);
+        const unit = el('calc-unit')?.value || 'W';
+        const pf = parseFloat(el('calc-pf')?.value) || 1;
+        const install = el('calc-install')?.value || 'conduit';
+        const isCont = Boolean(el('calc-cont')?.checked);
+        const volt = state.phase === 1 ? 220 : 380;
+        const f3 = state.phase === 3 ? Math.sqrt(3) : 1;
+        let watt = 0, amp = 0, formula = '';
+        if (unit === 'A') {
+          amp = val; watt = amp * volt * f3 * pf;
+          formula = `${amp}A × ${volt}V${state.phase === 3 ? ' × 1.732' : ''} × ${pf} = ${Math.round(watt)}W`;
+        } else {
+          watt = unit === 'W' ? val : (unit === 'kW' ? val * 1000 : val * 746);
+          amp = watt / (volt * f3 * pf);
+          formula = `${Math.round(watt)}W ÷ (${volt}V${state.phase === 3 ? ' × 1.732' : ''}${pf < 1 ? ' × ' + pf : ''}) = ${amp.toFixed(2)}A`;
+        }
+        const dAmp = isCont ? amp * 1.25 : amp;
+        const mcb = MCB_SIZES.find(s => s >= dAmp) || 125;
+        const wObj = WIRE_TABLE.find(w => (install === 'clip' ? w.clip : w.conduit) >= mcb) || WIRE_TABLE[WIRE_TABLE.length - 1];
+        const gnd = parseFloat(wObj.size) <= 16 ? wObj.size : '16';
 
-      setText('res-amp', amp.toFixed(2));
-      setText('res-formula', formula);
-      setText('res-mcb', mcb + 'A');
-      setText('res-pole', state.phase === 1 ? '1P / RCBO' : '3P / MCCB');
-      setText('res-wire', wObj.size + ' sq.mm.');
-      setText('res-wire-type', install === 'clip' ? 'VAF (เกาะผนัง)' : (install === 'underground' ? 'NYY (ฝังดิน)' : 'IEC01 (THW)'));
-      setText('res-gnd', gnd + ' sq.mm.');
-      setText('res-pipe', wObj.pipe);
-      setText('res-ampacity', `พิกัดสาย ${install === 'clip' ? wObj.clip : wObj.conduit}A`);
-      lastCalcData = { watt: Math.round(watt), amp: amp.toFixed(2), mcb, wire: wObj.size, gnd, pipe: wObj.pipe, phase: state.phase };
+        setText('res-amp', amp.toFixed(2));
+        setText('res-formula', formula);
+        setText('res-mcb', mcb + 'A');
+        setText('res-pole', state.phase === 1 ? '1P / RCBO' : '3P / MCCB');
+        setText('res-wire', wObj.size + ' sq.mm.');
+        setText('res-wire-type', install === 'clip' ? 'VAF (เกาะผนัง)' : (install === 'underground' ? 'NYY (ฝังดิน)' : 'IEC01 (THW)'));
+        setText('res-gnd', gnd + ' sq.mm.');
+        setText('res-pipe', wObj.pipe);
+        setText('res-ampacity', `พิกัดสาย ${install === 'clip' ? wObj.clip : wObj.conduit}A`);
+        lastCalcData = { watt: Math.round(watt), amp: amp.toFixed(2), mcb, wire: wObj.size, gnd, pipe: wObj.pipe, phase: state.phase };
+      } catch (e) {}
     }
 
     function sendCalcToPanel() {
@@ -1713,25 +1966,26 @@
     }
     function sendCalcToCatalog() {
       switchTab('catalog');
-      el('cat-name').value = `โหลดไฟฟ้า ${lastCalcData.watt}W`;
-      el('cat-info').value = `MCB ${lastCalcData.mcb}A / สาย ${lastCalcData.wire} sq.mm. / ดิน ${lastCalcData.gnd} sq.mm.`;
-      el('cat-spec').value = `${lastCalcData.watt}W / ${lastCalcData.amp}A`;
-      el('cat-watt').value = lastCalcData.watt;
+      if (el('cat-name')) el('cat-name').value = `โหลดไฟฟ้า ${lastCalcData.watt}W`;
+      if (el('cat-info')) el('cat-info').value = `MCB ${lastCalcData.mcb}A / สาย ${lastCalcData.wire} sq.mm. / ดิน ${lastCalcData.gnd} sq.mm.`;
+      if (el('cat-spec')) el('cat-spec').value = `${lastCalcData.watt}W / ${lastCalcData.amp}A`;
+      if (el('cat-watt')) el('cat-watt').value = lastCalcData.watt;
       showToast('ดึงค่ามาที่ฟอร์มบันทึกแล้ว');
     }
     function copyCalcLine() {
       copyTextSafe(`⚡ ผลคำนวณไฟฟ้า (PUROnG Electric Pro)\n• ระบบ: ${lastCalcData.phase} เฟส | กำลังไฟ: ${lastCalcData.watt.toLocaleString()}W (${lastCalcData.amp}A)\n• ลูกเบรกเกอร์: ${lastCalcData.mcb}A | สายไฟ: ${lastCalcData.wire} sq.mm. | สายดิน: ${lastCalcData.gnd} sq.mm.\n• ท่อร้อยสาย: ${lastCalcData.pipe}`, 'คัดลอกผลคำนวณส่ง LINE แล้ว');
     }
 
-    // ==================== 7. TAB 2: PANEL ====================
+    // ==================== 8. TAB 2: PANEL ====================
     function addCircuit() {
-      const name = (el('cir-name').value || '').trim() || 'วงจรย่อย';
-      const watt = parseFloat(el('cir-watt').value) || 0;
-      const mcb = parseInt(el('cir-mcb').value, 10) || 16;
-      const line = el('cir-phase-line').value || 'L1';
+      const name = (el('cir-name')?.value || '').trim() || 'วงจรย่อย';
+      const watt = parseFloat(el('cir-watt')?.value) || 0;
+      const mcb = parseInt(el('cir-mcb')?.value, 10) || 16;
+      const line = el('cir-phase-line')?.value || 'L1';
       if (watt <= 0) return showToast('กรุณากรอกกำลังไฟ (Watt)');
       state.circuits.push({ id: Date.now(), name, watt, mcb, line });
-      el('cir-name').value = ''; el('cir-watt').value = '';
+      if (el('cir-name')) el('cir-name').value = '';
+      if (el('cir-watt')) el('cir-watt').value = '';
       saveAllState(); renderPanel();
     }
     function deleteCircuit(id) { state.circuits = state.circuits.filter(c => c.id !== id); saveAllState(); renderPanel(); }
@@ -1747,57 +2001,59 @@
       saveAllState(); renderPanel(); showToast(`ดึง ${loads.length} รายการเข้าตู้ไฟแล้ว`);
     }
     function renderPanel() {
-      const phase = parseInt(el('panel-phase')?.value, 10) || 1;
-      const demand = parseFloat(el('panel-demand')?.value) || 0.7;
-      setHtml('circuit-list', state.circuits.length ? state.circuits.map(c => `
-        <div class="sub-card row-between">
-          <div><b>${c.name}</b> ${phase === 3 ? `<span class="pill pill-indigo">${c.line}</span>` : ''}<div class="muted">${c.watt.toLocaleString()} W • MCB ${c.mcb}A</div></div>
-          <button onclick="deleteCircuit(${c.id})" class="btn btn-sm btn-rose-soft">✕</button>
-        </div>`).join('') : '<div class="muted text-center" style="padding:12px;">ยังไม่มีวงจรย่อย</div>');
+      try {
+        const phase = parseInt(el('panel-phase')?.value, 10) || 1;
+        const demand = parseFloat(el('panel-demand')?.value) || 0.7;
+        setHtml('circuit-list', state.circuits.length ? state.circuits.map(c => `
+          <div class="sub-card row-between">
+            <div><b>${c.name}</b> ${phase === 3 ? `<span class="pill pill-indigo">${c.line}</span>` : ''}<div class="muted">${c.watt.toLocaleString()} W • MCB ${c.mcb}A</div></div>
+            <button onclick="deleteCircuit(${c.id})" class="btn btn-sm btn-rose-soft">✕</button>
+          </div>`).join('') : '<div class="muted text-center" style="padding:12px;">ยังไม่มีวงจรย่อย</div>');
 
-      const totalW = state.circuits.reduce((s, c) => s + c.watt, 0);
-      const amp = phase === 1 ? ((totalW * demand) / (220 * 0.85)) : ((totalW * demand) / (380 * 1.732 * 0.85));
-      const mainMcb = [16, 20, 32, 40, 50, 63, 80, 100, 125, 160].find(s => s >= amp) || 100;
-      setText('panel-total-watt', `${totalW.toLocaleString()} W (ใช้งานจริง ${amp.toFixed(1)} A)`);
-      setText('panel-main-mcb', `${mainMcb}A (${phase === 1 ? '2P' : '3P'})`);
-      let meter = '15(45)A 1P', mWire = '16 sq.mm.', gWire = '10 sq.mm.';
-      if (phase === 1) {
-        if (mainMcb <= 16) { meter = '5(15)A 1P'; mWire = '4 sq.mm.'; gWire = '4 sq.mm.'; }
-        else if (mainMcb > 50) { meter = '30(100)A 1P'; mWire = '35 sq.mm.'; gWire = '16 sq.mm.'; }
-      } else {
-        if (mainMcb <= 50) { meter = '15(45)A 3P'; }
-        else if (mainMcb <= 100) { meter = '30(100)A 3P'; mWire = '35 sq.mm.'; gWire = '16 sq.mm.'; }
-        else { meter = '50(150)A 3P'; mWire = '70 sq.mm.'; gWire = '25 sq.mm.'; }
-      }
-      setText('panel-meter', meter); setText('panel-main-wire', mWire); setText('panel-gnd-wire', gWire);
-
-      const pb = el('phase-balance-box');
-      if (pb) {
-        pb.classList.toggle('hidden', phase !== 3);
-        if (phase === 3) {
-          const sums = { L1: 0, L2: 0, L3: 0 };
-          state.circuits.forEach(c => sums[c.line || 'L1'] += c.watt);
-          const maxW = Math.max(sums.L1, sums.L2, sums.L3, 1);
-          const cols = { L1: '#fbbf24', L2: '#38bdf8', L3: '#34d399' };
-          setHtml('phase-balance-bars', ['L1', 'L2', 'L3'].map(l => `
-            <div>
-              <div class="row-between" style="font-size:12px;"><b>${l}</b><span>${sums[l].toLocaleString()}W (${(sums[l] / 220).toFixed(1)}A)</span></div>
-              <div style="height:8px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:3px;"><div style="height:100%;width:${Math.round(sums[l] / maxW * 100)}%;background:${cols[l]};"></div></div>
-            </div>`).join(''));
+        const totalW = state.circuits.reduce((s, c) => s + c.watt, 0);
+        const amp = phase === 1 ? ((totalW * demand) / (220 * 0.85)) : ((totalW * demand) / (380 * 1.732 * 0.85));
+        const mainMcb = [16, 20, 32, 40, 50, 63, 80, 100, 125, 160].find(s => s >= amp) || 100;
+        setText('panel-total-watt', `${totalW.toLocaleString()} W (ใช้งานจริง ${amp.toFixed(1)} A)`);
+        setText('panel-main-mcb', `${mainMcb}A (${phase === 1 ? '2P' : '3P'})`);
+        let meter = '15(45)A 1P', mWire = '16 sq.mm.', gWire = '10 sq.mm.';
+        if (phase === 1) {
+          if (mainMcb <= 16) { meter = '5(15)A 1P'; mWire = '4 sq.mm.'; gWire = '4 sq.mm.'; }
+          else if (mainMcb > 50) { meter = '30(100)A 1P'; mWire = '35 sq.mm.'; gWire = '16 sq.mm.'; }
+        } else {
+          if (mainMcb <= 50) { meter = '15(45)A 3P'; }
+          else if (mainMcb <= 100) { meter = '30(100)A 3P'; mWire = '35 sq.mm.'; gWire = '16 sq.mm.'; }
+          else { meter = '50(150)A 3P'; mWire = '70 sq.mm.'; gWire = '25 sq.mm.'; }
         }
-      }
+        setText('panel-meter', meter); setText('panel-main-wire', mWire); setText('panel-gnd-wire', gWire);
+
+        const pb = el('phase-balance-box');
+        if (pb) {
+          pb.classList.toggle('hidden', phase !== 3);
+          if (phase === 3) {
+            const sums = { L1: 0, L2: 0, L3: 0 };
+            state.circuits.forEach(c => sums[c.line || 'L1'] += c.watt);
+            const maxW = Math.max(sums.L1, sums.L2, sums.L3, 1);
+            const cols = { L1: '#fbbf24', L2: '#38bdf8', L3: '#34d399' };
+            setHtml('phase-balance-bars', ['L1', 'L2', 'L3'].map(l => `
+              <div>
+                <div class="row-between" style="font-size:12px;"><b>${l}</b><span>${sums[l].toLocaleString()}W (${(sums[l] / 220).toFixed(1)}A)</span></div>
+                <div style="height:8px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:3px;"><div style="height:100%;width:${Math.round(sums[l] / maxW * 100)}%;background:${cols[l]};"></div></div>
+              </div>`).join(''));
+          }
+        }
+      } catch (e) {}
     }
     function copyPanelLine() {
-      copyTextSafe(`🧰 สเปกตู้เมนไฟฟ้า (PUROnG Electric Pro)\n• โหลดรวม: ${el('panel-total-watt').textContent}\n• เมนเบรกเกอร์: ${el('panel-main-mcb').textContent}\n• มิเตอร์: ${el('panel-meter').textContent} | สายเมน: ${el('panel-main-wire').textContent} | สายดิน: ${el('panel-gnd-wire').textContent}`, 'คัดลอกสเปกตู้เมนส่ง LINE แล้ว');
+      copyTextSafe(`🧰 สเปกตู้เมนไฟฟ้า (PUROnG Electric Pro)\n• โหลดรวม: ${el('panel-total-watt')?.textContent || ''}\n• เมนเบรกเกอร์: ${el('panel-main-mcb')?.textContent || ''}\n• มิเตอร์: ${el('panel-meter')?.textContent || ''} | สายเมน: ${el('panel-main-wire')?.textContent || ''} | สายดิน: ${el('panel-gnd-wire')?.textContent || ''}`, 'คัดลอกสเปกตู้เมนส่ง LINE แล้ว');
     }
 
-    // ==================== 8. TAB 3: CATALOG ====================
+    // ==================== 9. TAB 3: CATALOG ====================
     let selectedPreset = null;
     function renderPresets() {
       setHtml('presets-grid', PRESETS.map((p, i) => `
-        <button onclick="selectPreset(${i})" class="sub-card" style="text-align:left;cursor:pointer;">
-          <div style="font-weight:700;font-size:13px;">${p.name}</div>
-          <div class="muted">${p.watt.toLocaleString()}W • ${p.phase} เฟส</div>
+        <button onclick="selectPreset(${i})" class="sub-card" style="text-align:left;cursor:pointer;padding:8px;">
+          <div style="font-weight:700;font-size:12px;">${p.name}</div>
+          <div class="muted" style="font-size:11px;">${p.watt.toLocaleString()}W • ${p.phase}P</div>
         </button>`).join(''));
     }
     function selectPreset(i) {
@@ -1807,12 +2063,19 @@
     }
     function applyPresetToCalc() {
       if (!selectedPreset) return;
-      setPhase(selectedPreset.phase); el('calc-val').value = selectedPreset.watt; el('calc-unit').value = 'W'; el('calc-pf').value = selectedPreset.pf; el('calc-cont').checked = selectedPreset.cont;
+      setPhase(selectedPreset.phase);
+      if (el('calc-val')) el('calc-val').value = selectedPreset.watt;
+      if (el('calc-unit')) el('calc-unit').value = 'W';
+      if (el('calc-pf')) el('calc-pf').value = selectedPreset.pf;
+      if (el('calc-cont')) el('calc-cont').checked = selectedPreset.cont;
       runCalc(); switchTab('calc');
     }
     function applyPresetToForm() {
       if (!selectedPreset) return;
-      el('cat-name').value = selectedPreset.name; el('cat-info').value = `ระบบ ${selectedPreset.phase} เฟส PF ${selectedPreset.pf}`; el('cat-spec').value = `${selectedPreset.watt}W`; el('cat-watt').value = selectedPreset.watt;
+      if (el('cat-name')) el('cat-name').value = selectedPreset.name;
+      if (el('cat-info')) el('cat-info').value = `ระบบ ${selectedPreset.phase} เฟส PF ${selectedPreset.pf}`;
+      if (el('cat-spec')) el('cat-spec').value = `${selectedPreset.watt}W`;
+      if (el('cat-watt')) el('cat-watt').value = selectedPreset.watt;
       showToast('กรอกลงฟอร์มแล้ว กดบันทึกได้เลย');
     }
     function toggleMarketPicker() {
@@ -1828,19 +2091,26 @@
     }
     function pickMarketItem(id) {
       const m = state.materials.find(x => x.id === id); if (!m) return;
-      el('cat-name').value = m.name; el('cat-info').value = m.group; el('cat-price').value = m.price; el('cat-unit').value = m.unit;
+      if (el('cat-name')) el('cat-name').value = m.name;
+      if (el('cat-info')) el('cat-info').value = m.group;
+      if (el('cat-price')) el('cat-price').value = m.price;
+      if (el('cat-unit')) el('cat-unit').value = m.unit;
       el('market-picker-box')?.classList.add('hidden');
     }
     function saveCatalogItem() {
-      const name = (el('cat-name').value || '').trim();
+      const name = (el('cat-name')?.value || '').trim();
       if (!name) return showToast('กรุณากรอกชื่อสินค้า / อุปกรณ์');
-      const editId = el('cat-edit-id').value;
+      const editId = el('cat-edit-id')?.value;
       const item = {
         id: editId ? parseInt(editId, 10) : Date.now(), name,
-        group: el('cat-group').value, info: (el('cat-info').value || '').trim(),
-        spec: (el('cat-spec').value || '').trim(), watt: parseFloat(el('cat-watt').value) || 0,
-        price: parseFloat(el('cat-price').value) || 0, qty: Math.max(1, parseInt(el('cat-qty').value, 10) || 1),
-        unit: (el('cat-unit').value || '').trim() || 'ชิ้น', note: (el('cat-note').value || '').trim()
+        group: el('cat-group')?.value || 'เครื่องใช้ไฟฟ้า / โหลด',
+        info: (el('cat-info')?.value || '').trim(),
+        spec: (el('cat-spec')?.value || '').trim(),
+        watt: parseFloat(el('cat-watt')?.value) || 0,
+        price: parseFloat(el('cat-price')?.value) || 0,
+        qty: Math.max(1, parseInt(el('cat-qty')?.value, 10) || 1),
+        unit: (el('cat-unit')?.value || '').trim() || 'ชิ้น',
+        note: (el('cat-note')?.value || '').trim()
       };
       if (editId) { const idx = state.catalog.findIndex(x => x.id === parseInt(editId, 10)); if (idx >= 0) state.catalog[idx] = item; }
       else state.catalog.unshift(item);
@@ -1848,35 +2118,54 @@
     }
     function editCatalogItem(id) {
       const i = state.catalog.find(x => x.id === id); if (!i) return;
-      el('cat-edit-id').value = i.id; el('cat-name').value = i.name; el('cat-group').value = i.group; el('cat-info').value = i.info || '';
-      el('cat-spec').value = i.spec || ''; el('cat-watt').value = i.watt || 0; el('cat-price').value = i.price || 0; el('cat-qty').value = i.qty || 1; el('cat-unit').value = i.unit || 'ชิ้น'; el('cat-note').value = i.note || '';
+      if (el('cat-edit-id')) el('cat-edit-id').value = i.id;
+      if (el('cat-name')) el('cat-name').value = i.name;
+      if (el('cat-group')) el('cat-group').value = i.group;
+      if (el('cat-info')) el('cat-info').value = i.info || '';
+      if (el('cat-spec')) el('cat-spec').value = i.spec || '';
+      if (el('cat-watt')) el('cat-watt').value = i.watt || 0;
+      if (el('cat-price')) el('cat-price').value = i.price || 0;
+      if (el('cat-qty')) el('cat-qty').value = i.qty || 1;
+      if (el('cat-unit')) el('cat-unit').value = i.unit || 'ชิ้น';
+      if (el('cat-note')) el('cat-note').value = i.note || '';
       setText('cat-form-title', '✏️ แก้ไขข้อมูลสินค้า'); el('btn-cancel-cat-edit')?.classList.remove('hidden');
     }
     function resetCatalogForm() {
-      el('cat-edit-id').value = ''; el('cat-name').value = ''; el('cat-info').value = ''; el('cat-spec').value = ''; el('cat-watt').value = '0'; el('cat-price').value = '0'; el('cat-qty').value = '1'; el('cat-unit').value = 'ชิ้น'; el('cat-note').value = '';
+      ['cat-edit-id', 'cat-name', 'cat-info', 'cat-spec', 'cat-note'].forEach(k => { if (el(k)) el(k).value = ''; });
+      if (el('cat-watt')) el('cat-watt').value = '0';
+      if (el('cat-price')) el('cat-price').value = '0';
+      if (el('cat-qty')) el('cat-qty').value = '1';
+      if (el('cat-unit')) el('cat-unit').value = 'ชิ้น';
       setText('cat-form-title', '📦 บันทึกสินค้า / อุปกรณ์ (อิสระ)'); el('btn-cancel-cat-edit')?.classList.add('hidden');
     }
     function deleteCatalogItem(id) { state.catalog = state.catalog.filter(x => x.id !== id); saveAllState(); renderCatalog(); }
-    function sendCatalogToCalc(id) { const i = state.catalog.find(x => x.id === id); if (!i) return; el('calc-val').value = i.watt || 1000; el('calc-unit').value = 'W'; runCalc(); switchTab('calc'); }
+    function sendCatalogToCalc(id) {
+      const i = state.catalog.find(x => x.id === id); if (!i) return;
+      if (el('calc-val')) el('calc-val').value = i.watt || 1000;
+      if (el('calc-unit')) el('calc-unit').value = 'W';
+      runCalc(); switchTab('calc');
+    }
     function renderCatalog() {
-      const q = (el('cat-search')?.value || '').toLowerCase(), f = el('cat-filter')?.value || 'ALL';
-      const list = state.catalog.filter(i => (f === 'ALL' || i.group === f) && (!q || i.name.toLowerCase().includes(q) || (i.info || '').toLowerCase().includes(q)));
-      setText('cat-count', list.length);
-      setText('cat-total-val', state.catalog.reduce((s, i) => s + ((i.price || 0) * (i.qty || 1)), 0).toLocaleString());
-      setHtml('catalog-list', list.length ? list.map(i => `
-        <div class="sub-card row-between" style="align-items:flex-start;">
-          <div style="min-width:0;flex:1;">
-            <span style="font-size:11px;background:#e2e8f0;padding:2px 8px;border-radius:99px;">${i.group}</span>
-            <div style="font-weight:700;font-size:15px;margin-top:4px;">${i.name}</div>
-            ${i.info ? `<div class="muted">ข้อมูล: ${i.info}</div>` : ''}
-            <div style="font-size:13px;margin-top:2px;">จำนวน: <b>${i.qty} ${i.unit}</b> • รวม: <b>${((i.price || 0) * (i.qty || 1)).toLocaleString()} ฿</b></div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            <button onclick="sendCatalogToCalc(${i.id})" class="btn btn-sm btn-blue">คำนวณ</button>
-            <button onclick="editCatalogItem(${i.id})" class="btn btn-sm btn-amber">แก้ไข</button>
-            <button onclick="deleteCatalogItem(${i.id})" class="btn btn-sm btn-rose-soft">ลบ</button>
-          </div>
-        </div>`).join('') : '<div class="muted text-center" style="padding:14px;">ยังไม่มีรายการสินค้าที่บันทึกไว้</div>');
+      try {
+        const q = (el('cat-search')?.value || '').toLowerCase(), f = el('cat-filter')?.value || 'ALL';
+        const list = state.catalog.filter(i => (f === 'ALL' || i.group === f) && (!q || i.name.toLowerCase().includes(q) || (i.info || '').toLowerCase().includes(q)));
+        setText('cat-count', list.length);
+        setText('cat-total-val', state.catalog.reduce((s, i) => s + ((i.price || 0) * (i.qty || 1)), 0).toLocaleString());
+        setHtml('catalog-list', list.length ? list.map(i => `
+          <div class="sub-card row-between" style="align-items:flex-start;">
+            <div style="min-width:0;flex:1;">
+              <span style="font-size:11px;background:#e2e8f0;padding:2px 8px;border-radius:99px;">${i.group}</span>
+              <div style="font-weight:700;font-size:15px;margin-top:4px;">${i.name}</div>
+              ${i.info ? `<div class="muted">ข้อมูล: ${i.info}</div>` : ''}
+              <div style="font-size:13px;margin-top:2px;">จำนวน: <b>${i.qty} ${i.unit}</b> • รวม: <b>${((i.price || 0) * (i.qty || 1)).toLocaleString()} ฿</b></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <button onclick="sendCatalogToCalc(${i.id})" class="btn btn-sm btn-blue">คำนวณ</button>
+              <button onclick="editCatalogItem(${i.id})" class="btn btn-sm btn-amber">แก้ไข</button>
+              <button onclick="deleteCatalogItem(${i.id})" class="btn btn-sm btn-rose-soft">ลบ</button>
+            </div>
+          </div>`).join('') : '<div class="muted text-center" style="padding:14px;">ยังไม่มีรายการสินค้าที่บันทึกไว้</div>');
+      } catch (e) {}
     }
     function copyCatalogLine() {
       if (!state.catalog.length) return showToast('ไม่มีรายการในคลัง');
@@ -1884,48 +2173,50 @@
       copyTextSafe(`📦 รายการสินค้า/อุปกรณ์\n${lines.join('\n')}`, 'คัดลอกรายการสินค้าส่ง LINE แล้ว');
     }
 
-    // ==================== 9. TAB 4 & 5: MATERIAL & LABOR ====================
+    // ==================== 10. TAB 4 & 5: MATERIAL & LABOR ====================
     let collapsedGroups = {};
     function toggleGroup(k) { collapsedGroups[k] = !collapsedGroups[k]; renderMaterialGroups(); renderLaborGroups(); }
     function toggleAllGroups(type, exp) { (type === 'material' ? state.materials : state.labor).forEach(i => collapsedGroups[type + '_' + i.group] = !exp); type === 'material' ? renderMaterialGroups() : renderLaborGroups(); }
 
     function renderGroupedList(type) {
-      const list = type === 'material' ? state.materials : state.labor;
-      const q = type === 'material' ? (el('mat-search')?.value || '').toLowerCase() : '';
-      const groups = [...new Set(list.map(x => x.group))];
-      const accent = type === 'material' ? 'var(--blue)' : 'var(--emerald)';
-      setHtml(type === 'material' ? 'material-groups-container' : 'labor-groups-container', groups.map(g => {
-        const items = list.filter(x => x.group === g && (!q || x.name.toLowerCase().includes(q) || g.toLowerCase().includes(q)));
-        if (!items.length) return '';
-        const gQty = items.reduce((s, i) => s + (i.qty || 0), 0);
-        const gSum = items.reduce((s, i) => s + ((i.qty || 0) * i.price), 0);
-        const col = collapsedGroups[type + '_' + g] && !q;
-        return `
-          <div style="border:1px solid var(--border-soft);border-radius:14px;overflow:hidden;">
-            <button onclick="toggleGroup('${type}_${g}')" class="row-between w-full" style="background:#f1f5f9;padding:10px 12px;font-weight:700;font-size:14px;">
-              <span>${col ? '▶' : '▼'} ${g} (${items.length})</span>
-              <span style="color:${gQty > 0 ? accent : '#94a3b8'};">${gQty > 0 ? `${gQty} • ${gSum.toLocaleString()} ฿` : '0 ฿'}</span>
-            </button>
-            <div class="${col ? 'hidden' : ''}" style="background:#fff;">
-              ${items.map(it => `
-                <div class="row-between" style="padding:10px 12px;border-top:1px solid #f1f5f9;">
-                  <div style="min-width:0;flex:1;">
-                    <div style="font-weight:600;font-size:14px;">${it.name}</div>
-                    <div class="row" style="margin-top:4px;">
-                      <input type="number" min="0" value="${it.price}" onchange="updateItemPrice('${type}','${it.id}',this.value)" style="width:92px;min-height:34px;padding:4px 8px;color:${accent};font-weight:700;" />
-                      <span class="muted">฿ / ${it.unit}</span>
+      try {
+        const list = type === 'material' ? state.materials : state.labor;
+        const q = type === 'material' ? (el('mat-search')?.value || '').toLowerCase() : '';
+        const groups = [...new Set(list.map(x => x.group))];
+        const accent = type === 'material' ? 'var(--blue)' : 'var(--emerald)';
+        setHtml(type === 'material' ? 'material-groups-container' : 'labor-groups-container', groups.map(g => {
+          const items = list.filter(x => x.group === g && (!q || x.name.toLowerCase().includes(q) || g.toLowerCase().includes(q)));
+          if (!items.length) return '';
+          const gQty = items.reduce((s, i) => s + (i.qty || 0), 0);
+          const gSum = items.reduce((s, i) => s + ((i.qty || 0) * i.price), 0);
+          const col = collapsedGroups[type + '_' + g] && !q;
+          return `
+            <div style="border:1px solid var(--border-soft);border-radius:14px;overflow:hidden;">
+              <button onclick="toggleGroup('${type}_${g}')" class="row-between w-full" style="background:#f1f5f9;padding:10px 12px;font-weight:700;font-size:14px;">
+                <span>${col ? '▶' : '▼'} ${g} (${items.length})</span>
+                <span style="color:${gQty > 0 ? accent : '#94a3b8'};">${gQty > 0 ? `${gQty} • ${gSum.toLocaleString()} ฿` : '0 ฿'}</span>
+              </button>
+              <div class="${col ? 'hidden' : ''}" style="background:#fff;">
+                ${items.map(it => `
+                  <div class="row-between" style="padding:10px 12px;border-top:1px solid #f1f5f9;">
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-weight:600;font-size:14px;">${it.name}</div>
+                      <div class="row" style="margin-top:4px;">
+                        <input type="number" min="0" value="${it.price}" onchange="updateItemPrice('${type}','${it.id}',this.value)" style="width:92px;min-height:34px;padding:4px 8px;color:${accent};font-weight:700;" />
+                        <span class="muted">฿ / ${it.unit}</span>
+                      </div>
                     </div>
-                  </div>
-                  <div class="row" style="gap:6px;flex-shrink:0;">
-                    <button onclick="changeItemQty('${type}','${it.id}',-1)" class="btn btn-sm btn-light" style="width:38px;height:38px;font-size:18px;">-</button>
-                    <span style="width:28px;text-align:center;font-weight:700;color:${it.qty > 0 ? accent : '#64748b'};">${it.qty}</span>
-                    <button onclick="changeItemQty('${type}','${it.id}',1)" class="btn btn-sm" style="width:38px;height:38px;font-size:18px;background:${accent};color:#fff;">+</button>
-                  </div>
-                </div>`).join('')}
-            </div>
-          </div>`;
-      }).join(''));
-      type === 'material' ? updateMaterialSummary() : updateLaborSummary();
+                    <div class="row" style="gap:6px;flex-shrink:0;">
+                      <button onclick="changeItemQty('${type}','${it.id}',-1)" class="btn btn-sm btn-light" style="width:38px;height:38px;font-size:18px;">-</button>
+                      <span style="width:28px;text-align:center;font-weight:700;color:${it.qty > 0 ? accent : '#64748b'};">${it.qty}</span>
+                      <button onclick="changeItemQty('${type}','${it.id}',1)" class="btn btn-sm" style="width:38px;height:38px;font-size:18px;background:${accent};color:#fff;">+</button>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>`;
+        }).join(''));
+        type === 'material' ? updateMaterialSummary() : updateLaborSummary();
+      } catch (e) {}
     }
     const renderMaterialGroups = () => renderGroupedList('material');
     const renderLaborGroups = () => renderGroupedList('labor');
@@ -1982,10 +2273,10 @@
       copyTextSafe(`👷 สรุปค่าแรงติดตั้ง\n` + sel.map((l, i) => `${i + 1}. ${l.name} × ${l.qty} ${l.unit} = ${(l.qty * l.price).toLocaleString()} ฿`).join('\n') + `\nรวมสุทธิ: ${Math.round(lt.grand).toLocaleString()} บาท`, 'คัดลอกค่าแรงส่ง LINE แล้ว');
     }
 
-    // ==================== 10. RATE EDITOR ====================
+    // ==================== 11. RATE EDITOR ====================
     let curRateType = 'material';
-    function openRateEditor(t) { curRateType = t; setText('rate-modal-title', t === 'material' ? '⚙️ ตั้งค่าราคาสินค้า' : '⚙️ ตั้งค่าเรตค่าแรง'); el('rate-modal').classList.remove('hidden'); renderRateEditorList(); }
-    function closeRateModal() { el('rate-modal').classList.add('hidden'); }
+    function openRateEditor(t) { curRateType = t; setText('rate-modal-title', t === 'material' ? '⚙️ ตั้งค่าราคาสินค้า' : '⚙️ ตั้งค่าเรตค่าแรง'); el('rate-modal')?.classList.add('open'); renderRateEditorList(); }
+    function closeRateModal() { el('rate-modal')?.classList.remove('open'); }
     function renderRateEditorList() {
       const list = curRateType === 'material' ? state.materials : state.labor;
       setHtml('rate-editor-list', list.map((it, idx) => `
@@ -2001,92 +2292,94 @@
     function deleteRateItem(idx) { const list = curRateType === 'material' ? state.materials : state.labor; list.splice(idx, 1); saveAllState(); renderRateEditorList(); curRateType === 'material' ? renderMaterialGroups() : renderLaborGroups(); }
     function resetDefaultRates() { if (curRateType === 'material') state.materials = JSON.parse(JSON.stringify(DEFAULT_MATERIALS)); else state.labor = JSON.parse(JSON.stringify(DEFAULT_LABOR)); saveAllState(); renderRateEditorList(); curRateType === 'material' ? renderMaterialGroups() : renderLaborGroups(); showToast('คืนค่าราคากลางแล้ว'); }
 
-    // ==================== 11. INTERACTIVE FLOOR PLAN CANVAS ====================
+    // ==================== 12. INTERACTIVE FLOOR PLAN (10 EIT SYMBOLS) ====================
     const FP_SYMBOLS = [
-      { id: 'outlet', label: 'ปลั๊กคู่', code: '⏚', color: '#2563eb', matId: 'm1', labId: 'l1' },
-      { id: 'switch', label: 'สวิตช์', code: 'S', color: '#0f172a', matId: 'm4', labId: 'l2' },
-      { id: 'light', label: 'โคมไฟ', code: '⊗', color: '#d97706', matId: 'm8', labId: 'l3' },
-      { id: 'panel', label: 'ตู้เมน', code: 'DB', color: '#dc2626', matId: 'm13', labId: 'l4' },
-      { id: 'ac', label: 'แอร์', code: 'AC', color: '#0284c7', matId: 'm14', labId: 'l7' },
+      { id: 'mdb', label: 'ตู้เมน MDB/CCU', code: 'DB', color: '#dc2626', matId: 'm13', labId: 'l4' },
+      { id: 'single_out', label: 'ปลั๊กเดี่ยว', code: '1⏚', color: '#0284c7', matId: 'm3', labId: 'l1' },
+      { id: 'duplex_out', label: 'ปลั๊กคู่กราวด์', code: '2⏚', color: '#2563eb', matId: 'm1', labId: 'l1' },
+      { id: 'sw1', label: 'สวิตช์ 1 ทาง', code: 'S1', color: '#0f172a', matId: 'm4', labId: 'l2' },
+      { id: 'sw2', label: 'สวิตช์ 2 ทาง', code: 'S2', color: '#475569', matId: 'm5', labId: 'l2' },
+      { id: 'downlight', label: 'ดาวน์ไลท์', code: '⊗', color: '#d97706', matId: 'm8', labId: 'l3' },
+      { id: 'linear_led', label: 'หลอดยาว T8', code: '═', color: '#b45309', matId: 'm9', labId: 'l3' },
+      { id: 'ac', label: 'แอร์', code: 'AC', color: '#0891b2', matId: 'm14', labId: 'l7' },
       { id: 'heater', label: 'น้ำอุ่น', code: 'WH', color: '#ea580c', matId: 'm15', labId: 'l6' },
-      { id: 'ev', label: 'EV', code: 'EV', color: '#059669', matId: 'm15', labId: 'l7' },
-      { id: 'fan', label: 'พัดลม', code: 'F', color: '#4f46e5', matId: 'm4', labId: 'l3' },
-      { id: 'cctv', label: 'CCTV', code: 'C', color: '#7c3aed', matId: 'm1', labId: 'l1' },
-      { id: 'ground', label: 'กราวด์', code: 'G', color: '#15803d', matId: 'm20', labId: 'l8' }
+      { id: 'fan', label: 'พัดลมดูดอากาศ', code: 'EX', color: '#4f46e5', matId: 'm4', labId: 'l3' }
     ];
 
-    let fp = { tool: 'symbol', activeSym: 'outlet', items: [], history: [], bgImg: null, bgDataUrl: '', selectedIdx: -1, drawing: false, startPt: null, dragOffset: null };
+    let fp = { tool: 'symbol', activeSym: 'duplex_out', items: [], history: [], bgImg: null, selectedIdx: -1, drawing: false, startPt: null, dragOffset: null };
 
     function fpInit() {
-      setHtml('fp-symbol-palette', FP_SYMBOLS.map(s => `
-        <button id="fpsym-${s.id}" onclick="fpSelectSymbol('${s.id}')" class="sym-btn ${s.id === 'outlet' ? 'active' : ''}">
-          <span style="display:inline-flex;width:20px;height:20px;border-radius:50%;background:${s.color};color:#fff;align-items:center;justify-content:center;font-size:10px;">${s.code}</span>
-          <span>${s.label}</span>
-        </button>`).join(''));
-      fpLoadTemplate('house1');
-      fpRefreshSavedSelect();
+      try {
+        setHtml('fp-symbol-palette', FP_SYMBOLS.map(s => `
+          <button id="fpsym-${s.id}" onclick="fpSelectSymbol('${s.id}')" class="sym-btn ${s.id === 'duplex_out' ? 'active' : ''}">
+            <span style="display:inline-flex;width:22px;height:22px;border-radius:50%;background:${s.color};color:#fff;align-items:center;justify-content:center;font-size:10px;">${s.code}</span>
+            <span>${s.label}</span>
+          </button>`).join(''));
+        fpLoadTemplate('house1');
+        fpRefreshSavedSelect();
 
-      const c = el('fp-canvas');
-      if (!c) return;
-      const getPt = (e) => {
-        const r = c.getBoundingClientRect();
-        const t = e.touches && e.touches[0] ? e.touches[0] : e;
-        let x = (t.clientX - r.left) * (c.width / r.width);
-        let y = (t.clientY - r.top) * (c.height / r.height);
-        if (el('fp-snap')?.checked) { x = Math.round(x / 20) * 20; y = Math.round(y / 20) * 20; }
-        return { x, y };
-      };
-      const down = (e) => {
-        if (e.cancelable) e.preventDefault();
-        const pt = getPt(e);
-        if (fp.tool === 'symbol') {
-          fpPushHist();
-          fp.items.push({ kind: 'symbol', sym: fp.activeSym, x: pt.x, y: pt.y });
-          fp.selectedIdx = fp.items.length - 1;
-          fpRender();
-        } else if (fp.tool === 'text') {
-          fpPushHist();
-          fp.items.push({ kind: 'text', text: 'ห้อง ' + (fp.items.filter(x => x.kind === 'text').length + 1), x: pt.x, y: pt.y });
-          fpRender();
-        } else if (fp.tool === 'wall' || fp.tool === 'wire') {
-          fp.drawing = true; fp.startPt = pt;
-        } else if (fp.tool === 'select') {
-          fp.selectedIdx = -1;
-          for (let i = fp.items.length - 1; i >= 0; i--) {
-            const it = fp.items[i];
-            if ((it.kind === 'symbol' || it.kind === 'text') && Math.hypot(it.x - pt.x, it.y - pt.y) < 24) {
-              fp.selectedIdx = i; fp.drawing = true; fp.dragOffset = { x: pt.x - it.x, y: pt.y - it.y }; break;
-            }
-          }
-          fpRender();
-        }
-      };
-      const move = (e) => {
-        if (!fp.drawing) return;
-        if (e.cancelable) e.preventDefault();
-        const pt = getPt(e);
-        if (fp.tool === 'select' && fp.selectedIdx >= 0) {
-          fp.items[fp.selectedIdx].x = pt.x - fp.dragOffset.x;
-          fp.items[fp.selectedIdx].y = pt.y - fp.dragOffset.y;
-          fpRender();
-        } else if (fp.tool === 'wall' || fp.tool === 'wire') {
-          fpRender(pt);
-        }
-      };
-      const up = (e) => {
-        if (!fp.drawing) return;
-        fp.drawing = false;
-        if ((fp.tool === 'wall' || fp.tool === 'wire') && fp.startPt) {
-          const pt = getPt(e.changedTouches ? { touches: [e.changedTouches[0]] } : e);
-          if (Math.hypot(pt.x - fp.startPt.x, pt.y - fp.startPt.y) > 10) {
+        const c = el('fp-canvas');
+        if (!c) return;
+        const getPt = (e) => {
+          const r = c.getBoundingClientRect();
+          const t = e.touches && e.touches[0] ? e.touches[0] : e;
+          let x = (t.clientX - r.left) * (c.width / r.width);
+          let y = (t.clientY - r.top) * (c.height / r.height);
+          if (el('fp-snap')?.checked) { x = Math.round(x / 20) * 20; y = Math.round(y / 20) * 20; }
+          return { x, y };
+        };
+        const down = (e) => {
+          if (e.cancelable) e.preventDefault();
+          const pt = getPt(e);
+          if (fp.tool === 'symbol') {
             fpPushHist();
-            fp.items.push({ kind: fp.tool, x1: fp.startPt.x, y1: fp.startPt.y, x2: pt.x, y2: pt.y, color: el('fp-wire-color')?.value || '#ef4444' });
+            fp.items.push({ kind: 'symbol', sym: fp.activeSym, x: pt.x, y: pt.y });
+            fp.selectedIdx = fp.items.length - 1;
+            fpRender();
+          } else if (fp.tool === 'text') {
+            fpPushHist();
+            fp.items.push({ kind: 'text', text: 'ห้อง ' + (fp.items.filter(x => x.kind === 'text').length + 1), x: pt.x, y: pt.y });
+            fpRender();
+          } else if (fp.tool === 'wall' || fp.tool === 'wire') {
+            fp.drawing = true; fp.startPt = pt;
+          } else if (fp.tool === 'select') {
+            fp.selectedIdx = -1;
+            for (let i = fp.items.length - 1; i >= 0; i--) {
+              const it = fp.items[i];
+              if ((it.kind === 'symbol' || it.kind === 'text') && Math.hypot(it.x - pt.x, it.y - pt.y) < 26) {
+                fp.selectedIdx = i; fp.drawing = true; fp.dragOffset = { x: pt.x - it.x, y: pt.y - it.y }; break;
+              }
+            }
+            fpRender();
           }
-          fp.startPt = null; fpRender();
-        }
-      };
-      c.addEventListener('mousedown', down); c.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
-      c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', up);
+        };
+        const move = (e) => {
+          if (!fp.drawing) return;
+          if (e.cancelable) e.preventDefault();
+          const pt = getPt(e);
+          if (fp.tool === 'select' && fp.selectedIdx >= 0) {
+            fp.items[fp.selectedIdx].x = pt.x - fp.dragOffset.x;
+            fp.items[fp.selectedIdx].y = pt.y - fp.dragOffset.y;
+            fpRender();
+          } else if (fp.tool === 'wall' || fp.tool === 'wire') {
+            fpRender(pt);
+          }
+        };
+        const up = (e) => {
+          if (!fp.drawing) return;
+          fp.drawing = false;
+          if ((fp.tool === 'wall' || fp.tool === 'wire') && fp.startPt) {
+            const pt = getPt(e.changedTouches ? { touches: [e.changedTouches[0]] } : e);
+            if (Math.hypot(pt.x - fp.startPt.x, pt.y - fp.startPt.y) > 10) {
+              fpPushHist();
+              fp.items.push({ kind: fp.tool, x1: fp.startPt.x, y1: fp.startPt.y, x2: pt.x, y2: pt.y, color: el('fp-wire-color')?.value || '#ef4444', dashed: Boolean(el('fp-wire-dashed')?.checked) });
+            }
+            fp.startPt = null; fpRender();
+          }
+        };
+        c.addEventListener('mousedown', down); c.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+        c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', up);
+      } catch (e) {}
     }
 
     function fpPushHist() { fp.history.push(JSON.stringify(fp.items)); if (fp.history.length > 25) fp.history.shift(); }
@@ -2109,13 +2402,13 @@
     function fpLoadTemplate(tpl) {
       fpPushHist(); fp.items = [];
       if (tpl === 'studio') {
-        fp.items.push({ kind: 'wall', x1: 80, y1: 60, x2: 720, y2: 60 }, { kind: 'wall', x1: 720, y1: 60, x2: 720, y2: 440 }, { kind: 'wall', x1: 720, y1: 440, x2: 80, y2: 440 }, { kind: 'wall', x1: 80, y1: 440, x2: 80, y2: 60 }, { kind: 'text', text: 'ห้องสตูดิโอ / ออฟฟิศ', x: 340, y: 240 });
+        fp.items.push({ kind: 'wall', x1: 80, y1: 60, x2: 720, y2: 60 }, { kind: 'wall', x1: 720, y1: 60, x2: 720, y2: 440 }, { kind: 'wall', x1: 720, y1: 440, x2: 80, y2: 440 }, { kind: 'wall', x1: 80, y1: 440, x2: 80, y2: 60 }, { kind: 'text', text: 'ห้องสตูดิโอ / ออฟฟิศ', x: 320, y: 240 });
       } else if (tpl === 'house1') {
         fp.items.push(
           { kind: 'wall', x1: 60, y1: 60, x2: 740, y2: 60 }, { kind: 'wall', x1: 740, y1: 60, x2: 740, y2: 460 }, { kind: 'wall', x1: 740, y1: 460, x2: 60, y2: 460 }, { kind: 'wall', x1: 60, y1: 460, x2: 60, y2: 60 },
           { kind: 'wall', x1: 420, y1: 60, x2: 420, y2: 460 }, { kind: 'wall', x1: 420, y1: 260, x2: 740, y2: 260 },
           { kind: 'text', text: 'ห้องรับแขก', x: 200, y: 260 }, { kind: 'text', text: 'ห้องนอน', x: 540, y: 160 }, { kind: 'text', text: 'ห้องน้ำ/ครัว', x: 540, y: 360 },
-          { kind: 'symbol', sym: 'panel', x: 100, y: 100 }, { kind: 'symbol', sym: 'light', x: 240, y: 200 }, { kind: 'symbol', sym: 'outlet', x: 100, y: 380 }, { kind: 'symbol', sym: 'ac', x: 580, y: 100 }, { kind: 'symbol', sym: 'heater', x: 680, y: 320 }
+          { kind: 'symbol', sym: 'mdb', x: 100, y: 100 }, { kind: 'symbol', sym: 'downlight', x: 240, y: 200 }, { kind: 'symbol', sym: 'duplex_out', x: 100, y: 380 }, { kind: 'symbol', sym: 'ac', x: 580, y: 100 }, { kind: 'symbol', sym: 'heater', x: 680, y: 320 }
         );
       } else if (tpl === 'house2') {
         fp.items.push(
@@ -2129,76 +2422,73 @@
     function fpUploadBg(e) {
       const f = e.target?.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => { fp.bgImg = img; fp.bgDataUrl = ev.target.result; fpRender(); showToast('โหลดรูปแปลนบ้านแล้ว'); };
-        img.src = ev.target.result;
-      };
+      r.onload = (ev) => { const img = new Image(); img.onload = () => { fp.bgImg = img; fpRender(); showToast('โหลดรูปแปลนบ้านแล้ว'); }; img.src = ev.target.result; };
       r.readAsDataURL(f);
     }
-    function fpClearBg() { fp.bgImg = null; fp.bgDataUrl = ''; fpRender(); }
+    function fpClearBg() { fp.bgImg = null; fpRender(); }
 
     function fpRender(previewPt) {
-      const c = el('fp-canvas'); if (!c) return;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+      try {
+        const c = el('fp-canvas'); if (!c) return;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
 
-      if (fp.bgImg) {
-        ctx.save();
-        ctx.globalAlpha = (parseInt(el('fp-bg-alpha')?.value, 10) || 45) / 100;
-        ctx.drawImage(fp.bgImg, 0, 0, c.width, c.height);
-        ctx.restore();
-      }
-      if (el('fp-grid')?.checked) {
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-        for (let x = 0; x <= c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
-        for (let y = 0; y <= c.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
-      }
-
-      fp.items.forEach((it, idx) => {
-        if (it.kind === 'wall') {
-          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6; ctx.lineCap = 'square';
-          ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke();
-        } else if (it.kind === 'wire') {
-          ctx.save(); ctx.strokeStyle = it.color || '#ef4444'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke(); ctx.restore();
-        } else if (it.kind === 'text') {
-          ctx.fillStyle = '#334155'; ctx.font = 'bold 16px Prompt, sans-serif'; ctx.fillText(it.text, it.x, it.y);
-        } else if (it.kind === 'symbol') {
-          const s = FP_SYMBOLS.find(x => x.id === it.sym) || FP_SYMBOLS[0];
-          ctx.beginPath(); ctx.arc(it.x, it.y, 16, 0, Math.PI * 2);
-          ctx.fillStyle = s.color; ctx.fill();
-          ctx.lineWidth = idx === fp.selectedIdx ? 4 : 2;
-          ctx.strokeStyle = idx === fp.selectedIdx ? '#fbbf24' : '#ffffff'; ctx.stroke();
-          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Prompt, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(s.code, it.x, it.y); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        if (fp.bgImg) {
+          ctx.save(); ctx.globalAlpha = (parseInt(el('fp-bg-alpha')?.value, 10) || 45) / 100;
+          ctx.drawImage(fp.bgImg, 0, 0, c.width, c.height); ctx.restore();
         }
-      });
+        if (el('fp-grid')?.checked) {
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+          for (let x = 0; x <= c.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke(); }
+          for (let y = 0; y <= c.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke(); }
+        }
 
-      if (previewPt && fp.startPt) {
-        ctx.save();
-        ctx.strokeStyle = fp.tool === 'wall' ? '#1e293b' : (el('fp-wire-color')?.value || '#ef4444');
-        ctx.lineWidth = fp.tool === 'wall' ? 6 : 2.5;
-        if (fp.tool === 'wire') ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.moveTo(fp.startPt.x, fp.startPt.y); ctx.lineTo(previewPt.x, previewPt.y); ctx.stroke();
-        ctx.restore();
-      }
+        fp.items.forEach((it, idx) => {
+          if (it.kind === 'wall') {
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 6; ctx.lineCap = 'square';
+            ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke();
+          } else if (it.kind === 'wire') {
+            ctx.save(); ctx.strokeStyle = it.color || '#ef4444'; ctx.lineWidth = 2.5;
+            if (it.dashed !== false) ctx.setLineDash([6, 4]);
+            ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke(); ctx.restore();
+          } else if (it.kind === 'text') {
+            ctx.fillStyle = '#334155'; ctx.font = 'bold 16px Prompt, sans-serif'; ctx.fillText(it.text, it.x, it.y);
+          } else if (it.kind === 'symbol') {
+            const s = FP_SYMBOLS.find(x => x.id === it.sym) || FP_SYMBOLS[0];
+            ctx.beginPath(); ctx.arc(it.x, it.y, 17, 0, Math.PI * 2);
+            ctx.fillStyle = s.color; ctx.fill();
+            ctx.lineWidth = idx === fp.selectedIdx ? 4 : 2;
+            ctx.strokeStyle = idx === fp.selectedIdx ? '#fbbf24' : '#ffffff'; ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Prompt, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(s.code, it.x, it.y); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+          }
+        });
 
-      const selBar = el('fp-selected-bar');
-      if (selBar) {
-        if (fp.selectedIdx >= 0 && fp.items[fp.selectedIdx]) {
-          selBar.classList.remove('hidden');
-          const it = fp.items[fp.selectedIdx];
-          setText('fp-selected-info', `เลือกอยู่: ${it.kind === 'symbol' ? (FP_SYMBOLS.find(s => s.id === it.sym)?.label || '') : it.text}`);
-        } else selBar.classList.add('hidden');
-      }
+        if (previewPt && fp.startPt) {
+          ctx.save();
+          ctx.strokeStyle = fp.tool === 'wall' ? '#1e293b' : (el('fp-wire-color')?.value || '#ef4444');
+          ctx.lineWidth = fp.tool === 'wall' ? 6 : 2.5;
+          if (fp.tool === 'wire' && el('fp-wire-dashed')?.checked) ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(fp.startPt.x, fp.startPt.y); ctx.lineTo(previewPt.x, previewPt.y); ctx.stroke();
+          ctx.restore();
+        }
 
-      const counts = {};
-      fp.items.filter(x => x.kind === 'symbol').forEach(x => counts[x.sym] = (counts[x.sym] || 0) + 1);
-      setHtml('fp-summary-tags', Object.keys(counts).length ? Object.entries(counts).map(([k, v]) => {
-        const s = FP_SYMBOLS.find(x => x.id === k);
-        return `<span class="pill" style="background:${s.color};color:#fff;">${s.label}: ${v} จุด</span>`;
-      }).join('') : '<span style="color:#94a3b8;">ยังไม่มีสัญลักษณ์อุปกรณ์บนผัง</span>');
+        const selBar = el('fp-selected-bar');
+        if (selBar) {
+          if (fp.selectedIdx >= 0 && fp.items[fp.selectedIdx]) {
+            selBar.classList.remove('hidden');
+            const it = fp.items[fp.selectedIdx];
+            setText('fp-selected-info', `เลือกอยู่: ${it.kind === 'symbol' ? (FP_SYMBOLS.find(s => s.id === it.sym)?.label || '') : it.text}`);
+          } else selBar.classList.add('hidden');
+        }
+
+        const counts = {};
+        fp.items.filter(x => x.kind === 'symbol').forEach(x => counts[x.sym] = (counts[x.sym] || 0) + 1);
+        setHtml('fp-summary-tags', Object.keys(counts).length ? Object.entries(counts).map(([k, v]) => {
+          const s = FP_SYMBOLS.find(x => x.id === k) || FP_SYMBOLS[0];
+          return `<span class="pill" style="background:${s.color};color:#fff;">${s.label}: ${v} จุด</span>`;
+        }).join('') : '<span style="color:#94a3b8;">ยังไม่มีสัญลักษณ์อุปกรณ์บนผัง</span>');
+      } catch (e) {}
     }
 
     function fpSyncToPricing() {
@@ -2214,12 +2504,28 @@
     }
 
     function fpExportPNG() {
-      const c = el('fp-canvas'); if (!c) return;
-      const a = document.createElement('a');
-      a.href = c.toDataURL('image/png');
-      a.download = `${(el('fp-name')?.value || 'PUROnG-FloorPlan')}.png`;
-      a.click();
-      showToast('บันทึกภาพแบบติดตั้ง (.PNG) แล้ว');
+      try {
+        const c = el('fp-canvas'); if (!c) return;
+        const out = document.createElement('canvas');
+        out.width = c.width; out.height = c.height + 70;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, out.width, out.height);
+        ctx.drawImage(c, 0, 0);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, c.height, out.width, 70);
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 15px Prompt, sans-serif';
+        ctx.fillText(`PUROnG Electric Pro — ${el('fp-name')?.value || 'ผังติดตั้งไฟฟ้า'}`, 16, c.height + 26);
+        const counts = {};
+        fp.items.filter(x => x.kind === 'symbol').forEach(x => counts[x.sym] = (counts[x.sym] || 0) + 1);
+        const legend = Object.entries(counts).map(([k, v]) => `${FP_SYMBOLS.find(s => s.id === k)?.label || k}: ${v}`).join(' | ') || 'ไม่มีอุปกรณ์';
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '13px Prompt, sans-serif';
+        ctx.fillText('สรุปจุดติดตั้ง: ' + legend, 16, c.height + 50);
+
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png');
+        a.download = `${(el('fp-name')?.value || 'PUROnG-FloorPlan')}.png`;
+        a.click();
+        showToast('บันทึกภาพแบบติดตั้ง (.PNG) พร้อม Legend แล้ว');
+      } catch (e) {}
     }
 
     function fpSavePlan() {
@@ -2232,17 +2538,19 @@
     }
     function fpLoadSavedPlan(id) {
       const p = state.floorPlans.find(x => String(x.id) === String(id)); if (!p) return;
-      fp.items = JSON.parse(JSON.stringify(p.items)); el('fp-name').value = p.name; fpRender(); showToast('โหลดแบบ ' + p.name + ' แล้ว');
+      fp.items = JSON.parse(JSON.stringify(p.items)); if (el('fp-name')) el('fp-name').value = p.name; fpRender(); showToast('โหลดแบบ ' + p.name + ' แล้ว');
     }
 
-    // ==================== 12. OTHER TOOLS (VDROP, BILL, LUX, CONDUIT, SOLAR) ====================
+    // ==================== 13. OTHER TOOLS (VDROP, BILL, LUX, CONDUIT, SOLAR) ====================
     function calcVDrop() {
-      const p = parseInt(el('vd-phase')?.value, 10) || 1, w = parseFloat(el('vd-wire')?.value) || 2.5, a = Math.max(0, parseFloat(el('vd-amp')?.value) || 0), d = Math.max(0, parseFloat(el('vd-dist')?.value) || 0);
-      const v = p === 1 ? 220 : 380, f = p === 1 ? 2 : Math.sqrt(3), vd = (f * a * d * 0.0178) / w, pct = (vd / v) * 100;
-      setText('vd-result', `${pct.toFixed(2)}% (${vd.toFixed(2)} V)`); setText('vd-end-volt', `${Math.max(0, v - vd).toFixed(1)} V`);
-      const b = el('vd-badge');
-      if (b) { b.textContent = pct <= 3 ? '✓ ผ่านเกณฑ์ (≤3%)' : (pct <= 5 ? '⚠ เกิน 3%' : '✕ เกิน 5%'); b.className = pct <= 3 ? 'pill pill-green' : 'pill pill-amber'; }
-      setText('vd-rec-wire', ([1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95].find(s => (((f * a * d * 0.0178) / s) / v) * 100 <= 3) || 95) + ' sq.mm.');
+      try {
+        const p = parseInt(el('vd-phase')?.value, 10) || 1, w = parseFloat(el('vd-wire')?.value) || 2.5, a = Math.max(0, parseFloat(el('vd-amp')?.value) || 0), d = Math.max(0, parseFloat(el('vd-dist')?.value) || 0);
+        const v = p === 1 ? 220 : 380, f = p === 1 ? 2 : Math.sqrt(3), vd = (f * a * d * 0.0178) / w, pct = (vd / v) * 100;
+        setText('vd-result', `${pct.toFixed(2)}% (${vd.toFixed(2)} V)`); setText('vd-end-volt', `${Math.max(0, v - vd).toFixed(1)} V`);
+        const b = el('vd-badge');
+        if (b) { b.textContent = pct <= 3 ? '✓ ผ่านเกณฑ์ (≤3%)' : (pct <= 5 ? '⚠ เกิน 3%' : '✕ เกิน 5%'); b.className = pct <= 3 ? 'pill pill-green' : 'pill pill-amber'; }
+        setText('vd-rec-wire', ([1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95].find(s => (((f * a * d * 0.0178) / s) / v) * 100 <= 3) || 95) + ' sq.mm.');
+      } catch (e) {}
     }
 
     function toggleBillMode() {
@@ -2253,7 +2561,7 @@
       if (m === 'appliances') renderBillAppList();
       calcElectricBill();
     }
-    function setBillUnits(u) { el('bill-units').value = u; calcElectricBill(); }
+    function setBillUnits(u) { if (el('bill-units')) el('bill-units').value = u; calcElectricBill(); }
     function addBillApplianceRow(name, watt, count, hrs, days) { state.billApps.push({ name, watt, count, hrs, days }); renderBillAppList(); calcElectricBill(); }
     function importPanelToBill() { if (!state.circuits.length) return showToast('ไม่มีรายการในตู้ไฟ'); state.circuits.forEach(c => state.billApps.push({ name: c.name, watt: c.watt, count: 1, hrs: 4, days: 30 })); renderBillAppList(); calcElectricBill(); }
     function renderBillAppList() {
@@ -2267,71 +2575,84 @@
     }
     let lastBillTxt = '';
     function calcElectricBill() {
-      const m = el('bill-input-mode')?.value || 'direct';
-      let u = m === 'direct' ? Math.max(0, parseFloat(el('bill-units')?.value) || 0) : (m === 'meter' ? Math.max(0, (parseFloat(el('bill-m-curr')?.value) || 0) - (parseFloat(el('bill-m-prev')?.value) || 0)) : state.billApps.reduce((s, a) => s + ((a.watt * a.count * a.hrs * a.days) / 1000), 0));
-      const t = el('bill-type')?.value || '112'; el('bill-tou-box')?.classList.toggle('hidden', t !== '12tou');
-      const ft = parseFloat(el('bill-ft')?.value) || 0, vatOn = Boolean(el('bill-vat')?.checked);
-      let rows = [], srv = 24.62;
-      if (t === '111') { srv = 8.19; let rem = u; [[15, 2.3488, '15 หน่วยแรก'], [10, 2.9882, '16-25'], [10, 3.2405, '26-35'], [65, 3.6237, '36-100'], [50, 3.7171, '101-150'], [250, 4.2218, '151-400'], [Infinity, 4.4217, '401+']].forEach(([c, r, l]) => { if (rem > 0) { const x = Math.min(rem, c); rows.push({ l, u: x, r, a: x * r }); rem -= x; } }); }
-      else if (t === '12tou') { const onP = parseInt(el('bill-tou-ratio')?.value, 10) || 45; setText('tou-on-pct', onP); setText('tou-off-pct', 100 - onP); const onU = u * onP / 100; rows.push({ l: 'On-Peak', u: onU, r: 5.7982, a: onU * 5.7982 }, { l: 'Off-Peak', u: u - onU, r: 2.6369, a: (u - onU) * 2.6369 }); }
-      else { srv = t === '2' ? 33.29 : 24.62; let rem = u; [[150, 3.2484, '1 - 150 หน่วย'], [250, 4.2218, '151 - 400 หน่วย'], [Infinity, 4.4217, '401 หน่วยขึ้นไป']].forEach(([c, r, l]) => { if (rem > 0) { const x = Math.min(rem, c); rows.push({ l, u: x, r, a: x * r }); rem -= x; } }); }
-      const base = rows.reduce((s, r) => s + r.a, 0) + srv, ftA = u * ft, vatA = vatOn ? (base + ftA) * 0.07 : 0, grand = base + ftA + vatA;
-      setText('bill-total-units-badge', u.toFixed(1) + ' หน่วย');
-      setHtml('bill-table-body', rows.map(r => `<tr><td>${r.l}</td><td class="text-right">${r.u.toFixed(1)}</td><td class="text-right">${r.r.toFixed(4)}</td><td class="text-right">${r.a.toFixed(2)}</td></tr>`).join('') + `<tr><td colspan="3">ค่าบริการรายเดือน</td><td class="text-right">${srv.toFixed(2)}</td></tr>`);
-      setText('bill-sub-base', base.toFixed(2)); setText('bill-sub-ft', ftA.toFixed(2)); setText('bill-sub-vat', vatA.toFixed(2)); setText('bill-avg-unit', u > 0 ? (grand / u).toFixed(2) : '0.00'); setText('bill-grand-total', grand.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿');
-      lastBillTxt = `🧾 บิลค่าไฟจำลอง (${u.toFixed(1)} หน่วย)\nรวมยอดสุทธิ: ${grand.toFixed(2)} บาท (เฉลี่ย ${u > 0 ? (grand / u).toFixed(2) : '0.00'} ฿/หน่วย)`;
+      try {
+        const m = el('bill-input-mode')?.value || 'direct';
+        let u = m === 'direct' ? Math.max(0, parseFloat(el('bill-units')?.value) || 0) : (m === 'meter' ? Math.max(0, (parseFloat(el('bill-m-curr')?.value) || 0) - (parseFloat(el('bill-m-prev')?.value) || 0)) : state.billApps.reduce((s, a) => s + ((a.watt * a.count * a.hrs * a.days) / 1000), 0));
+        const t = el('bill-type')?.value || '112'; el('bill-tou-box')?.classList.toggle('hidden', t !== '12tou');
+        const ft = parseFloat(el('bill-ft')?.value) || 0, vatOn = Boolean(el('bill-vat')?.checked);
+        let rows = [], srv = 24.62;
+        if (t === '111') { srv = 8.19; let rem = u; [[15, 2.3488, '15 หน่วยแรก'], [10, 2.9882, '16-25'], [10, 3.2405, '26-35'], [65, 3.6237, '36-100'], [50, 3.7171, '101-150'], [250, 4.2218, '151-400'], [Infinity, 4.4217, '401+']].forEach(([c, r, l]) => { if (rem > 0) { const x = Math.min(rem, c); rows.push({ l, u: x, r, a: x * r }); rem -= x; } }); }
+        else if (t === '12tou') { const onP = parseInt(el('bill-tou-ratio')?.value, 10) || 45; setText('tou-on-pct', onP); setText('tou-off-pct', 100 - onP); const onU = u * onP / 100; rows.push({ l: 'On-Peak', u: onU, r: 5.7982, a: onU * 5.7982 }, { l: 'Off-Peak', u: u - onU, r: 2.6369, a: (u - onU) * 2.6369 }); }
+        else { srv = t === '2' ? 33.29 : 24.62; let rem = u; [[150, 3.2484, '1 - 150 หน่วย'], [250, 4.2218, '151 - 400 หน่วย'], [Infinity, 4.4217, '401 หน่วยขึ้นไป']].forEach(([c, r, l]) => { if (rem > 0) { const x = Math.min(rem, c); rows.push({ l, u: x, r, a: x * r }); rem -= x; } }); }
+        const base = rows.reduce((s, r) => s + r.a, 0) + srv, ftA = u * ft, vatA = vatOn ? (base + ftA) * 0.07 : 0, grand = base + ftA + vatA;
+        setText('bill-total-units-badge', u.toFixed(1) + ' หน่วย');
+        setHtml('bill-table-body', rows.map(r => `<tr><td>${r.l}</td><td class="text-right">${r.u.toFixed(1)}</td><td class="text-right">${r.r.toFixed(4)}</td><td class="text-right">${r.a.toFixed(2)}</td></tr>`).join('') + `<tr><td colspan="3">ค่าบริการรายเดือน</td><td class="text-right">${srv.toFixed(2)}</td></tr>`);
+        setText('bill-sub-base', base.toFixed(2)); setText('bill-sub-ft', ftA.toFixed(2)); setText('bill-sub-vat', vatA.toFixed(2)); setText('bill-avg-unit', u > 0 ? (grand / u).toFixed(2) : '0.00'); setText('bill-grand-total', grand.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ฿');
+        lastBillTxt = `🧾 บิลค่าไฟจำลอง (${u.toFixed(1)} หน่วย)\nรวมยอดสุทธิ: ${grand.toFixed(2)} บาท (เฉลี่ย ${u > 0 ? (grand / u).toFixed(2) : '0.00'} ฿/หน่วย)`;
+      } catch (e) {}
     }
     const copyBillLine = () => copyTextSafe(lastBillTxt, 'คัดลอกบิลค่าไฟส่ง LINE แล้ว');
 
     let lastLuxTxt = '';
     function calcLux() {
-      const w = Math.max(0, parseFloat(el('lux-w')?.value) || 0), l = Math.max(0, parseFloat(el('lux-l')?.value) || 0), lux = parseFloat(el('lux-room')?.value) || 200;
-      const [bw, lm] = (el('lux-bulb')?.value || '12|1100').split('|').map(Number);
-      const area = w * l, count = Math.max(1, Math.ceil((area * lux) / (lm * 0.7)));
-      setText('lux-count', `${count} หลอด (LED ${bw}W)`); setText('lux-area', `${area.toFixed(1)} ตร.ม.`); setText('lux-watt', `${count * bw} W`);
-      lastLuxTxt = `💡 คำนวณแสงสว่างห้อง ${w}×${l} ม. (${area.toFixed(1)} ตร.ม. @ ${lux} Lux)\nแนะนำ: LED ${bw}W จำนวน ${count} หลอด (รวม ${count * bw}W)`;
+      try {
+        const w = Math.max(0, parseFloat(el('lux-w')?.value) || 0), l = Math.max(0, parseFloat(el('lux-l')?.value) || 0), lux = parseFloat(el('lux-room')?.value) || 200;
+        const [bw, lm] = (el('lux-bulb')?.value || '12|1100').split('|').map(Number);
+        const area = w * l, reqLm = area * lux, count = Math.max(1, Math.ceil(reqLm / (lm * 0.7)));
+        setText('lux-count', `${count} หลอด (LED ${bw}W)`); setText('lux-lumens', `${Math.round(reqLm).toLocaleString()} lm`);
+        setText('lux-area', `${area.toFixed(1)} ตร.ม.`); setText('lux-watt', `${count * bw} W`);
+        lastLuxTxt = `💡 คำนวณแสงสว่างห้อง ${w}×${l} ม. (${area.toFixed(1)} ตร.ม. @ ${lux} Lux)\nต้องการความสว่าง: ${Math.round(reqLm).toLocaleString()} ลูเมน\nแนะนำ: LED ${bw}W จำนวน ${count} หลอด (รวม ${count * bw}W)`;
+      } catch (e) {}
     }
     const copyLuxLine = () => copyTextSafe(lastLuxTxt, 'คัดลอกผลคำนวณแสงสว่างแล้ว');
 
     function calcConduit() {
-      const a = (+el('c-w-15').value || 0) * 8.6 + (+el('c-w-25').value || 0) * 11.9 + (+el('c-w-4').value || 0) * 15.2 + (+el('c-w-6').value || 0) * 22.9 + (+el('c-w-10').value || 0) * 36.3 + (+el('c-w-16').value || 0) * 50.3;
-      const req = a / 0.4;
-      const rec = [{ n: '1/2" (15mm)', a: 196 }, { n: '3/4" (20mm)', a: 333 }, { n: '1" (25mm)', a: 530 }, { n: '1-1/4" (32mm)', a: 897 }, { n: '1-1/2" (40mm)', a: 1256 }, { n: '2" (50mm)', a: 2042 }].find(p => p.a >= req) || { n: '2" (50mm)' };
-      setText('conduit-area', a.toFixed(1) + ' mm²'); setText('conduit-req-area', req.toFixed(1) + ' mm²'); setText('conduit-result', rec.n);
+      try {
+        const a = (+el('c-w-15')?.value || 0) * 8.6 + (+el('c-w-25')?.value || 0) * 11.9 + (+el('c-w-4')?.value || 0) * 15.2 + (+el('c-w-6')?.value || 0) * 22.9 + (+el('c-w-10')?.value || 0) * 36.3 + (+el('c-w-16')?.value || 0) * 50.3 + (+el('c-w-25m')?.value || 0) * 75.4;
+        const req = a / 0.4;
+        const rec = [{ n: '1/2" (15mm)', a: 196 }, { n: '3/4" (20mm)', a: 333 }, { n: '1" (25mm)', a: 530 }, { n: '1-1/4" (32mm)', a: 897 }, { n: '1-1/2" (40mm)', a: 1256 }, { n: '2" (50mm)', a: 2042 }].find(p => p.a >= req) || { n: '2" (50mm)' };
+        setText('conduit-area', a.toFixed(1) + ' mm²'); setText('conduit-req-area', req.toFixed(1) + ' mm²'); setText('conduit-result', rec.n);
+      } catch (e) {}
     }
 
     function calcSolar() {
-      const b = Math.max(0, parseFloat(el('sol-bill')?.value) || 0), pw = parseFloat(el('sol-panel-w')?.value) || 550, dp = (parseFloat(el('sol-day-pct')?.value) || 70) / 100;
-      const kwp = Math.max(1.5, ((b * dp) / 4.4) / 130), pn = Math.ceil(kwp * 1000 / pw), ak = pn * pw / 1000, sv = ak * 130 * 4.4, cost = ak * 26500;
-      setText('sol-kwp', `${ak.toFixed(2)} kWp (${pn} แผง)`); setText('sol-save', `${Math.round(sv).toLocaleString()} ฿`); setText('sol-inv', `${Math.ceil(ak)} kW / MCB ${ak <= 5 ? '32A' : '50A'}`); setText('sol-roi', `~${Math.round(cost).toLocaleString()} ฿ (${sv > 0 ? (cost / (sv * 12)).toFixed(1) : 0} ปี)`);
+      try {
+        const b = Math.max(0, parseFloat(el('sol-bill')?.value) || 0), pw = parseFloat(el('sol-panel-w')?.value) || 550, dp = (parseFloat(el('sol-day-pct')?.value) || 70) / 100;
+        const kwp = Math.max(1.5, ((b * dp) / 4.4) / 130), pn = Math.ceil(kwp * 1000 / pw), ak = pn * pw / 1000, sv = ak * 130 * 4.4, cost = ak * 26500;
+        setText('sol-kwp', `${ak.toFixed(2)} kWp (${pn} แผง)`); setText('sol-save', `${Math.round(sv).toLocaleString()} ฿`); setText('sol-inv', `${Math.ceil(ak)} kW / MCB ${ak <= 5 ? '32A' : '50A'}`); setText('sol-roi', `~${Math.round(cost).toLocaleString()} ฿ (${sv > 0 ? (cost / (sv * 12)).toFixed(1) : 0} ปี)`);
+      } catch (e) {}
     }
 
-    // ==================== 13. A4 DOCUMENTS (4 TYPES) + SLIP ATTACHMENTS ====================
-    let currentSlips = []; // [{ dataUrl, caption }]
+    // ==================== 14. A4 DOCUMENTS (4 TYPES) + SLIPS ====================
+    let currentSlips = [];
     let lastDocTotals = { grand: 0, deposit: 0, balance: 0 };
 
     function openDocModal(type) {
-      el('doc-type').value = type || 'quotation';
-      el('prof-shop').value = state.profile.shop || ''; el('prof-phone').value = state.profile.phone || '';
-      el('prof-addr').value = state.profile.addr || ''; el('prof-signer').value = state.profile.signer || ''; el('prof-signer-role').value = state.profile.signerRole || '';
+      if (el('doc-type')) el('doc-type').value = type || 'quotation';
+      if (el('prof-shop')) el('prof-shop').value = state.profile.shop || '';
+      if (el('prof-phone')) el('prof-phone').value = state.profile.phone || '';
+      if (el('prof-addr')) el('prof-addr').value = state.profile.addr || '';
+      if (el('prof-signer')) el('prof-signer').value = state.profile.signer || '';
+      if (el('prof-signer-role')) el('prof-signer-role').value = state.profile.signerRole || '';
       const now = new Date();
-      el('doc-dep-time').value = `${now.toLocaleDateString('th-TH')} ${now.toTimeString().slice(0, 5)}`;
-      el('doc-modal').classList.remove('hidden');
+      if (el('doc-dep-time')) el('doc-dep-time').value = `${now.toLocaleDateString('th-TH')} ${now.toTimeString().slice(0, 5)}`;
+      updateAuthUI();
+      el('doc-modal')?.classList.add('open');
       onDocTypeChange();
       renderCustomerDb();
       renderDocHistory();
       renderSlipThumbs();
     }
-    function closeDocModal() { el('doc-modal').classList.add('hidden'); }
+    function closeDocModal() { el('doc-modal')?.classList.remove('open'); }
 
     function onDocTypeChange() {
-      const t = el('doc-type').value;
+      const t = el('doc-type')?.value || 'quotation';
       const prefix = { quotation: 'QT', deposit: 'DP', receipt: 'RC', handover: 'HW' }[t] || 'QT';
       const now = new Date();
-      el('doc-no').value = `${prefix}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(state.docs.length + 1).padStart(3, '0')}`;
-      el('doc-deposit-box').classList.toggle('hidden', t !== 'deposit');
-      el('doc-receipt-box').classList.toggle('hidden', t !== 'receipt');
-      el('doc-handover-box').classList.toggle('hidden', t !== 'handover');
+      if (el('doc-no')) el('doc-no').value = `${prefix}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(state.docs.length + 1).padStart(3, '0')}`;
+      el('doc-deposit-box')?.classList.toggle('hidden', t !== 'deposit');
+      el('doc-receipt-box')?.classList.toggle('hidden', t !== 'receipt');
+      el('doc-handover-box')?.classList.toggle('hidden', t !== 'handover');
       if (t === 'deposit') applyDepositPct();
       else renderDocPreview();
     }
@@ -2343,22 +2664,22 @@
     }
 
     function applyDepositPct() {
-      const pct = el('doc-dep-pct').value;
+      const pct = el('doc-dep-pct')?.value || '50';
       const grand = getCurrentDocGrand();
-      if (pct !== 'custom') {
+      if (pct !== 'custom' && el('doc-dep-amount')) {
         el('doc-dep-amount').value = Math.round(grand * (parseFloat(pct) / 100));
       }
       renderDocPreview();
     }
     function onDepositManualInput() {
-      el('doc-dep-pct').value = 'custom';
+      if (el('doc-dep-pct')) el('doc-dep-pct').value = 'custom';
       renderDocPreview();
     }
 
     function handleSlipUpload(e) {
       const files = Array.from(e.target?.files || []);
       if (!files.length) return;
-      files.forEach((file, idx) => {
+      files.forEach((file) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
           const img = new Image();
@@ -2389,94 +2710,99 @@
     }
 
     function saveProfileAndPreview() {
-      state.profile.shop = el('prof-shop').value; state.profile.phone = el('prof-phone').value;
-      state.profile.addr = el('prof-addr').value; state.profile.signer = el('prof-signer').value; state.profile.signerRole = el('prof-signer-role').value;
+      state.profile.shop = el('prof-shop')?.value || '';
+      state.profile.phone = el('prof-phone')?.value || '';
+      state.profile.addr = el('prof-addr')?.value || '';
+      state.profile.signer = el('prof-signer')?.value || '';
+      state.profile.signerRole = el('prof-signer-role')?.value || '';
       saveAllState(); renderDocPreview();
     }
 
     function renderDocPreview() {
-      const t = el('doc-type').value;
-      const mode = el('doc-mode').value;
-      const titles = {
-        quotation: 'ใบเสนอราคา / QUOTATION',
-        deposit: 'ใบรับเงินมัดจำ / DEPOSIT RECEIPT',
-        receipt: 'ใบเสร็จรับเงิน / RECEIPT',
-        handover: 'ใบส่งมอบงาน & ใบรับประกัน'
-      };
-      setText('pv-doc-title', titles[t] || titles.quotation);
-      setText('pv-shop', state.profile.shop || 'PUROnG Electric Service');
-      setText('pv-addr', state.profile.addr || '');
-      setText('pv-phone', state.profile.phone ? 'โทร: ' + state.profile.phone : '');
-      setText('pv-no', el('doc-no').value || '');
-      setText('pv-date', new Date().toLocaleDateString('th-TH'));
-      setText('pv-cust', el('doc-cust-name').value || 'ลูกค้าทั่วไป');
-      setText('pv-cust-phone', el('doc-cust-phone').value ? `(${el('doc-cust-phone').value})` : '');
-      setText('pv-cust-addr', el('doc-cust-addr').value ? `สถานที่: ${el('doc-cust-addr').value}` : '');
-      setText('pv-note', 'หมายเหตุ: ' + (el('doc-note').value || '-'));
+      try {
+        const t = el('doc-type')?.value || 'quotation';
+        const mode = el('doc-mode')?.value || 'all';
+        const titles = {
+          quotation: 'ใบเสนอราคา / QUOTATION',
+          deposit: 'ใบรับเงินมัดจำ / DEPOSIT RECEIPT',
+          receipt: 'ใบเสร็จรับเงิน / RECEIPT',
+          handover: 'ใบส่งมอบงาน & ใบรับประกัน'
+        };
+        setText('pv-doc-title', titles[t] || titles.quotation);
+        setText('pv-shop', state.profile.shop || 'PUROnG Electric Service');
+        setText('pv-addr', state.profile.addr || '');
+        setText('pv-phone', state.profile.phone ? 'โทร: ' + state.profile.phone : '');
+        setText('pv-no', el('doc-no')?.value || '');
+        setText('pv-date', new Date().toLocaleDateString('th-TH'));
+        setText('pv-cust', el('doc-cust-name')?.value || 'ลูกค้าทั่วไป');
+        setText('pv-cust-phone', el('doc-cust-phone')?.value ? `(${el('doc-cust-phone').value})` : '');
+        setText('pv-cust-addr', el('doc-cust-addr')?.value ? `สถานที่: ${el('doc-cust-addr').value}` : '');
+        setText('pv-note', 'หมายเหตุ: ' + (el('doc-note')?.value || '-'));
 
-      const logo = el('pv-logo');
-      if (state.profile.logo) { logo.src = state.profile.logo; logo.classList.remove('hidden'); } else logo.classList.add('hidden');
-      const sig = el('pv-sig');
-      if (state.profile.sig) { sig.src = state.profile.sig; sig.classList.remove('hidden'); } else sig.classList.add('hidden');
-      setText('pv-signer', state.profile.signer ? `( ${state.profile.signer} )` : '( ................................................ )');
-      setText('pv-signer-role', state.profile.signerRole || (t === 'deposit' || t === 'receipt' ? 'ผู้รับเงิน / ตัวแทนร้าน' : 'ผู้เสนอราคา / ตัวแทนร้าน'));
+        const logo = el('pv-logo');
+        if (logo) { if (state.profile.logo) { logo.src = state.profile.logo; logo.classList.remove('hidden'); } else logo.classList.add('hidden'); }
+        const sig = el('pv-sig');
+        if (sig) { if (state.profile.sig) { sig.src = state.profile.sig; sig.classList.remove('hidden'); } else sig.classList.add('hidden'); }
+        setText('pv-signer', state.profile.signer ? `( ${state.profile.signer} )` : '( ................................................ )');
+        setText('pv-signer-role', state.profile.signerRole || (t === 'deposit' || t === 'receipt' ? 'ผู้รับเงิน / ตัวแทนร้าน' : 'ผู้เสนอราคา / ตัวแทนร้าน'));
 
-      const extra = el('pv-extra-banner');
-      if (t === 'deposit') {
-        extra.classList.remove('hidden');
-        extra.innerHTML = `<b>ข้อมูลการรับมัดจำ:</b> ชำระผ่าน ${el('doc-dep-method').value} • วันที่/เวลา: ${el('doc-dep-time').value || '-'} • เงื่อนไข: ${el('doc-dep-cond').value}`;
-      } else if (t === 'receipt') {
-        extra.classList.remove('hidden');
-        extra.innerHTML = `<b>สถานะการชำระเงิน:</b> ${el('doc-pay-status').value} • ช่องทาง: ${el('doc-pay-method').value}`;
-      } else if (t === 'handover') {
-        extra.classList.remove('hidden');
-        extra.innerHTML = `<b>การรับประกันงานติดตั้ง:</b> ${el('doc-warranty').value} นับจากวันที่ส่งมอบงาน (ไม่รวมความเสียหายจากภัยธรรมชาติหรือการดัดแปลง)`;
-      } else extra.classList.add('hidden');
+        const extra = el('pv-extra-banner');
+        if (extra) {
+          if (t === 'deposit') {
+            extra.classList.remove('hidden');
+            extra.innerHTML = `<b>ข้อมูลการรับมัดจำ:</b> ชำระผ่าน ${el('doc-dep-method')?.value} • วันที่/เวลา: ${el('doc-dep-time')?.value || '-'} • เงื่อนไข: ${el('doc-dep-cond')?.value}`;
+          } else if (t === 'receipt') {
+            extra.classList.remove('hidden');
+            extra.innerHTML = `<b>สถานะการชำระเงิน:</b> ${el('doc-pay-status')?.value} • ช่องทาง: ${el('doc-pay-method')?.value}`;
+          } else if (t === 'handover') {
+            extra.classList.remove('hidden');
+            extra.innerHTML = `<b>การรับประกันงานติดตั้ง:</b> ${el('doc-warranty')?.value} นับจากวันที่ส่งมอบงาน`;
+          } else extra.classList.add('hidden');
+        }
 
-      let rows = [];
-      const mt = getMaterialTotals(), lt = getLaborTotals();
-      if (mode === 'all' || mode === 'material') state.materials.filter(m => m.qty > 0).forEach(m => rows.push({ name: `[วัสดุ] ${m.name}`, qty: `${m.qty} ${m.unit}`, price: m.price, total: m.qty * m.price }));
-      if (mode === 'all' || mode === 'labor') {
-        state.labor.filter(l => l.qty > 0).forEach(l => rows.push({ name: `[ค่าแรง] ${l.name}`, qty: `${l.qty} ${l.unit}`, price: Math.round(l.price * lt.factor), total: Math.round(l.qty * l.price * lt.factor) }));
-        if (lt.extra > 0) rows.push({ name: '[ค่าแรง] ค่าเดินทาง / เหมาเพิ่ม', qty: '1 งาน', price: lt.extra, total: lt.extra });
-      }
-      setHtml('pv-tbody', rows.length ? rows.map((r, i) => `<tr><td class="text-center">${i + 1}</td><td>${r.name}</td><td class="text-center">${r.qty}</td><td class="text-right">${r.price.toLocaleString()}</td><td class="text-right">${r.total.toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="5" class="text-center" style="color:#94a3b8;padding:14px;">เลือกรายการในหน้า "ราคา" หรือ "ค่าแรง" เพื่อแสดงในเอกสาร</td></tr>');
+        let rows = [];
+        const lt = getLaborTotals();
+        if (mode === 'all' || mode === 'material') state.materials.filter(m => m.qty > 0).forEach(m => rows.push({ name: `[วัสดุ] ${m.name}`, qty: `${m.qty} ${m.unit}`, price: m.price, total: m.qty * m.price }));
+        if (mode === 'all' || mode === 'labor') {
+          state.labor.filter(l => l.qty > 0).forEach(l => rows.push({ name: `[ค่าแรง] ${l.name}`, qty: `${l.qty} ${l.unit}`, price: Math.round(l.price * lt.factor), total: Math.round(l.qty * l.price * lt.factor) }));
+          if (lt.extra > 0) rows.push({ name: '[ค่าแรง] ค่าเดินทาง / เหมาเพิ่ม', qty: '1 งาน', price: lt.extra, total: lt.extra });
+        }
+        setHtml('pv-tbody', rows.length ? rows.map((r, i) => `<tr><td class="text-center">${i + 1}</td><td>${r.name}</td><td class="text-center">${r.qty}</td><td class="text-right">${r.price.toLocaleString()}</td><td class="text-right">${r.total.toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="5" class="text-center" style="color:#94a3b8;padding:14px;">เลือกรายการในหน้า "ราคา" หรือ "ค่าแรง" เพื่อแสดงในเอกสาร</td></tr>');
 
-      const grand = getCurrentDocGrand();
-      let depAmt = 0, balAmt = 0, foot = '';
-      if (t === 'deposit') {
-        depAmt = Math.max(0, parseFloat(el('doc-dep-amount').value) || 0);
-        balAmt = Math.max(0, grand - depAmt);
-        foot = `
-          <tr><td colspan="4" class="text-right">ยอดรวมมูลค่างานทั้งหมด</td><td class="text-right">${grand.toLocaleString()} ฿</td></tr>
-          <tr style="background:#fffbeb;color:#92400e;font-weight:700;font-size:13px;"><td colspan="4" class="text-right">ยอดรับเงินมัดจำงวดนี้</td><td class="text-right">${depAmt.toLocaleString()} ฿</td></tr>
-          <tr style="background:#eff6ff;color:#1e40af;font-weight:700;"><td colspan="4" class="text-right">ยอดคงเหลือชำระวันส่งมอบงาน</td><td class="text-right">${balAmt.toLocaleString()} ฿</td></tr>`;
-      } else {
-        foot = `<tr style="background:#fffbeb;font-weight:700;font-size:13px;"><td colspan="4" class="text-right">รวมยอดสุทธิทั้งสิ้น</td><td class="text-right" style="color:#1e40af;">${grand.toLocaleString()} ฿</td></tr>`;
-      }
-      lastDocTotals = { grand, deposit: depAmt, balance: balAmt };
-      setHtml('pv-tfoot', foot);
+        const grand = getCurrentDocGrand();
+        let depAmt = 0, balAmt = 0, foot = '';
+        if (t === 'deposit') {
+          depAmt = Math.max(0, parseFloat(el('doc-dep-amount')?.value) || 0);
+          balAmt = Math.max(0, grand - depAmt);
+          foot = `
+            <tr><td colspan="4" class="text-right">ยอดรวมมูลค่างานทั้งหมด</td><td class="text-right">${grand.toLocaleString()} ฿</td></tr>
+            <tr style="background:#fffbeb;color:#92400e;font-weight:700;font-size:13px;"><td colspan="4" class="text-right">ยอดรับเงินมัดจำงวดนี้</td><td class="text-right">${depAmt.toLocaleString()} ฿</td></tr>
+            <tr style="background:#eff6ff;color:#1e40af;font-weight:700;"><td colspan="4" class="text-right">ยอดคงเหลือชำระวันส่งมอบงาน</td><td class="text-right">${balAmt.toLocaleString()} ฿</td></tr>`;
+        } else {
+          foot = `<tr style="background:#fffbeb;font-weight:700;font-size:13px;"><td colspan="4" class="text-right">รวมยอดสุทธิทั้งสิ้น</td><td class="text-right" style="color:#1e40af;">${grand.toLocaleString()} ฿</td></tr>`;
+        }
+        lastDocTotals = { grand, deposit: depAmt, balance: balAmt };
+        setHtml('pv-tfoot', foot);
 
-      // Floor plan attachment
-      const fpWrap = el('pv-fp-wrap');
-      if (el('doc-attach-fp').checked && el('fp-canvas')) {
-        el('pv-fp-img').src = el('fp-canvas').toDataURL('image/png');
-        fpWrap.classList.remove('hidden');
-      } else fpWrap.classList.add('hidden');
-
-      // Slips attachment
-      const slWrap = el('pv-slips-wrap');
-      if (el('doc-show-slips').checked && currentSlips.length) {
-        slWrap.classList.remove('hidden');
-        setHtml('pv-slips-grid', currentSlips.map(s => `<div style="border:1px solid #e2e8f0;border-radius:6px;padding:4px;text-align:center;"><img src="${s.dataUrl}" style="max-width:100%;max-height:180px;object-fit:contain;" /><div style="font-size:10px;color:#475569;margin-top:2px;">${s.caption}</div></div>`).join(''));
-      } else slWrap.classList.add('hidden');
+        const fpWrap = el('pv-fp-wrap');
+        if (fpWrap) {
+          if (el('doc-attach-fp')?.checked && el('fp-canvas')) { el('pv-fp-img').src = el('fp-canvas').toDataURL('image/png'); fpWrap.classList.remove('hidden'); }
+          else fpWrap.classList.add('hidden');
+        }
+        const slWrap = el('pv-slips-wrap');
+        if (slWrap) {
+          if (el('doc-show-slips')?.checked && currentSlips.length) {
+            slWrap.classList.remove('hidden');
+            setHtml('pv-slips-grid', currentSlips.map(s => `<div style="border:1px solid #e2e8f0;border-radius:6px;padding:4px;text-align:center;"><img src="${s.dataUrl}" style="max-width:100%;max-height:180px;object-fit:contain;" /><div style="font-size:10px;color:#475569;margin-top:2px;">${s.caption}</div></div>`).join(''));
+          } else slWrap.classList.add('hidden');
+        }
+      } catch (e) {}
     }
 
-    // CUSTOMER DB
     function saveCurrentCustomer() {
-      const name = (el('doc-cust-name').value || '').trim();
+      const name = (el('doc-cust-name')?.value || '').trim();
       if (!name) return showToast('กรุณากรอกชื่อลูกค้าก่อนบันทึก');
-      state.customers.unshift({ id: Date.now(), name, phone: el('doc-cust-phone').value.trim(), addr: el('doc-cust-addr').value.trim() });
+      state.customers.unshift({ id: Date.now(), name, phone: (el('doc-cust-phone')?.value || '').trim(), addr: (el('doc-cust-addr')?.value || '').trim() });
       saveAllState(); renderCustomerDb(); showToast('บันทึกลูกค้าลงฐานข้อมูลแล้ว');
     }
     function renderCustomerDb() {
@@ -2492,16 +2818,17 @@
     }
     function pickCustomer(id) {
       const c = state.customers.find(x => x.id === id); if (!c) return;
-      el('doc-cust-name').value = c.name; el('doc-cust-phone').value = c.phone || ''; el('doc-cust-addr').value = c.addr || '';
+      if (el('doc-cust-name')) el('doc-cust-name').value = c.name;
+      if (el('doc-cust-phone')) el('doc-cust-phone').value = c.phone || '';
+      if (el('doc-cust-addr')) el('doc-cust-addr').value = c.addr || '';
       renderDocPreview(); showToast('ดึงข้อมูลลูกค้าแล้ว');
     }
     function deleteCustomer(id) { state.customers = state.customers.filter(x => x.id !== id); saveAllState(); renderCustomerDb(); }
 
-    // DOC HISTORY
     function saveDocHistory() {
       state.docs.unshift({
-        id: Date.now(), type: el('doc-type').value, no: el('doc-no').value,
-        cust: el('doc-cust-name').value || 'ลูกค้าทั่วไป', phone: el('doc-cust-phone').value || '',
+        id: Date.now(), type: el('doc-type')?.value || 'quotation', no: el('doc-no')?.value || '',
+        cust: el('doc-cust-name')?.value || 'ลูกค้าทั่วไป', phone: el('doc-cust-phone')?.value || '',
         grand: lastDocTotals.grand, deposit: lastDocTotals.deposit, balance: lastDocTotals.balance,
         slips: JSON.parse(JSON.stringify(currentSlips)), date: new Date().toLocaleDateString('th-TH')
       });
@@ -2520,31 +2847,35 @@
     }
     function loadDocFromHistory(id) {
       const d = state.docs.find(x => x.id === id); if (!d) return;
-      el('doc-type').value = d.type || 'quotation'; onDocTypeChange();
-      el('doc-no').value = d.no; el('doc-cust-name').value = d.cust; el('doc-cust-phone').value = d.phone || '';
-      if (d.deposit) el('doc-dep-amount').value = d.deposit;
+      if (el('doc-type')) el('doc-type').value = d.type || 'quotation';
+      onDocTypeChange();
+      if (el('doc-no')) el('doc-no').value = d.no;
+      if (el('doc-cust-name')) el('doc-cust-name').value = d.cust;
+      if (el('doc-cust-phone')) el('doc-cust-phone').value = d.phone || '';
+      if (d.deposit && el('doc-dep-amount')) el('doc-dep-amount').value = d.deposit;
       currentSlips = JSON.parse(JSON.stringify(d.slips || []));
       renderSlipThumbs(); renderDocPreview(); showToast('โหลดเอกสาร ' + d.no + ' แล้ว');
     }
     function deleteDocHistory(id) { state.docs = state.docs.filter(x => x.id !== id); saveAllState(); renderDocHistory(); }
     function copyDocLine() {
-      const t = el('doc-type').value;
-      let txt = `📄 ${el('pv-doc-title').textContent}\nเลขที่: ${el('doc-no').value}\nลูกค้า: ${el('doc-cust-name').value || 'ลูกค้าทั่วไป'}\nยอดรวมงาน: ${lastDocTotals.grand.toLocaleString()} บาท`;
+      const t = el('doc-type')?.value || 'quotation';
+      let txt = `📄 ${el('pv-doc-title')?.textContent}\nเลขที่: ${el('doc-no')?.value}\nลูกค้า: ${el('doc-cust-name')?.value || 'ลูกค้าทั่วไป'}\nยอดรวมงาน: ${lastDocTotals.grand.toLocaleString()} บาท`;
       if (t === 'deposit') txt += `\n💰 ยอดรับมัดจำ: ${lastDocTotals.deposit.toLocaleString()} บาท\n📌 คงเหลือวันส่งมอบ: ${lastDocTotals.balance.toLocaleString()} บาท`;
       copyTextSafe(txt, 'คัดลอกสรุปเอกสารส่ง LINE แล้ว');
     }
 
-    // SIGNATURE & LOGO
     let sigCtx = null, sigDraw = false;
     function initSignaturePad() {
-      const c = el('sig-canvas'); if (!c) return;
-      sigCtx = c.getContext('2d'); sigCtx.lineWidth = 2; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0f172a';
-      const pos = (e) => { const r = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
-      const st = (e) => { sigDraw = true; const p = pos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
-      const mv = (e) => { if (!sigDraw) return; if (e.cancelable) e.preventDefault(); const p = pos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
-      const en = () => { if (!sigDraw) return; sigDraw = false; state.profile.sig = c.toDataURL(); saveAllState(); renderDocPreview(); };
-      c.addEventListener('mousedown', st); c.addEventListener('mousemove', mv); window.addEventListener('mouseup', en);
-      c.addEventListener('touchstart', st, { passive: false }); c.addEventListener('touchmove', mv, { passive: false }); c.addEventListener('touchend', en);
+      try {
+        const c = el('sig-canvas'); if (!c) return;
+        sigCtx = c.getContext('2d'); sigCtx.lineWidth = 2; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#0f172a';
+        const pos = (e) => { const r = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+        const st = (e) => { sigDraw = true; const p = pos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
+        const mv = (e) => { if (!sigDraw) return; if (e.cancelable) e.preventDefault(); const p = pos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+        const en = () => { if (!sigDraw) return; sigDraw = false; state.profile.sig = c.toDataURL(); saveAllState(); renderDocPreview(); };
+        c.addEventListener('mousedown', st); c.addEventListener('mousemove', mv); window.addEventListener('mouseup', en);
+        c.addEventListener('touchstart', st, { passive: false }); c.addEventListener('touchmove', mv, { passive: false }); c.addEventListener('touchend', en);
+      } catch (e) {}
     }
     function clearSignature() { const c = el('sig-canvas'); if (c && sigCtx) sigCtx.clearRect(0, 0, c.width, c.height); state.profile.sig = ''; saveAllState(); renderDocPreview(); }
     function handleLogoUpload(e) {
@@ -2555,135 +2886,211 @@
     }
     function clearLogo() { state.profile.logo = ''; saveAllState(); renderDocPreview(); }
 
-    // ==================== 14. PER-USER GOOGLE SHEETS & DRIVE SYNC ====================
-    const APPS_SCRIPT_CODE = `function doPost(e) {
-  try {
-    var data = JSON.parse(e.postData.contents);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName('เอกสารงานช่าง') || ss.insertSheet('เอกสารงานช่าง');
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow(['วันที่บันทึก','เลขที่เอกสาร','ประเภทเอกสาร','ชื่อลูกค้า','เบอร์โทร','ยอดรวมงาน','ยอดมัดจำ','ยอดคงเหลือ','วิธีชำระเงิน','หมายเหตุ','ลิงก์รูปสลิป/บิล']);
+    // ==================== 15. USER AUTH & CENTRAL GOOGLE CLOUD ====================
+    function getCentralGasUrl() {
+      return (state.cloud.webappUrl || DEFAULT_CENTRAL_GAS_URL || '').trim();
     }
-    var folder = null;
-    if (data.folderId) {
-      try { folder = DriveApp.getFolderById(data.folderId); } catch (err) {}
+
+    function updateAuthUI() {
+      const u = state.user;
+      const hBtn = el('btn-auth-header');
+      if (hBtn) {
+        if (u) { hBtn.textContent = `👤 ${u.name}`; hBtn.className = 'h-btn h-btn-emerald'; }
+        else { hBtn.textContent = '👤 เข้าสู่ระบบ'; hBtn.className = 'h-btn h-btn-dark'; }
+      }
+      const docSt = el('doc-cloud-user-status');
+      if (docSt) {
+        if (u) { docSt.textContent = `● บัญชี: ${u.email} (แท็บ: ${u.tabName})`; docSt.className = 'pill pill-green'; }
+        else { docSt.textContent = 'ยังไม่ได้เข้าสู่ระบบคลาวด์'; docSt.className = 'pill pill-amber'; }
+      }
+      const liView = el('auth-logged-in-view'), guView = el('auth-guest-view');
+      if (liView && guView) {
+        if (u) {
+          liView.classList.remove('hidden'); guView.classList.add('hidden');
+          setText('auth-user-name', u.name); setText('auth-user-email', u.email); setText('auth-user-tab', u.tabName);
+        } else {
+          liView.classList.add('hidden'); guView.classList.remove('hidden');
+        }
+      }
     }
-    if (!folder) {
-      var it = DriveApp.getFoldersByName('PUROnG_Electric_Slips');
-      folder = it.hasNext() ? it.next() : DriveApp.createFolder('PUROnG_Electric_Slips');
-    }
-    var links = [];
-    if (data.slips && data.slips.length) {
-      data.slips.forEach(function(s, idx) {
-        var b64 = s.dataUrl.split(',')[1];
-        var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', (data.docNo || 'DOC') + '_slip_' + (idx + 1) + '.jpg');
-        var file = folder.createFile(blob);
-        file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-        links.push((s.caption ? s.caption + ': ' : '') + file.getUrl());
+
+    function openAuthModal() { updateAuthUI(); el('auth-modal')?.classList.add('open'); }
+    function closeAuthModal() { el('auth-modal')?.classList.remove('open'); }
+    function switchAuthTab(tab) {
+      ['login', 'register', 'forgot'].forEach(t => {
+        el('auth-tab-' + t)?.classList.toggle('active', t === tab);
+        el('auth-form-' + t)?.classList.toggle('hidden', t !== tab);
       });
     }
-    sheet.appendRow([
-      new Date(), data.docNo, data.docType, data.customer, data.phone,
-      data.grandTotal, data.depositAmount, data.balanceAmount,
-      data.payMethod, data.note, links.join('\\n')
-    ]);
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', uploaded: links.length })).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
 
-    function extractDriveFolderId(url) {
-      const m = String(url || '').match(/folders\/([a-zA-Z0-9_-]+)/);
-      return m ? m[1] : '';
-    }
-
-    function updateGoogleSheetUI() {
-      const ok = Boolean(state.gsheet.webappUrl);
-      const pill = el('gsheet-status-pill');
-      if (pill) { pill.textContent = ok ? '● เชื่อมต่อแล้ว' : 'ยังไม่ตั้งค่า'; pill.className = ok ? 'pill pill-green' : 'pill pill-amber'; }
-      const hb = el('gsheet-header-badge');
-      if (hb) { hb.textContent = ok ? '☁️ Sheet พร้อมใช้' : '☁️ ตั้งค่า Sheet'; hb.className = ok ? 'pill pill-green' : 'pill pill-amber'; }
-    }
-
-    function saveGoogleSheetConfig() {
-      state.gsheet = {
-        webappUrl: (el('gs-webapp-url').value || '').trim(),
-        sheetUrl: (el('gs-sheet-url').value || '').trim(),
-        driveUrl: (el('gs-drive-url').value || '').trim()
-      };
-      saveAllState(); updateGoogleSheetUI(); showToast('บันทึกลิงก์ Google Sheet / Drive แล้ว');
-    }
-    function clearGoogleSheetConfig() {
-      state.gsheet = { webappUrl: '', sheetUrl: '', driveUrl: '' };
-      el('gs-webapp-url').value = ''; el('gs-sheet-url').value = ''; el('gs-drive-url').value = '';
-      saveAllState(); updateGoogleSheetUI(); showToast('ล้างลิงก์เชื่อมต่อแล้ว');
-    }
-    function openUserLink(inputId) {
-      const url = (el(inputId)?.value || '').trim();
-      if (!url || !url.startsWith('http')) return showToast('กรุณาวางลิงก์ที่ถูกต้องก่อน');
-      window.open(url, '_blank');
-    }
-    function copyAppsScriptCode() { copyTextSafe(APPS_SCRIPT_CODE, 'คัดลอกโค้ด Code.gs เรียบร้อย'); }
-
-    function syncDocToGoogleSheet() {
-      const url = (state.gsheet.webappUrl || '').trim();
+    async function callCentralGas(payload, btnId, busyText) {
+      const url = getCentralGasUrl();
       if (!url || !url.startsWith('https://')) {
-        showToast('กรุณาตั้งค่าลิงก์ Google Apps Script URL ก่อน');
-        openBackupModal('gsheet');
+        showToast('กรุณาตั้งค่า Central Apps Script URL ในเมนู "☁️ คลาวด์" ก่อน');
+        openCloudModal();
+        return null;
+      }
+      if (!navigator.onLine) { showToast('กรุณาเชื่อมต่ออินเทอร์เน็ต'); return null; }
+      const btn = btnId ? el(btnId) : null;
+      const old = btn ? btn.textContent : '';
+      if (btn) { btn.textContent = busyText; btn.disabled = true; }
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        showToast('ไม่สามารถติดต่อเซิร์ฟเวอร์ Google Script ได้');
+        return null;
+      } finally {
+        if (btn) { btn.textContent = old; btn.disabled = false; }
+      }
+    }
+
+    async function submitRegister() {
+      const name = (el('reg-name')?.value || '').trim();
+      const email = (el('reg-email')?.value || '').trim();
+      const password = el('reg-pass')?.value || '';
+      if (!name || !email || password.length < 4) return showToast('กรุณากรอกชื่อ อีเมล และรหัสผ่านอย่างน้อย 4 ตัว');
+      const res = await callCentralGas({ action: 'register', name, email, password }, 'btn-do-register', '⏳ กำลังสร้างบัญชี & โฟลเดอร์...');
+      if (!res) return;
+      if (res.status === 'ok') {
+        state.user = res.user; saveAllState(); updateAuthUI();
+        showToast('สมัครสมาชิกและสร้างชีตส่วนตัวสำเร็จ!');
+      } else showToast(res.message || 'สมัครสมาชิกไม่สำเร็จ');
+    }
+
+    async function submitLogin() {
+      const email = (el('login-email')?.value || '').trim();
+      const password = el('login-pass')?.value || '';
+      if (!email || !password) return showToast('กรุณากรอกอีเมลและรหัสผ่าน');
+      const res = await callCentralGas({ action: 'login', email, password }, 'btn-do-login', '⏳ กำลังเข้าสู่ระบบ...');
+      if (!res) return;
+      if (res.status === 'ok') {
+        state.user = res.user; saveAllState(); updateAuthUI();
+        showToast(`ยินดีต้อนรับ ${res.user.name}`);
+      } else showToast(res.message || 'เข้าสู่ระบบไม่สำเร็จ');
+    }
+
+    async function submitForgotOtp() {
+      const email = (el('forgot-email')?.value || '').trim();
+      if (!email) return showToast('กรุณากรอกอีเมล');
+      const res = await callCentralGas({ action: 'forgot_password', email }, 'btn-send-otp', '⏳ กำลังส่ง...');
+      if (res) showToast(res.message || 'ส่งรหัส OTP แล้ว');
+    }
+
+    async function submitResetPassword() {
+      const email = (el('forgot-email')?.value || '').trim();
+      const otp = (el('forgot-otp')?.value || '').trim();
+      const newPassword = el('forgot-newpass')?.value || '';
+      if (!email || !otp || newPassword.length < 4) return showToast('กรุณากรอกข้อมูลและ OTP ให้ครบ');
+      const res = await callCentralGas({ action: 'reset_password', email, otp, newPassword }, 'btn-reset-pass', '⏳ กำลังบันทึก...');
+      if (res && res.status === 'ok') { showToast('เปลี่ยนรหัสผ่านสำเร็จ เข้าสู่ระบบได้เลย'); switchAuthTab('login'); }
+      else if (res) showToast(res.message || 'เปลี่ยนรหัสผ่านไม่สำเร็จ');
+    }
+
+    function logoutUser() {
+      state.user = null; saveAllState(); updateAuthUI(); showToast('ออกจากระบบแล้ว');
+    }
+
+    function openUserDriveFolder() {
+      if (state.user?.folderUrl) window.open(state.user.folderUrl, '_blank');
+      else showToast('ไม่พบลิงก์โฟลเดอร์ Drive ส่วนตัว');
+    }
+
+    async function fetchMyCloudDocs() {
+      if (!state.user) return;
+      const res = await callCentralGas({ action: 'get_my_docs', email: state.user.email, token: state.user.token }, null, '');
+      if (!res || res.status !== 'ok') return showToast(res?.message || 'ดึงข้อมูลไม่สำเร็จ');
+      setHtml('cloud-my-docs-list', res.docs.length ? res.docs.map(d => `
+        <div class="sub-card" style="font-size:12px;">
+          <b>${d.docNo}</b> (${d.docType}) — ${d.customer}<br/>
+          <span class="muted">${d.date} • ยอด ${Number(d.grand || 0).toLocaleString()}฿</span>
+        </div>`).join('') : '<div class="muted text-center">ยังไม่มีเอกสารบน Google Sheet ของคุณ</div>');
+      showToast(`พบเอกสาร ${res.docs.length} รายการ`);
+    }
+
+    async function syncDocToCentralCloud() {
+      if (!state.user) {
+        showToast('กรุณาเข้าสู่ระบบด้วยอีเมลก่อนบันทึกลงคลาวด์');
+        openAuthModal();
         return;
       }
-      if (!navigator.onLine) return showToast('กรุณาเชื่อมต่ออินเทอร์เน็ตก่อนส่งข้อมูล');
-
-      const btn = el('btn-sync-gsheet');
-      const oldTxt = btn.textContent;
-      btn.textContent = '⏳ กำลังส่งข้อมูลและรูปสลิป...'; btn.disabled = true;
-
       const payload = {
-        docNo: el('doc-no').value,
-        docType: el('pv-doc-title').textContent,
-        customer: el('doc-cust-name').value || 'ลูกค้าทั่วไป',
-        phone: el('doc-cust-phone').value || '',
+        action: 'save_doc',
+        email: state.user.email,
+        token: state.user.token,
+        docNo: el('doc-no')?.value || '',
+        docType: el('pv-doc-title')?.textContent || '',
+        customer: el('doc-cust-name')?.value || 'ลูกค้าทั่วไป',
+        phone: el('doc-cust-phone')?.value || '',
         grandTotal: lastDocTotals.grand,
         depositAmount: lastDocTotals.deposit,
         balanceAmount: lastDocTotals.balance,
-        payMethod: el('doc-type').value === 'deposit' ? el('doc-dep-method').value : (el('doc-type').value === 'receipt' ? el('doc-pay-method').value : '-'),
-        note: el('doc-note').value || '',
-        folderId: extractDriveFolderId(state.gsheet.driveUrl),
+        payMethod: el('doc-type')?.value === 'deposit' ? el('doc-dep-method')?.value : (el('doc-type')?.value === 'receipt' ? el('doc-pay-method')?.value : '-'),
+        note: el('doc-note')?.value || '',
         slips: currentSlips
       };
-
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      })
-        .then(r => r.json().catch(() => ({ status: 'ok' })))
-        .then(res => {
-          if (res.status === 'error') showToast('เกิดข้อผิดพลาด: ' + res.message);
-          else showToast(`☁️ บันทึกลง Google Sheet สำเร็จ! (สลิป ${currentSlips.length} รูป)`);
-        })
-        .catch(() => showToast('ส่งข้อมูลเรียบร้อย (ตรวจสอบใน Google Sheet ของคุณ)'))
-        .finally(() => { btn.textContent = oldTxt; btn.disabled = false; });
+      const res = await callCentralGas(payload, 'btn-sync-gsheet', '⏳ กำลังบันทึกเข้าชีต & อัปโหลดสลิป...');
+      if (res && res.status === 'ok') {
+        showToast(`☁️ บันทึกลงแท็บ "${state.user.tabName}" สำเร็จ! (สลิป ${res.uploaded || 0} รูป)`);
+      } else if (res) showToast(res.message || 'บันทึกไม่สำเร็จ');
     }
 
-    // ==================== 15. SELECTIVE BACKUP / IMPORT & FIREBASE ====================
+    // CLOUD MODAL
+    function updateCloudStatusPill() {
+      const ok = Boolean(getCentralGasUrl());
+      const p = el('cloud-status-pill');
+      if (p) { p.textContent = ok ? '● พร้อมเชื่อมต่อ' : 'ยังไม่ตั้งค่า'; p.className = ok ? 'pill pill-green' : 'pill pill-amber'; }
+    }
+    function openCloudModal() {
+      if (el('cloud-webapp-url')) el('cloud-webapp-url').value = state.cloud.webappUrl || DEFAULT_CENTRAL_GAS_URL || '';
+      if (el('cloud-sheet-url')) el('cloud-sheet-url').value = state.cloud.sheetUrl || '';
+      if (el('cloud-drive-url')) el('cloud-drive-url').value = state.cloud.driveUrl || '';
+      const tpl = el('gas-code-template')?.textContent || '';
+      if (el('gas-code-box')) el('gas-code-box').value = tpl;
+      updateCloudStatusPill();
+      el('cloud-modal')?.classList.add('open');
+    }
+    function closeCloudModal() { el('cloud-modal')?.classList.remove('open'); }
+    function saveCloudConfig() {
+      state.cloud = {
+        webappUrl: (el('cloud-webapp-url')?.value || '').trim(),
+        sheetUrl: (el('cloud-sheet-url')?.value || '').trim(),
+        driveUrl: (el('cloud-drive-url')?.value || '').trim()
+      };
+      saveAllState(); updateCloudStatusPill(); showToast('บันทึกลิงก์คลาวด์กลางแล้ว');
+    }
+    function clearCloudConfig() {
+      state.cloud = { webappUrl: '', sheetUrl: '', driveUrl: '' };
+      if (el('cloud-webapp-url')) el('cloud-webapp-url').value = '';
+      if (el('cloud-sheet-url')) el('cloud-sheet-url').value = '';
+      if (el('cloud-drive-url')) el('cloud-drive-url').value = '';
+      saveAllState(); updateCloudStatusPill(); showToast('ล้างค่าคลาวด์แล้ว');
+    }
+    function openExternalUrl(id) {
+      const u = (el(id)?.value || '').trim();
+      if (!u.startsWith('http')) return showToast('กรุณาวางลิงก์ที่ถูกต้องก่อน');
+      window.open(u, '_blank');
+    }
+    async function testCloudPing() {
+      saveCloudConfig();
+      const res = await callCentralGas({ action: 'ping' }, 'btn-test-cloud', '⏳ กำลังทดสอบ...');
+      if (res && res.status === 'ok') showToast('✅ เชื่อมต่อคลาวด์กลางสำเร็จ!');
+    }
+    function copyGasCode() {
+      copyTextSafe(el('gas-code-template')?.textContent || '', 'คัดลอกโค้ด Code.gs ฉบับสมบูรณ์เรียบร้อย');
+    }
+
+    // ==================== 16. SELECTIVE BACKUP / IMPORT ====================
     let pendingImportData = null;
-    function openBackupModal(section) {
-      el('backup-modal').classList.remove('hidden');
-      el('gs-webapp-url').value = state.gsheet.webappUrl || '';
-      el('gs-sheet-url').value = state.gsheet.sheetUrl || '';
-      el('gs-drive-url').value = state.gsheet.driveUrl || '';
-      el('apps-script-preview').value = APPS_SCRIPT_CODE;
-      el('fb-db-url').value = safeGet('pr_firebase_db_url', '');
-      updateGoogleSheetUI(); updateFirebaseStatusPill();
-      if (section === 'gsheet') setTimeout(() => el('gsheet-config-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
-      if (section === 'firebase') setTimeout(() => el('firebase-config-section')?.scrollIntoView({ behavior: 'smooth' }), 100);
-    }
-    function closeBackupModal() { el('backup-modal').classList.add('hidden'); }
+    function openBackupModal() { el('backup-modal')?.classList.add('open'); }
+    function closeBackupModal() { el('backup-modal')?.classList.remove('open'); }
 
     function buildExportPayload() {
-      return { app: 'PUROnG Electric Pro', exportedAt: new Date().toISOString(), materials: state.materials, labor: state.labor, catalog: state.catalog, circuits: state.circuits, docs: state.docs, floorPlans: state.floorPlans, customers: state.customers, profile: state.profile, gsheet: state.gsheet };
+      return { app: 'PUROnG Electric Pro', exportedAt: new Date().toISOString(), materials: state.materials, labor: state.labor, catalog: state.catalog, circuits: state.circuits, docs: state.docs, floorPlans: state.floorPlans, customers: state.customers, profile: state.profile };
     }
     function exportDataJSON() {
       const a = document.createElement('a');
@@ -2693,32 +3100,34 @@
     function copyBackupCode() { copyTextSafe(JSON.stringify(buildExportPayload()), 'คัดลอกรหัสข้อมูลส่ง LINE แล้ว'); }
     function showImportPreview(o) {
       pendingImportData = o;
-      const b = el('imp-preview-box'); b.classList.remove('hidden');
+      const b = el('imp-preview-box'); if (!b) return;
+      b.classList.remove('hidden');
       b.textContent = `พร้อมนำเข้า: สินค้า ${(o.materials || []).length}, คลัง ${(o.catalog || []).length}, เอกสาร ${(o.docs || []).length}, ลูกค้า ${(o.customers || []).length}`;
     }
     function previewImportFile(e) { const f = e.target?.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { try { showImportPreview(JSON.parse(ev.target.result)); } catch (err) { showToast('ไฟล์ไม่ถูกต้อง'); } }; r.readAsText(f); }
-    function previewImportText() { try { showImportPreview(JSON.parse(el('imp-text-code').value.trim())); } catch (e) {} }
+    function previewImportText() { try { showImportPreview(JSON.parse((el('imp-text-code')?.value || '').trim())); } catch (e) {} }
     function confirmSelectiveImport() {
       if (!pendingImportData) return showToast('กรุณาเลือกไฟล์หรือวางรหัสก่อน');
-      if (el('imp-chk-rates').checked) { if (pendingImportData.materials) state.materials = pendingImportData.materials; if (pendingImportData.labor) state.labor = pendingImportData.labor; }
-      if (el('imp-chk-catalog').checked && pendingImportData.catalog) state.catalog = pendingImportData.catalog;
-      if (el('imp-chk-panel').checked) { if (pendingImportData.circuits) state.circuits = pendingImportData.circuits; if (pendingImportData.docs) state.docs = pendingImportData.docs; if (pendingImportData.floorPlans) state.floorPlans = pendingImportData.floorPlans; }
-      if (el('imp-chk-customers').checked && pendingImportData.customers) state.customers = pendingImportData.customers;
-      if (el('imp-chk-profile').checked) { if (pendingImportData.profile) state.profile = pendingImportData.profile; if (pendingImportData.gsheet) state.gsheet = pendingImportData.gsheet; }
-      saveAllState(); renderMaterialGroups(); renderLaborGroups(); renderCatalog(); renderPanel(); fpRefreshSavedSelect(); updateGoogleSheetUI(); closeBackupModal();
+      if (el('imp-chk-rates')?.checked) { if (pendingImportData.materials) state.materials = pendingImportData.materials; if (pendingImportData.labor) state.labor = pendingImportData.labor; }
+      if (el('imp-chk-catalog')?.checked && pendingImportData.catalog) state.catalog = pendingImportData.catalog;
+      if (el('imp-chk-panel')?.checked) { if (pendingImportData.circuits) state.circuits = pendingImportData.circuits; if (pendingImportData.docs) state.docs = pendingImportData.docs; if (pendingImportData.floorPlans) state.floorPlans = pendingImportData.floorPlans; }
+      if (el('imp-chk-customers')?.checked && pendingImportData.customers) state.customers = pendingImportData.customers;
+      if (el('imp-chk-profile')?.checked && pendingImportData.profile) state.profile = pendingImportData.profile;
+      saveAllState(); renderMaterialGroups(); renderLaborGroups(); renderCatalog(); renderPanel(); fpRefreshSavedSelect(); closeBackupModal();
       showToast('นำเข้าข้อมูลเรียบร้อยแล้ว');
     }
 
-    // VISIT COUNTER & FIREBASE
+    // ==================== 17. VISIT COUNTER & FIREBASE ONLINE PRESENCE ====================
     function initVisitCounter() {
       let c = (parseInt(safeGet('pr_visit_count_total', 0), 10) || 0) + 1;
       safeSet('pr_visit_count_total', c); setText('visit-counter-badge', `👁️ เข้าชม ${c.toLocaleString()}`);
     }
     let fbTimer = null; const sessId = 'u_' + Math.random().toString(36).slice(2, 9);
     const getFbUrl = () => String(safeGet('pr_firebase_db_url', '') || '').trim().replace(/\/+$/, '');
-    function updateFirebaseStatusPill() { const p = el('fb-status-pill'); if (!p) return; const ok = Boolean(getFbUrl()); p.textContent = ok ? '● เชื่อมต่อแล้ว' : 'ยังไม่เชื่อมต่อ'; p.className = ok ? 'pill pill-green' : 'pill pill-amber'; }
-    function saveFirebaseDbUrl() { const u = (el('fb-db-url').value || '').trim(); if (!u.startsWith('https://')) return showToast('กรุณากรอก URL ที่ขึ้นต้นด้วย https://'); safeSet('pr_firebase_db_url', u.replace(/\/+$/, '')); updateFirebaseStatusPill(); initOnlinePresence(); showToast('เชื่อมต่อ Firebase แล้ว'); }
-    function clearFirebaseDbUrl() { safeRemove('pr_firebase_db_url'); el('fb-db-url').value = ''; updateFirebaseStatusPill(); initOnlinePresence(); }
+    function openOnlineModal() { if (el('fb-db-url')) el('fb-db-url').value = getFbUrl(); el('online-modal')?.classList.add('open'); }
+    function closeOnlineModal() { el('online-modal')?.classList.remove('open'); }
+    function saveFirebaseDbUrl() { const u = (el('fb-db-url')?.value || '').trim(); if (!u.startsWith('https://')) return showToast('กรุณากรอก URL ที่ขึ้นต้นด้วย https://'); safeSet('pr_firebase_db_url', u.replace(/\/+$/, '')); closeOnlineModal(); initOnlinePresence(); showToast('เชื่อมต่อ Firebase แล้ว'); }
+    function clearFirebaseDbUrl() { safeRemove('pr_firebase_db_url'); if (el('fb-db-url')) el('fb-db-url').value = ''; closeOnlineModal(); initOnlinePresence(); }
     function syncFb() {
       const u = getFbUrl(); if (!u || !navigator.onLine) { setText('online-users-badge', '🟢 ออนไลน์ 1'); return; }
       const now = Date.now();
@@ -2729,11 +3138,13 @@
     }
     function initOnlinePresence() { if (fbTimer) clearInterval(fbTimer); if (!getFbUrl()) { setText('online-users-badge', '🟢 ออนไลน์ 1'); return; } syncFb(); fbTimer = setInterval(syncFb, 15000); }
 
-    // ==================== 16. INIT ====================
+    // ==================== 18. INITIALIZE ====================
     window.addEventListener('DOMContentLoaded', () => {
-      applyFontSize(); runCalc(); renderPresets(); renderPanel(); renderCatalog(); renderMaterialGroups(); renderLaborGroups();
-      fpInit(); calcVDrop(); calcElectricBill(); calcLux(); calcConduit(); calcSolar();
-      initSignaturePad(); updateOnlineStatus(); updateGoogleSheetUI(); initVisitCounter(); initOnlinePresence();
+      try {
+        applyFontSize(); runCalc(); renderPresets(); renderPanel(); renderCatalog(); renderMaterialGroups(); renderLaborGroups();
+        fpInit(); calcVDrop(); calcElectricBill(); calcLux(); calcConduit(); calcSolar();
+        initSignaturePad(); updateOnlineStatus(); updateAuthUI(); initVisitCounter(); initOnlinePresence();
+      } catch (e) { console.error(e); }
     });
   </script>
 </body>
