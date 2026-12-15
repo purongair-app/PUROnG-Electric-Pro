@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PUROnG Electric" />
+  <title>PUROnG Electric Pro — มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <div class="brand-icon">⚡</div>
+          <div style="min-width:0;">
+            <div class="brand-title">PUROnG Electric Pro</div>
+            <div class="brand-sub">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button onclick="toggleFontScale()" id="btn-font-scale" class="btn-h btn-slate" title="ขยายตัวอักษร">ก+</button>
+          <button onclick="openDocModal('quotation')" class="btn-h btn-amber">📄 เอกสาร A4</button>
+          <button onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue">👤 เข้าสู่ระบบ</button>
+          <button onclick="openAdminCloudGate()" id="btn-admin-header" class="btn-h btn-slate" title="ตั้งค่าระบบกลาง (เฉพาะแอดมิน)">🔐</button>
+          <button onclick="openBackupModal()" class="btn-h btn-slate" title="สำรอง/กู้คืนข้อมูล">💾</button>
+        </div>
+      </div>
+      <div class="status-strip">
+        <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
+        <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
+        <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
+        <button onclick="triggerInstallPWA()" class="pill pill-info" style="cursor:pointer;">📲 ติดตั้งแอป</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="container no-print">
+
+    <!-- TAB 1: คำนวณโหลด -->
+    <section id="tab-calc" class="tab-view">
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ คำนวณโหลด &amp; ขนาดอุปกรณ์</span>
+          <div class="seg-box">
+            <button id="btn-phase-1" onclick="setPhase(1)" class="seg-btn active">1 เฟส (220V)</button>
+            <button id="btn-phase-3" onclick="setPhase(3)" class="seg-btn">3 เฟส (380V)</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:0.65rem;">
+          <label class="label">ขนาดกำลังไฟฟ้า / กระแสโหลด</label>
+          <div style="display:flex; gap:0.45rem;">
+            <input id="calc-val" type="number" step="any" value="3500" oninput="runCalc()" style="font-size:1.25rem; font-weight:800; color:var(--blue);" />
+            <select id="calc-unit" onchange="runCalc()" style="width:7.5rem; flex-shrink:0; font-weight:700; background:#f8fafc;">
+              <option value="W">Watt (W)</option>
+              <option value="kW">kW</option>
+              <option value="A">Amp (A)</option>
+              <option value="HP">HP (แรงม้า)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0.65rem;">
+          <div>
+            <label class="label">Power Factor (PF)</label>
+            <select id="calc-pf" onchange="runCalc()">
+              <option value="1">1.00 (น้ำอุ่น/ฮีตเตอร์)</option>
+              <option value="0.85" selected>0.85 (โหลดทั่วไป/แอร์)</option>
+              <option value="0.8">0.80 (มอเตอร์/ปั๊มน้ำ)</option>
+              <option value="0.95">0.95 (EV Charger/LED)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">วิธีเดินสายไฟ (วสท.)</label>
+            <select id="calc-install" onchange="runCalc()">
+              <option value="conduit" selected>ร้อยท่อ PVC/EMT (กลุ่ม 2)</option>
+              <option value="clip">เดินเกาะผนัง VAF (กลุ่ม 1)</option>
+              <option value="underground">ฝังดิน NYY (กลุ่ม 5)</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding:0.7rem; border-radius:0.75rem; background:#fffbeb; border:1px solid #fde68a; cursor:pointer;">
+          <div>
+            <div style="font-size:0.86rem; font-weight:700; color:#78350f;">โหลดใช้งานต่อเนื่องเกิน 3 ชม. (เผื่อ 125% วสท.)</div>
+            <div style="font-size:0.76rem; color:#b45309;">เช่น EV Charger, แอร์เปิดต่อเนื่อง, เครื่องทำน้ำร้อน</div>
+          </div>
+          <input id="calc-cont" type="checkbox" onchange="runCalc()" style="width:1.35rem; height:1.35rem; flex-shrink:0;" />
+        </label>
+
+        <div class="result-box">
+          <div class="res-top">
+            <div>
+              <div style="font-size:0.8rem; color:#7dd3fc; font-weight:600;">กระแสไฟฟ้าที่คำนวณได้ (Load Current)</div>
+              <div style="display:flex; align-items:baseline; gap:0.4rem; margin-top:0.2rem;">
+                <span id="res-amp" class="res-big">18.72</span>
+                <span style="color:#38bdf8; font-weight:700;">Amp (A)</span>
+              </div>
+              <div id="res-formula" class="res-formula">3500W ÷ (220V × 0.85) = 18.72A</div>
+            </div>
+            <div class="mcb-badge">
+              <div style="font-size:0.72rem; color:#fcd34d;">ลูกเบรกเกอร์ (MCB)</div>
+              <div id="res-mcb" style="font-size:1.6rem; font-weight:800; color:#fbbf24; line-height:1.15;">20A</div>
+              <div id="res-pole" style="font-size:0.72rem; color:#fde68a;">1P / RCBO</div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:0.85rem;">
+            <div class="stat-tile">
+              <div class="stat-k">ขนาดสายไฟ (L/N)</div>
+              <div id="res-wire" class="stat-v" style="color:#34d399;">2.5 sq.mm.</div>
+              <div id="res-wire-type" class="stat-s">IEC01 (THW)</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-k">ขนาดสายดิน (G)</div>
+              <div id="res-gnd" class="stat-v" style="color:#fbbf24;">2.5 sq.mm.</div>
+              <div class="stat-s">สายเขียว-เหลือง</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-k">ท่อร้อยสายแนะนำ</div>
+              <div id="res-pipe" class="stat-v" style="color:#38bdf8;">1/2" (15mm)</div>
+              <div id="res-ampacity" class="stat-s">พิกัดสาย 21A</div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-top:0.8rem;">
+            <button onclick="sendCalcToPanel()" class="btn-block btn-blue" style="font-size:0.8rem;">+ เข้าตู้ไฟ</button>
+            <button onclick="sendCalcToCatalog()" class="btn-block btn-green" style="font-size:0.8rem;">+ เก็บเข้าคลัง</button>
+            <button onclick="copyCalcLine()" class="btn-block btn-amber" style="font-size:0.8rem;">📋 คัดลอก LINE</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ตู้ไฟ / เบรกเกอร์เมน -->
+    <section id="tab-panel" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>🧰 จัดโหลดตู้ไฟ &amp; เบรกเกอร์เมน</span>
+          <div style="display:flex; gap:0.4rem;">
+            <select id="panel-phase" onchange="renderPanel()" style="width:auto; padding:0.4rem 0.6rem; font-size:0.82rem; font-weight:700;">
+              <option value="1">ตู้ 1 เฟส (220V)</option>
+              <option value="3">ตู้ 3 เฟส (380V)</option>
+            </select>
+            <select id="panel-demand" onchange="renderPanel()" style="width:auto; padding:0.4rem 0.6rem; font-size:0.82rem; font-weight:700;">
+              <option value="0.7">Demand 70%</option>
+              <option value="0.8">Demand 80%</option>
+              <option value="1.0">Demand 100%</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:#f8fafc; padding:0.7rem; border-radius:0.85rem; border:1px solid var(--border-light); margin-bottom:0.65rem;">
+          <div class="grid-2" style="margin-bottom:0.45rem;">
+            <input id="cir-name" type="text" placeholder="ชื่อวงจร เช่น แอร์ห้องนอน 1" />
+            <input id="cir-watt" type="number" placeholder="กำลังไฟ (Watt)" />
+          </div>
+          <div style="display:flex; gap:0.45rem;">
+            <select id="cir-mcb" style="flex:1;">
+              <option value="10">MCB 10A</option>
+              <option value="16" selected>MCB 16A</option>
+              <option value="20">MCB 20A</option>
+              <option value="32">MCB 32A</option>
+              <option value="40">MCB 40A</option>
+              <option value="50">MCB 50A</option>
+            </select>
+            <select id="cir-phase-line" style="width:5.5rem;">
+              <option value="L1">L1</option>
+              <option value="L2">L2</option>
+              <option value="L3">L3</option>
+            </select>
+            <button onclick="addCircuit()" class="btn-h btn-blue" style="padding:0 1rem; height:2.65rem;">+ เพิ่มวงจร</button>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+          <button onclick="importCatalogToPanel()" class="btn-h" style="background:#ecfdf5; color:#047857; border:1px solid #a7f3d0;">+ ดึงจากคลังอุปกรณ์</button>
+          <button onclick="clearCircuits()" class="btn-h btn-red">ล้างวงจรทั้งหมด</button>
+        </div>
+
+        <div id="circuit-list"></div>
+
+        <div class="result-box">
+          <div class="res-top">
+            <div>
+              <div style="font-size:0.78rem; color:#94a3b8;">โหลดรวมทั้งหมด / กระแสใช้งาน</div>
+              <div id="panel-total-watt" style="font-size:1.1rem; font-weight:800; margin-top:0.2rem;">0 W (0.0 A)</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.75rem; color:#fcd34d;">เมนเบรกเกอร์แนะนำ</div>
+              <div id="panel-main-mcb" style="font-size:1.5rem; font-weight:800; color:#fbbf24;">50A (2P)</div>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-top:0.75rem;">
+            <div class="stat-tile">
+              <div class="stat-k">มิเตอร์การไฟฟ้า</div>
+              <div id="panel-meter" class="stat-v" style="color:#38bdf8;">15(45)A 1P</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-k">สายเมนเข้าตู้</div>
+              <div id="panel-main-wire" class="stat-v" style="color:#34d399;">16 sq.mm.</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-k">สายหลักดิน (G)</div>
+              <div id="panel-gnd-wire" class="stat-v" style="color:#fbbf24;">10 sq.mm.</div>
+            </div>
+          </div>
+          <div id="phase-balance-box" class="hidden" style="margin-top:0.75rem; background:var(--dark-2); padding:0.65rem; border-radius:0.75rem; border:1px solid #334155;">
+            <div style="font-size:0.78rem; font-weight:700; color:#7dd3fc; margin-bottom:0.4rem;">สมดุลเฟส (Phase Balance)</div>
+            <div id="phase-balance-bars" class="grid-3"></div>
+          </div>
+          <button onclick="copyPanelLine()" class="btn-block btn-amber" style="margin-top:0.8rem;">📋 คัดลอกสเปกตู้เมนส่ง LINE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: สินค้า / อุปกรณ์ -->
+    <section id="tab-catalog" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ เครื่องใช้ไฟฟ้าด่วน (PRESETS)</span>
+          <span style="font-size:0.75rem; color:var(--muted); font-weight:500;">แตะเพื่อคำนวณหรือเพิ่ม</span>
+        </div>
+        <div id="presets-grid" class="grid-2"></div>
+        <div id="preset-action-bar" class="hidden" style="margin-top:0.65rem; padding:0.65rem; border-radius:0.75rem; background:#eff6ff; border:1px solid #bfdbfe; display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+          <div id="preset-selected-label" style="font-size:0.86rem; font-weight:700; color:#1e3a8a;"></div>
+          <div style="display:flex; gap:0.4rem;">
+            <button onclick="applyPresetToCalc()" class="btn-h btn-blue">คำนวณไฟทันที</button>
+            <button onclick="applyPresetToForm()" class="btn-h btn-green">+ เพิ่มลงรายการ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="cat-form-title">📦 บันทึกสินค้า / อุปกรณ์ (อิสระ)</span>
+          <button onclick="toggleMarketPicker()" class="btn-h" style="background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe;">🛒 เลือกสินค้ามาตรฐาน</button>
+        </div>
+
+        <div id="market-picker-box" class="hidden" style="padding:0.7rem; border-radius:0.75rem; background:#f8fafc; border:1px solid var(--border); margin-bottom:0.75rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <strong style="font-size:0.84rem;">แตะเลือกรายการมาตรฐานในตลาด (ไม่ระบุยี่ห้อ)</strong>
+            <button onclick="toggleMarketPicker()" class="btn-h btn-slate">✕ ปิด</button>
+          </div>
+          <div id="market-picker-list" style="max-height:14rem; overflow-y:auto;"></div>
+        </div>
+
+        <input type="hidden" id="cat-edit-id" value="" />
+        <div class="grid-2 grid-2-sm" style="margin-bottom:0.55rem;">
+          <div>
+            <label class="label">ชื่อสินค้า / อุปกรณ์ *</label>
+            <input id="cat-name" type="text" placeholder="เช่น ลูกย่อย MCB 20A หรือ เครื่องทำน้ำอุ่น" />
+          </div>
+          <div>
+            <label class="label">หมวดหมู่</label>
+            <select id="cat-group">
+              <option value="เครื่องใช้ไฟฟ้า / โหลด">เครื่องใช้ไฟฟ้า / โหลด</option>
+              <option value="เบรกเกอร์ลูกย่อย (MCB/RCBO)">เบรกเกอร์ลูกย่อย (MCB/RCBO)</option>
+              <option value="เบรกเกอร์เมน / ตู้ไฟ">เบรกเกอร์เมน / ตู้ไฟ</option>
+              <option value="สายไฟ">สายไฟ</option>
+              <option value="ปลั๊ก / สวิตช์ / หลอดไฟ">ปลั๊ก / สวิตช์ / หลอดไฟ</option>
+              <option value="ท่อร้อยสาย / อุปกรณ์ประกอบ">ท่อร้อยสาย / อุปกรณ์ประกอบ</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:0.55rem;">
+          <label class="label">ข้อมูล / รายละเอียดสินค้า (กรอกอิสระ ไม่ต้องระบุยี่ห้อ)</label>
+          <input id="cat-info" type="text" placeholder="เช่น ขนาด สี สเปก รุ่น หรือรายละเอียดหน้างาน" />
+        </div>
+        <div class="grid-3" style="margin-bottom:0.55rem;">
+          <div><label class="label">กำลังไฟ (W)</label><input id="cat-watt" type="number" value="0" /></div>
+          <div><label class="label">ราคา/หน่วย (฿)</label><input id="cat-price" type="number" value="0" /></div>
+          <div><label class="label">จำนวน</label><input id="cat-qty" type="number" value="1" min="1" /></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:0.65rem;">
+          <div><label class="label">หน่วยนับ</label><input id="cat-unit" type="text" value="ชิ้น" /></div>
+          <div><label class="label">หมายเหตุ / จุดติดตั้ง</label><input id="cat-note" type="text" placeholder="ถ้ามี" /></div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button onclick="saveCatalogItem()" class="btn-block btn-green">💾 บันทึกอุปกรณ์</button>
+          <button id="btn-cancel-cat-edit" onclick="resetCatalogForm()" class="btn-h btn-slate hidden" style="padding:0 1rem;">ยกเลิก</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <div>
+            <div>คลังสินค้าที่บันทึกไว้ (<span id="cat-count">0</span>)</div>
+            <div style="font-size:0.82rem; color:var(--green);">มูลค่ารวมในคลัง: <span id="cat-total-val">0</span> บาท</div>
+          </div>
+          <button onclick="copyCatalogLine()" class="btn-h btn-amber">📋 คัดลอก LINE</button>
+        </div>
+        <div class="grid-2 grid-2-sm" style="margin-bottom:0.65rem;">
+          <input id="cat-search" type="text" oninput="renderCatalog()" placeholder="🔍 ค้นหาชื่อสินค้าหรือข้อมูล..." />
+          <select id="cat-filter" onchange="renderCatalog()">
+            <option value="ALL">ทุกหมวดหมู่</option>
+            <option value="เครื่องใช้ไฟฟ้า / โหลด">เครื่องใช้ไฟฟ้า / โหลด</option>
+            <option value="เบรกเกอร์ลูกย่อย (MCB/RCBO)">เบรกเกอร์ลูกย่อย</option>
+            <option value="เบรกเกอร์เมน / ตู้ไฟ">เบรกเกอร์เมน / ตู้ไฟ</option>
+            <option value="สายไฟ">สายไฟ</option>
+            <option value="ปลั๊ก / สวิตช์ / หลอดไฟ">ปลั๊ก / สวิตช์ / หลอดไฟ</option>
+            <option value="ท่อร้อยสาย / อุปกรณ์ประกอบ">ท่อร้อยสาย / อุปกรณ์ประกอบ</option>
+          </select>
+        </div>
+        <div id="catalog-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ราคาสินค้า (8 หมวด) -->
+    <section id="tab-material" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <div>
+            <div>🏷️ ประเมินราคาสินค้า (8 หมวด)</div>
+            <div style="font-size:0.76rem; color:var(--muted); font-weight:500;">แก้ราคาต่อหน่วยได้ทันที • ใช้ในใบเสนอราคา A4</div>
+          </div>
+          <div style="display:flex; gap:0.35rem;">
+            <button onclick="openRateEditor('material')" class="btn-h btn-slate">⚙️ ตั้งค่าราคา</button>
+            <button onclick="toggleAllGroups('material', true)" class="btn-h btn-slate">ขยาย</button>
+            <button onclick="toggleAllGroups('material', false)" class="btn-h btn-slate">ย่อ</button>
+          </div>
+        </div>
+        <input id="mat-search" type="text" oninput="renderMaterialGroups()" placeholder="🔍 ค้นหาอุปกรณ์ เช่น ปลั๊ก, สวิตช์, หลอดไฟ, ตู้เมน, เบรกเกอร์, สายไฟ..." style="margin-bottom:0.7rem;" />
+        <div id="material-groups-container"></div>
+
+        <div class="result-box">
+          <div class="grid-2" style="margin-bottom:0.65rem;">
+            <div>
+              <div style="font-size:0.76rem; color:#94a3b8; margin-bottom:0.2rem;">ส่วนลดค่าสินค้า (บาท)</div>
+              <input id="mat-discount" type="number" value="0" oninput="updateMaterialSummary()" style="background:var(--dark-2); color:#fff; border-color:#334155; font-weight:700;" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <label style="display:flex; align-items:center; gap:0.5rem; width:100%; padding:0.6rem; border-radius:0.75rem; background:var(--dark-2); border:1px solid #334155; cursor:pointer; font-size:0.86rem; font-weight:600;">
+                <input id="mat-vat" type="checkbox" onchange="updateMaterialSummary()" style="width:1.15rem; height:1.15rem;" />
+                <span>คิด VAT 7%</span>
+              </label>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; border-top:1px solid #334155; padding-top:0.65rem;">
+            <div>
+              <div style="font-size:0.78rem; color:#94a3b8;">ยอดรวมค่าวัสดุ (<span id="mat-total-qty">0</span> รายการ)</div>
+              <div id="mat-grand-total" style="font-size:1.65rem; font-weight:800; color:#fbbf24;">0 บาท</div>
+            </div>
+            <button onclick="resetSelectedQty('material')" style="background:transparent; color:#f87171; font-size:0.8rem; text-decoration:underline;">ล้างจำนวน</button>
+          </div>
+          <div class="grid-3" style="margin-top:0.75rem;">
+            <button onclick="copyMaterialLine(false)" class="btn-block btn-amber" style="font-size:0.8rem;">📋 คัดลอกสินค้า</button>
+            <button onclick="copyMaterialLine(true)" class="btn-block btn-blue" style="font-size:0.8rem;">📋 สินค้า+ค่าแรง</button>
+            <button onclick="openDocModal('quotation')" class="btn-block btn-green" style="font-size:0.8rem;">📄 เอกสาร A4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ค่าแรง / ติดตั้ง -->
+    <section id="tab-labor" class="tab-view hidden">
+      <div class="card">
+        <div class="card-title">
+          <div>
+            <div>👷 คำนวณค่าแรง &amp; ค่าติดตั้ง</div>
+            <div style="font-size:0.76rem; color:var(--muted); font-weight:500;">ปรับเรตค่าแรงและตัวคูณสภาพหน้างานได้</div>
+          </div>
+          <div style="display:flex; gap:0.35rem;">
+            <button onclick="openRateEditor('labor')" class="btn-h btn-slate">⚙️ เรตค่าแรง</button>
+            <button onclick="importPanelToLabor()" class="btn-h btn-blue">+ ดึงจากตู้ไฟ</button>
+          </div>
+        </div>
+
+        <div class="grid-2 grid-2-sm" style="background:#f8fafc; padding:0.7rem; border-radius:0.85rem; border:1px solid var(--border-light); margin-bottom:0.7rem;">
+          <div>
+            <label class="label">สภาพหน้างาน (ตัวคูณ)</label>
+            <select id="labor-factor" onchange="updateLaborSummary()">
+              <option value="1.0">งานทั่วไป / เดินลอย (×1.0)</option>
+              <option value="1.2">งานรีโนเวท / ซ่อมแซม (×1.2)</option>
+              <option value="1.35">งานกรีดผนังฝังท่อ (×1.35)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">ค่าเดินทาง / เหมาเพิ่ม (บาท)</label>
+            <input id="labor-extra" type="number" value="0" oninput="updateLaborSummary()" />
+          </div>
+        </div>
+
+        <div id="labor-groups-container"></div>
+
+        <div class="result-box">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <div>
+              <div style="font-size:0.78rem; color:#94a3b8;">ยอดรวมค่าแรงติดตั้ง (<span id="lab-total-qty">0</span> รายการ)</div>
+              <div id="lab-grand-total" style="font-size:1.65rem; font-weight:800; color:#34d399;">0 บาท</div>
+            </div>
+            <button onclick="resetSelectedQty('labor')" style="background:transparent; color:#f87171; font-size:0.8rem; text-decoration:underline;">ล้างจำนวน</button>
+          </div>
+          <div class="grid-2" style="margin-top:0.75rem;">
+            <button onclick="copyLaborLine()" class="btn-block btn-amber">📋 คัดลอกค่าแรง LINE</button>
+            <button onclick="openDocModal('quotation')" class="btn-block btn-green">📄 เอกสาร A4</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: แบบติดตั้ง / แรงดันตก / บิลค่าไฟ -->
+    <section id="tab-tools" class="tab-view hidden">
+      <div class="sub-bar">
+        <button onclick="switchSubTool('plan')" id="sub-btn-plan" class="sub-pill active">📐 ร่างแบบติดตั้ง</button>
+        <button onclick="switchSubTool('bill')" id="sub-btn-bill" class="sub-pill">🧾 บิลค่าไฟ (PEA/MEA)</button>
+        <button onclick="switchSubTool('vdrop')" id="sub-btn-vdrop" class="sub-pill">📉 แรงดันตก</button>
+        <button onclick="switchSubTool('lux')" id="sub-btn-lux" class="sub-pill">💡 แสงสว่าง (Lux)</button>
+        <button onclick="switchSubTool('conduit')" id="sub-btn-conduit" class="sub-pill">🧵 ขนาดท่อ 40%</button>
+        <button onclick="switchSubTool('solar')" id="sub-btn-solar" class="sub-pill">☀️ โซลาร์เซลล์</button>
+        <button onclick="switchSubTool('table')" id="sub-btn-table" class="sub-pill">📊 ตาราง วสท.</button>
+      </div>
+
+      <!-- SUB 1: FLOOR PLAN -->
+      <div id="sub-plan" class="sub-tool-view card">
+        <div class="card-title">
+          <span>📐 ร่างแบบการติดตั้งไฟฟ้า &amp; ผังบ้าน</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button onclick="fpUndo()" class="btn-h btn-slate">↩️ ย้อนกลับ</button>
+            <button onclick="fpClear()" class="btn-h btn-red">🗑️ ล้างแบบ</button>
+          </div>
+        </div>
+
+        <div class="grid-2 grid-2-sm" style="margin-bottom:0.55rem;">
+          <div>
+            <label class="label">เทมเพลตผังบ้าน</label>
+            <select id="fp-template" onchange="fpLoadTemplate()">
+              <option value="blank">0) กระดาษเปล่า (กริด)</option>
+              <option value="studio">1) ห้องสตูดิโอ / ร้านค้า</option>
+              <option value="1bed" selected>2) บ้าน 1 ห้องนอน + ห้องน้ำ + ครัว</option>
+              <option value="2bed">3) บ้านชั้นเดียวมาตรฐาน 2 ห้องนอน</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">อัปโหลดรูปแปลนบ้าน (ถ้ามี)</label>
+            <input type="file" accept="image/*" onchange="fpUploadBg(event)" style="padding:0.4rem; font-size:0.82rem;" />
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+          <button onclick="fpSetTool('symbol')" id="fp-tool-symbol" class="btn-h btn-blue">⚡ วางสัญลักษณ์</button>
+          <button onclick="fpSetTool('wall')" id="fp-tool-wall" class="btn-h btn-slate">🧱 วาดผนัง</button>
+          <button onclick="fpSetTool('wire')" id="fp-tool-wire" class="btn-h btn-slate">〰️ เดินสายไฟ</button>
+          <button onclick="fpSetTool('text')" id="fp-tool-text" class="btn-h btn-slate">🔤 ชื่อห้อง</button>
+          <button onclick="fpSetTool('erase')" id="fp-tool-erase" class="btn-h btn-slate">❌ ลบจุดที่แตะ</button>
+        </div>
+
+        <div id="fp-symbol-bar" style="margin-bottom:0.55rem;">
+          <label class="label">เลือกสัญลักษณ์มาตรฐาน วสท. เพื่อแตะวางบนผัง:</label>
+          <div id="fp-symbols-grid" style="display:flex; gap:0.35rem; overflow-x:auto; padding-bottom:0.3rem;"></div>
+        </div>
+
+        <div class="fp-canvas-wrap">
+          <canvas id="fp-canvas" width="760" height="460"></canvas>
+        </div>
+
+        <div style="margin-top:0.65rem; padding:0.65rem; border-radius:0.75rem; background:#f8fafc; border:1px solid var(--border-light);">
+          <div style="font-size:0.84rem; font-weight:700; margin-bottom:0.35rem;">📊 สรุปจำนวนจุดอุปกรณ์ในแบบ:</div>
+          <div id="fp-summary-text" style="font-size:0.82rem; color:var(--muted);">ยังไม่มีสัญลักษณ์ในแบบ</div>
+          <div class="grid-2" style="margin-top:0.6rem;">
+            <button onclick="fpSyncToPrices()" class="btn-block btn-green" style="font-size:0.82rem;">+ ส่งจุดไปหน้า "ราคา &amp; ค่าแรง"</button>
+            <button onclick="fpExportPNG()" class="btn-block btn-amber" style="font-size:0.82rem;">🖼️ บันทึกภาพ (.PNG)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 2: ELECTRICITY BILL -->
+      <div id="sub-bill" class="sub-tool-view card hidden">
+        <div class="card-title">🧾 ตารางคำนวณค่าไฟมาตรฐาน กฟภ./กฟน. (PEA/MEA)</div>
+        <div class="grid-2 grid-2-sm" style="margin-bottom:0.6rem;">
+          <div>
+            <label class="label">ประเภทผู้ใช้ไฟฟ้า</label>
+            <select id="bill-type" onchange="calcElectricBill()">
+              <option value="111">1.1.1 บ้านอยู่อาศัย (≤ 150 หน่วย/เดือน)</option>
+              <option value="112" selected>1.1.2 บ้านอยู่อาศัย (&gt; 150 หน่วย/เดือน)</option>
+              <option value="12tou">1.2 บ้านอยู่อาศัย อัตรา TOU</option>
+              <option value="2">ประเภท 2 กิจการขนาดเล็ก</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">วิธีกรอกหน่วยไฟฟ้า</label>
+            <select id="bill-input-mode" onchange="toggleBillMode()">
+              <option value="direct">กรอกจำนวนหน่วย (kWh) โดยตรง</option>
+              <option value="meter">กรอกเลขมิเตอร์ (ก่อน - หลัง)</option>
+              <option value="appliances">คำนวณจากเครื่องใช้ไฟฟ้า</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bill-mode-direct" style="display:flex; gap:0.4rem; margin-bottom:0.6rem;">
+          <input id="bill-units" type="number" value="350" oninput="calcElectricBill()" style="font-weight:800; color:var(--blue);" />
+          <button onclick="setBillUnits(120)" class="btn-h btn-slate">120u</button>
+          <button onclick="setBillUnits(350)" class="btn-h btn-slate">350u</button>
+          <button onclick="setBillUnits(650)" class="btn-h btn-slate">650u</button>
+        </div>
+
+        <div id="bill-mode-meter" class="grid-2 hidden" style="margin-bottom:0.6rem;">
+          <div><label class="label">เลขมิเตอร์ครั้งก่อน</label><input id="bill-m-prev" type="number" value="12450" oninput="calcElectricBill()" /></div>
+          <div><label class="label">เลขมิเตอร์ครั้งหลัง</label><input id="bill-m-curr" type="number" value="12820" oninput="calcElectricBill()" /></div>
+        </div>
+
+        <div id="bill-mode-appliances" class="hidden" style="background:#f8fafc; padding:0.65rem; border-radius:0.75rem; border:1px solid var(--border-light); margin-bottom:0.6rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.35rem;">
+            <strong style="font-size:0.82rem;">รายการเครื่องใช้ไฟฟ้า</strong>
+            <div style="display:flex; gap:0.3rem;">
+              <button onclick="addBillApplianceRow('แอร์ 12000 BTU', 1000, 1, 8, 30)" class="btn-h btn-blue">+ แอร์</button>
+              <button onclick="importPanelToBill()" class="btn-h btn-green">+ ดึงจากตู้ไฟ</button>
+            </div>
+          </div>
+          <div id="bill-app-list"></div>
+        </div>
+
+        <div id="bill-tou-box" class="hidden" style="background:#eef2ff; padding:0.6rem; border-radius:0.75rem; margin-bottom:0.6rem;">
+          <div style="font-size:0.8rem; font-weight:700; color:#312e81;">สัดส่วน On-Peak (09:00-22:00 จ.-ศ.): <span id="tou-on-pct">45</span>% | Off-Peak: <span id="tou-off-pct">55</span>%</div>
+          <input id="bill-tou-ratio" type="range" min="0" max="100" value="45" oninput="calcElectricBill()" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0.65rem;">
+          <div><label class="label">ค่า Ft (บาท/หน่วย)</label><input id="bill-ft" type="number" step="0.0001" value="0.3972" oninput="calcElectricBill()" /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <label style="display:flex; align-items:center; gap:0.45rem; width:100%; padding:0.6rem; border-radius:0.75rem; background:#f8fafc; border:1px solid var(--border); font-size:0.86rem; font-weight:600;">
+              <input id="bill-vat" type="checkbox" checked onchange="calcElectricBill()" style="width:1.15rem; height:1.15rem;" />
+              <span>รวม VAT 7%</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รายการขั้นบันได</th>
+                <th class="text-right">หน่วย</th>
+                <th class="text-right">อัตรา</th>
+                <th class="text-right">เงิน (฿)</th>
+              </tr>
+            </thead>
+            <tbody id="bill-table-body"></tbody>
+            <tfoot style="background:#f8fafc; font-weight:700;">
+              <tr><td colspan="3">ค่าพลังงานฐาน + ค่าบริการรายเดือน</td><td id="bill-sub-base" class="text-right">0.00</td></tr>
+              <tr><td colspan="3">ค่าไฟฟ้าผันแปร (Ft)</td><td id="bill-sub-ft" class="text-right">0.00</td></tr>
+              <tr><td colspan="3">ภาษีมูลค่าเพิ่ม (VAT 7%)</td><td id="bill-sub-vat" class="text-right">0.00</td></tr>
+              <tr style="background:#fffbeb; font-size:0.95rem;">
+                <td colspan="3">รวมชำระทั้งสิ้น (<span id="bill-total-units-badge">350 หน่วย</span>)</td>
+                <td id="bill-grand-total" class="text-right" style="color:var(--blue);">0.00 ฿</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <button onclick="copyBillLine()" class="btn-block btn-amber" style="margin-top:0.7rem;">📋 คัดลอกบิลค่าไฟส่ง LINE</button>
+      </div>
+
+      <!-- SUB 3: VOLTAGE DROP -->
+      <div id="sub-vdrop" class="sub-tool-view card hidden">
+        <div class="card-title">📉 คำนวณแรงดันตกตามระยะทาง (Voltage Drop)</div>
+        <div class="grid-2" style="margin-bottom:0.6rem;">
+          <div>
+            <label class="label">ระบบไฟฟ้า</label>
+            <select id="vd-phase" onchange="calcVDrop()">
+              <option value="1">1 เฟส (220V)</option>
+              <option value="3">3 เฟส (380V)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">ขนาดสายไฟ (sq.mm.)</label>
+            <select id="vd-wire" onchange="calcVDrop()">
+              <option value="1.5">1.5 sq.mm.</option>
+              <option value="2.5" selected>2.5 sq.mm.</option>
+              <option value="4">4 sq.mm.</option>
+              <option value="6">6 sq.mm.</option>
+              <option value="10">10 sq.mm.</option>
+              <option value="16">16 sq.mm.</option>
+              <option value="25">25 sq.mm.</option>
+              <option value="35">35 sq.mm.</option>
+              <option value="50">50 sq.mm.</option>
+            </select>
+          </div>
+          <div><label class="label">กระแสโหลด (Amp)</label><input id="vd-amp" type="number" value="16" oninput="calcVDrop()" /></div>
+          <div><label class="label">ระยะทางเดินสาย (เมตร)</label><input id="vd-dist" type="number" value="35" oninput="calcVDrop()" /></div>
+        </div>
+        <div class="result-box">
+          <div style="font-size:0.8rem; color:#94a3b8;">แรงดันตกคร่อมสายไฟ (เกณฑ์ วสท. ≤ 3% วงจรย่อย)</div>
+          <div id="vd-result" style="font-size:1.6rem; font-weight:800; color:#fbbf24; margin:0.2rem 0;">3.94% (8.67 V)</div>
+          <div style="font-size:0.85rem;">แรงดันปลายทาง: <strong id="vd-end-volt" style="color:#38bdf8;">211.3 V</strong> | สายแนะนำ (≤ 3%): <strong id="vd-rec-wire" style="color:#34d399;">4 sq.mm.</strong></div>
+        </div>
+      </div>
+
+      <!-- SUB 4: LUX -->
+      <div id="sub-lux" class="sub-tool-view card hidden">
+        <div class="card-title">💡 คำนวณแสงสว่าง &amp; จำนวนหลอดไฟ (Lux)</div>
+        <div class="grid-2" style="margin-bottom:0.6rem;">
+          <div><label class="label">ความกว้างห้อง (เมตร)</label><input id="lux-w" type="number" value="4" step="0.5" oninput="calcLux()" /></div>
+          <div><label class="label">ความยาวห้อง (เมตร)</label><input id="lux-l" type="number" value="5" step="0.5" oninput="calcLux()" /></div>
+          <div>
+            <label class="label">ประเภทห้อง (มาตรฐาน Lux)</label>
+            <select id="lux-room" onchange="calcLux()">
+              <option value="150">ห้องนอน / ทางเดิน (150 Lux)</option>
+              <option value="250" selected>ห้องนั่งเล่น / รับแขก (250 Lux)</option>
+              <option value="300">ห้องครัว / ห้องน้ำ (300 Lux)</option>
+              <option value="500">สำนักงาน / ห้องทำงาน (500 Lux)</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">กำลังไฟหลอด LED ที่เลือก</label>
+            <select id="lux-bulb" onchange="calcLux()">
+              <option value="900">LED 9W (~900 lm)</option>
+              <option value="1200" selected>LED 12W (~1,200 lm)</option>
+              <option value="1800">LED 18W (~1,800 lm)</option>
+              <option value="2400">LED 24W (~2,400 lm)</option>
+            </select>
+          </div>
+        </div>
+        <div class="result-box">
+          <div style="font-size:0.8rem; color:#94a3b8;">จำนวนหลอดไฟที่แนะนำ (เผื่อค่าเสื่อมและสัมประสิทธิ์ห้อง)</div>
+          <div id="lux-result" style="font-size:1.65rem; font-weight:800; color:#fbbf24; margin:0.2rem 0;">6 หลอด</div>
+          <div id="lux-detail" style="font-size:0.82rem; color:#cbd5e1;">พื้นที่ 20 ตร.ม. • ต้องการแสงรวม 7,143 ลูเมน</div>
+        </div>
+      </div>
+
+      <!-- SUB 5: CONDUIT 40% -->
+      <div id="sub-conduit" class="sub-tool-view card hidden">
+        <div class="card-title">🧵 คำนวณขนาดท่อร้อยสายไฟ (เกณฑ์เติมสาย 40% วสท.)</div>
+        <div class="grid-3" style="margin-bottom:0.65rem;">
+          <div><label class="label">THW 1.5 (เส้น)</label><input id="c-w-15" type="number" value="0" min="0" oninput="calcConduit()" /></div>
+          <div><label class="label">THW 2.5 (เส้น)</label><input id="c-w-25" type="number" value="3" min="0" oninput="calcConduit()" /></div>
+          <div><label class="label">THW 4 (เส้น)</label><input id="c-w-4" type="number" value="2" min="0" oninput="calcConduit()" /></div>
+          <div><label class="label">THW 6 (เส้น)</label><input id="c-w-6" type="number" value="0" min="0" oninput="calcConduit()" /></div>
+          <div><label class="label">THW 10 (เส้น)</label><input id="c-w-10" type="number" value="0" min="0" oninput="calcConduit()" /></div>
+          <div><label class="label">THW 16 (เส้น)</label><input id="c-w-16" type="number" value="0" min="0" oninput="calcConduit()" /></div>
+        </div>
+        <div class="result-box" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:0.8rem; color:#94a3b8;">พื้นที่สายรวม: <span id="conduit-area" style="color:#fff;">0 mm²</span></div>
+            <div style="font-size:0.8rem; color:#94a3b8;">พื้นที่ท่อ 40% ขั้นต่ำ: <span id="conduit-req-area" style="color:#38bdf8;">0 mm²</span></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.76rem; color:#fcd34d;">ขนาดท่อแนะนำ</div>
+            <div id="conduit-result" style="font-size:1.5rem; font-weight:800; color:#fbbf24;">3/4" (20mm)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 6: SOLAR -->
+      <div id="sub-solar" class="sub-tool-view card hidden">
+        <div class="card-title">☀️ ประเมินระบบโซลาร์เซลล์ (Solar Rooftop)</div>
+        <div class="grid-3" style="margin-bottom:0.65rem;">
+          <div><label class="label">ค่าไฟ/เดือน (฿)</label><input id="sol-bill" type="number" value="4500" oninput="calcSolar()" /></div>
+          <div>
+            <label class="label">ขนาดแผง (W)</label>
+            <select id="sol-panel-w" onchange="calcSolar()">
+              <option value="550" selected>550 W</option>
+              <option value="580">580 W</option>
+              <option value="600">600 W</option>
+            </select>
+          </div>
+          <div><label class="label">ใช้กลางวัน (%)</label><input id="sol-day-pct" type="number" value="70" oninput="calcSolar()" /></div>
+        </div>
+        <div class="result-box grid-2">
+          <div><div class="stat-k">ขนาดระบบที่เหมาะสม</div><div id="sol-kwp" class="stat-v" style="color:#fbbf24;">5.50 kWp (10 แผง)</div></div>
+          <div><div class="stat-k">ประหยัดต่อเดือน</div><div id="sol-save" class="stat-v" style="color:#34d399;">3,150 ฿/เดือน</div></div>
+          <div><div class="stat-k">อินเวอร์เตอร์ / เบรกเกอร์</div><div id="sol-inv" class="stat-v" style="color:#38bdf8;">5 kW / MCB 32A</div></div>
+          <div><div class="stat-k">งบประมาณ / คืนทุน</div><div id="sol-roi" class="stat-v">~145,000 ฿ (3.8 ปี)</div></div>
+        </div>
+      </div>
+
+      <!-- SUB 7: EIT TABLE -->
+      <div id="sub-table" class="sub-tool-view card hidden">
+        <div class="card-title">📊 ตารางพิกัดกระแสสายไฟ THW &amp; เบรกเกอร์ (วสท.)</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>สาย (sq.mm.)</th><th>ร้อยท่อ (กลุ่ม 2)</th><th>เกาะผนัง (กลุ่ม 1)</th><th>MCB สูงสุด</th><th>ท่อ (3 เส้น)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1.5</strong></td><td>15 A</td><td>18 A</td><td>10A - 16A</td><td>1/2" (15mm)</td></tr>
+              <tr><td><strong>2.5</strong></td><td>21 A</td><td>24 A</td><td>16A - 20A</td><td>1/2" (15mm)</td></tr>
+              <tr><td><strong>4.0</strong></td><td>28 A</td><td>32 A</td><td>25A - 32A</td><td>3/4" (20mm)</td></tr>
+              <tr><td><strong>6.0</strong></td><td>36 A</td><td>41 A</td><td>32A - 40A</td><td>3/4" (20mm)</td></tr>
+              <tr><td><strong>10.0</strong></td><td>50 A</td><td>57 A</td><td>40A - 50A</td><td>1" (25mm)</td></tr>
+              <tr><td><strong>16.0</strong></td><td>66 A</td><td>76 A</td><td>63A</td><td>1" (25mm)</td></tr>
+              <tr><td><strong>25.0</strong></td><td>88 A</td><td>101 A</td><td>80A - 100A</td><td>1-1/4" (32mm)</td></tr>
+              <tr><td><strong>35.0</strong></td><td>109 A</td><td>125 A</td><td>100A - 125A</td><td>1-1/2" (40mm)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav class="bottom-nav no-print">
+    <div class="nav-grid">
+      <button onclick="switchTab('calc')" id="nav-calc" class="nav-item active"><span class="nav-ico">⚡</span><span class="nav-txt">คำนวณ</span></button>
+      <button onclick="switchTab('panel')" id="nav-panel" class="nav-item"><span class="nav-ico">🧰</span><span class="nav-txt">ตู้ไฟ</span></button>
+      <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-item"><span class="nav-ico">📦</span><span class="nav-txt">สินค้า</span></button>
+      <button onclick="switchTab('material')" id="nav-material" class="nav-item"><span class="nav-ico">🏷️</span><span class="nav-txt">ราคา</span></button>
+      <button onclick="switchTab('labor')" id="nav-labor" class="nav-item"><span class="nav-ico">👷</span><span class="nav-txt">ค่าแรง</span></button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="nav-item"><span class="nav-ico">📐</span><span class="nav-txt">แบบ/บิล</span></button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: MEMBER AUTH ==================== -->
+  <div id="auth-modal" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <strong>👤 บัญชีสมาชิก PUROnG Electric Pro</strong>
+        <button onclick="closeModal('auth-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div id="auth-logged-in-view" class="hidden">
+          <div style="padding:0.85rem; border-radius:0.85rem; background:#ecfdf5; border:1px solid #a7f3d0; margin-bottom:0.75rem;">
+            <div style="font-size:0.78rem; color:#047857; font-weight:700;">● เข้าสู่ระบบสมาชิกเรียบร้อย</div>
+            <div id="user-display-name" style="font-size:1.1rem; font-weight:800; color:#064e3b; margin-top:0.15rem;">-</div>
+            <div id="user-display-email" style="font-size:0.84rem; color:#065f46;">-</div>
+            <div id="user-display-tab" style="font-size:0.76rem; color:#047857; margin-top:0.25rem;">พื้นที่เก็บข้อมูล: แยกตามอีเมลในฐานข้อมูลกลาง</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:0.5rem;">
+            <button onclick="fetchMyCloudDocs()" class="btn-block btn-blue">☁️ ดึงประวัติเอกสารของฉันจากระบบกลาง</button>
+            <button id="btn-open-admin-from-profile" onclick="closeModal('auth-modal'); openAdminCloudModal();" class="btn-block btn-admin hidden">👑 ตั้งค่าระบบกลาง &amp; เปิด Google Sheet / Drive รวม (เฉพาะแอดมิน)</button>
+            <button onclick="logoutUser()" class="btn-block btn-red">🚪 ออกจากระบบ</button>
+          </div>
+
+          <div id="my-cloud-docs-box" class="hidden" style="margin-top:0.85rem;">
+            <div style="font-size:0.86rem; font-weight:700; margin-bottom:0.45rem;">ประวัติเอกสารและสลิปของคุณ:</div>
+            <div id="my-cloud-docs-list" style="max-height:15rem; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <div id="auth-guest-view">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.35rem; margin-bottom:0.85rem;">
+            <button onclick="switchAuthTab('login')" id="auth-tab-login" class="btn-h btn-blue" style="justify-content:center;">เข้าสู่ระบบ</button>
+            <button onclick="switchAuthTab('register')" id="auth-tab-register" class="btn-h btn-slate" style="justify-content:center;">สมัครสมาชิก</button>
+            <button onclick="switchAuthTab('forgot')" id="auth-tab-forgot" class="btn-h btn-slate" style="justify-content:center;">ลืมรหัสผ่าน</button>
+          </div>
+
+          <div id="auth-form-login">
+            <div style="margin-bottom:0.6rem;"><label class="label">อีเมลสมาชิก</label><input id="login-email" type="email" placeholder="example@gmail.com" /></div>
+            <div style="margin-bottom:0.75rem;"><label class="label">รหัสผ่าน</label><input id="login-pass" type="password" placeholder="กรอกรหัสผ่าน" /></div>
+            <button onclick="submitLogin()" class="btn-block btn-blue">🔓 เข้าสู่ระบบ</button>
+          </div>
+
+          <div id="auth-form-register" class="hidden">
+            <div style="margin-bottom:0.55rem;"><label class="label">ชื่อ-นามสกุล / ชื่อช่าง *</label><input id="reg-name" type="text" placeholder="เช่น ช่างสมชาย ใจดี" /></div>
+            <div style="margin-bottom:0.55rem;"><label class="label">เบอร์โทร / LINE ID</label><input id="reg-phone" type="text" placeholder="08x-xxx-xxxx" /></div>
+            <div style="margin-bottom:0.55rem;"><label class="label">อีเมล (ใช้แยกที่เก็บข้อมูลและรับรหัสกู้คืน) *</label><input id="reg-email" type="email" placeholder="example@gmail.com" /></div>
+            <div style="margin-bottom:0.75rem;"><label class="label">ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร) *</label><input id="reg-pass" type="password" placeholder="ตั้งรหัสผ่านของคุณ" /></div>
+            <button onclick="submitRegister()" class="btn-block btn-green">✨ สมัครสมาชิก &amp; สร้างพื้นที่เก็บข้อมูล</button>
+          </div>
+
+          <div id="auth-form-forgot" class="hidden">
+            <div style="margin-bottom:0.6rem;"><label class="label">อีเมลที่ลงทะเบียนไว้</label><input id="forgot-email" type="email" placeholder="example@gmail.com" /></div>
+            <button onclick="requestOtpReset()" class="btn-block btn-amber" style="margin-bottom:0.75rem;">📧 ส่งรหัส OTP 6 หลักเข้าอีเมล</button>
+            <div id="otp-verify-box" class="hidden" style="border-top:1px solid var(--border-light); padding-top:0.7rem;">
+              <div style="margin-bottom:0.55rem;"><label class="label">รหัส OTP 6 หลัก</label><input id="forgot-otp" type="text" placeholder="123456" /></div>
+              <div style="margin-bottom:0.65rem;"><label class="label">ตั้งรหัสผ่านใหม่</label><input id="forgot-new-pass" type="password" placeholder="รหัสผ่านใหม่" /></div>
+              <button onclick="submitResetPassword()" class="btn-block btn-green">✅ ยืนยันเปลี่ยนรหัสผ่าน</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADMIN-ONLY CLOUD SETTINGS ==================== -->
+  <div id="admin-cloud-modal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div class="modal-head" style="background:#3b0764;">
+        <strong>👑 ตั้งค่าระบบคลาวด์กลาง (เฉพาะแอดมินระบบคนเดียว)</strong>
+        <button onclick="closeModal('admin-cloud-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div style="padding:0.75rem; border-radius:0.85rem; background:#f5f3ff; border:1px solid #ddd6fe; margin-bottom:0.85rem;">
+          <div style="font-size:0.84rem; color:#5b21b6; font-weight:700; margin-bottom:0.5rem;">🔒 หน้านี้มองเห็นและตั้งค่าได้เฉพาะแอดมินเท่านั้น (สมาชิกทั่วไปจะไม่เห็นลิงก์หลังบ้าน)</div>
+          <div style="margin-bottom:0.55rem;">
+            <label class="label">1) Central Apps Script Web App URL (/exec) *</label>
+            <input id="admin-gas-url" type="url" placeholder="https://script.google.com/macros/s/...../exec" />
+          </div>
+          <div style="margin-bottom:0.55rem;">
+            <label class="label">2) ลิงก์ Google Sheet กลาง (เก็บข้อมูลสมาชิกและเอกสารทั้งหมด)</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input id="admin-sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/....." />
+              <button onclick="openExternalLink('admin-sheet-url')" class="btn-h btn-green" style="white-space:nowrap;">เปิด Sheet ↗</button>
+            </div>
+          </div>
+          <div style="margin-bottom:0.65rem;">
+            <label class="label">3) ลิงก์โฟลเดอร์ Google Drive กลาง (เก็บรูปสลิปแยกโฟลเดอร์ตามอีเมล)</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input id="admin-drive-url" type="url" placeholder="https://drive.google.com/drive/folders/....." />
+              <button onclick="openExternalLink('admin-drive-url')" class="btn-h btn-blue" style="white-space:nowrap;">เปิด Drive ↗</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <button onclick="saveAdminCloudSettings()" class="btn-block btn-green" style="font-size:0.82rem;">💾 บันทึกลิงก์</button>
+            <button onclick="testCloudPing()" class="btn-block btn-blue" style="font-size:0.82rem;">🔌 ทดสอบเชื่อมต่อ</button>
+            <button onclick="copyEmbedSnippet()" class="btn-block btn-amber" style="font-size:0.82rem;">📋 คัดลอกใส่ config.js</button>
+          </div>
+        </div>
+
+        <div style="padding:0.75rem; border-radius:0.85rem; background:#f8fafc; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.4rem;">
+            <strong style="font-size:0.9rem;">📋 โค้ด Google Apps Script (backend/Code.gs)</strong>
+            <button onclick="copyGasCode()" class="btn-h btn-admin">📋 คัดลอก Code.gs</button>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin:0 0 0.5rem 0;">
+            วิธีทำครั้งเดียว: สร้าง Google Sheet ใหม่ &gt; เมนู <b>ส่วนขยาย &gt; Apps Script</b> &gt; วางโค้ดด้านล่างแทนที่ทั้งหมด &gt; กด <b>ทำให้ใช้งานได้ (Deploy) &gt; เว็บแอป</b> เลือกสิทธิ์เข้าถึงเป็น <b>"ทุกคน (Anyone)"</b> แล้วนำลิงก์ <code>/exec</code> ไปใส่ในไฟล์ <code>js/config.js</code>
+          </p>
+          <textarea id="gas-code-preview" rows="8" readonly style="font-family:monospace; font-size:0.75rem; background:#0f172a; color:#e2e8f0;"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: DOCUMENTS A4 + SLIPS ==================== -->
+  <div id="doc-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head no-print">
+        <strong>📄 ออกเอกสารงานช่าง A4 &amp; บันทึกลงระบบกลาง</strong>
+        <button onclick="closeModal('doc-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="no-print" style="background:#f8fafc; padding:0.75rem; border-radius:0.85rem; border:1px solid var(--border-light); margin-bottom:0.85rem;">
+          <div class="grid-2 grid-2-sm" style="margin-bottom:0.55rem;">
+            <div>
+              <label class="label">ประเภทเอกสาร</label>
+              <select id="doc-type" onchange="renderDocPreview()">
+                <option value="quotation">1) ใบเสนอราคา (Quotation)</option>
+                <option value="deposit">2) ใบรับเงินมัดจำ (Deposit Receipt)</option>
+                <option value="receipt">3) ใบเสร็จรับเงิน / ใบแจ้งหนี้</option>
+                <option value="handover">4) ใบส่งมอบงาน &amp; ใบรับประกัน</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">รายการที่จะแสดงในเอกสาร</label>
+              <select id="doc-scope" onchange="renderDocPreview()">
+                <option value="all">รวมค่าวัสดุ + ค่าแรงติดตั้ง</option>
+                <option value="material">เฉพาะค่าวัสดุอุปกรณ์</option>
+                <option value="labor">เฉพาะค่าแรงติดตั้ง</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2 grid-2-sm" style="margin-bottom:0.55rem;">
+            <div><label class="label">เลขที่เอกสาร</label><input id="doc-no" type="text" oninput="renderDocPreview()" /></div>
+            <div><label class="label">ชื่อลูกค้า / โครงการ</label><input id="doc-cust" type="text" placeholder="ชื่อลูกค้า หรือสถานที่หน้างาน" oninput="renderDocPreview()" /></div>
+          </div>
+
+          <div id="deposit-fields" class="hidden" style="background:#fffbeb; padding:0.65rem; border-radius:0.75rem; border:1px solid #fde68a; margin-bottom:0.55rem;">
+            <div class="grid-3">
+              <div>
+                <label class="label">เปอร์เซ็นต์มัดจำ</label>
+                <select id="dep-pct" onchange="calcDepositAmt()">
+                  <option value="30">30%</option>
+                  <option value="40">40%</option>
+                  <option value="50" selected>50%</option>
+                  <option value="custom">กำหนดเอง</option>
+                </select>
+              </div>
+              <div><label class="label">ยอดรับมัดจำ (บาท)</label><input id="dep-amt" type="number" oninput="renderDocPreview()" /></div>
+              <div>
+                <label class="label">ช่องทางรับโอน</label>
+                <select id="dep-method" onchange="renderDocPreview()">
+                  <option value="โอนผ่านธนาคาร / พร้อมเพย์">โอนธนาคาร / พร้อมเพย์</option>
+                  <option value="เงินสด">เงินสด</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#eff6ff; padding:0.65rem; border-radius:0.75rem; border:1px solid #bfdbfe; margin-bottom:0.65rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+              <strong style="font-size:0.84rem; color:#1e3a8a;">📎 แนบสลิปโอนเงิน / บิลค่าวัสดุ (อัปโหลดได้หลายรูป)</strong>
+              <label style="font-size:0.78rem; font-weight:600; color:#1e40af; display:flex; align-items:center; gap:0.3rem;">
+                <input id="doc-print-slips" type="checkbox" checked onchange="renderDocPreview()" style="width:1rem; height:1rem;" />
+                <span>พิมพ์ท้ายเอกสาร A4</span>
+              </label>
+            </div>
+            <input type="file" accept="image/*" multiple onchange="handleSlipUpload(event)" style="margin-top:0.4rem; padding:0.4rem; font-size:0.82rem;" />
+            <div id="slip-thumbs" style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-top:0.45rem;"></div>
+          </div>
+
+          <details style="background:#fff; padding:0.65rem; border-radius:0.75rem; border:1px solid var(--border); margin-bottom:0.65rem;">
+            <summary style="font-weight:700; font-size:0.84rem; cursor:pointer;">⚙️ ตั้งค่าหัวบิลร้าน โลโก้ ชื่อผู้เสนอราคา &amp; ลายเซ็น</summary>
+            <div class="grid-2 grid-2-sm" style="margin-top:0.6rem;">
+              <div><label class="label">ชื่อร้าน / บริษัท</label><input id="prof-shop" type="text" oninput="saveProfileAndPreview()" /></div>
+              <div><label class="label">เบอร์โทร / LINE ร้าน</label><input id="prof-phone" type="text" oninput="saveProfileAndPreview()" /></div>
+              <div><label class="label">ที่อยู่ร้าน</label><input id="prof-addr" type="text" oninput="saveProfileAndPreview()" /></div>
+              <div><label class="label">ชื่อผู้เสนอราคา / ผู้รับเงิน</label><input id="prof-signer" type="text" oninput="saveProfileAndPreview()" /></div>
+              <div>
+                <label class="label">อัปโหลดโลโก้ร้าน</label>
+                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="padding:0.35rem; font-size:0.78rem;" />
+              </div>
+              <div>
+                <label class="label">เซ็นชื่อดิจิทัล (วาดด้วยนิ้ว/เมาส์)</label>
+                <canvas id="sig-canvas" width="220" height="70" style="border:1px solid var(--border); border-radius:0.5rem; background:#f8fafc; touch-action:none;"></canvas>
+                <button onclick="clearSignature()" style="font-size:0.74rem; color:var(--red); background:transparent; text-decoration:underline;">ล้างลายเซ็น</button>
+              </div>
+            </div>
+          </details>
+
+          <div class="grid-2 grid-2-sm">
+            <button onclick="window.print()" class="btn-block btn-blue">🖨️ พิมพ์ / บันทึก PDF (A4)</button>
+            <button onclick="saveDocToCentralCloud()" class="btn-block btn-green">☁️ บันทึกเอกสาร &amp; ส่งสลิปขึ้นระบบกลาง</button>
+          </div>
+        </div>
+
+        <div id="a4-print-area" style="background:#fff; border:1px solid var(--border); border-radius:0.5rem; padding:1.1rem; font-size:0.84rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0f172a; padding-bottom:0.65rem; gap:0.75rem;">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <img id="pv-logo" src="" alt="" class="hidden" style="width:3.5rem; height:3.5rem; object-fit:contain; border-radius:0.4rem;" />
+              <div>
+                <div id="pv-shop" style="font-size:1.1rem; font-weight:800;">PUROnG Electric Service</div>
+                <div id="pv-addr" style="font-size:0.78rem; color:#475569;"></div>
+                <div id="pv-phone" style="font-size:0.78rem; color:#475569;"></div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div id="pv-doc-title" style="font-size:1rem; font-weight:800; color:#1e40af;">ใบเสนอราคา / QUOTATION</div>
+              <div style="font-size:0.78rem;">เลขที่: <strong id="pv-doc-no"></strong></div>
+              <div style="font-size:0.78rem;">วันที่: <span id="pv-doc-date"></span></div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc; padding:0.55rem 0.7rem; border-radius:0.45rem; border:1px solid #e2e8f0; margin:0.65rem 0; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem;">
+            <div>ลูกค้า / โครงการ: <strong id="pv-cust">ลูกค้าทั่วไป</strong></div>
+            <div>ผู้จัดทำ: <strong id="pv-maker">-</strong></div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center" style="width:2.5rem;">#</th>
+                <th>รายการวัสดุอุปกรณ์ / งานติดตั้ง</th>
+                <th class="text-center" style="width:4.5rem;">จำนวน</th>
+                <th class="text-right" style="width:5.5rem;">หน่วยละ</th>
+                <th class="text-right" style="width:6rem;">รวม (บาท)</th>
+              </tr>
+            </thead>
+            <tbody id="pv-tbody"></tbody>
+            <tfoot id="pv-tfoot"></tfoot>
+          </table>
+
+          <div id="pv-slips-section" class="hidden" style="margin-top:0.85rem; border-top:1px dashed #cbd5e1; padding-top:0.65rem;">
+            <div style="font-weight:700; font-size:0.8rem; margin-bottom:0.4rem;">หลักฐานการโอนเงิน / เอกสารแนบ:</div>
+            <div id="pv-slips-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem;"></div>
+          </div>
+
+          <div class="grid-2" style="margin-top:1.5rem; text-align:center; font-size:0.8rem;">
+            <div>
+              <div style="height:3.2rem; display:flex; align-items:flex-end; justify-content:center;">
+                <img id="pv-sig" src="" alt="" class="hidden" style="max-height:3rem;" />
+              </div>
+              <div style="border-top:1px solid #64748b; padding-top:0.25rem; font-weight:700;" id="pv-signer">( ผู้เสนอราคา / ผู้รับเงิน )</div>
+            </div>
+            <div>
+              <div style="height:3.2rem;"></div>
+              <div style="border-top:1px solid #64748b; padding-top:0.25rem; font-weight:700;">( ผู้อนุมัติ / ลูกค้า )</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: RATE EDITOR ==================== -->
+  <div id="rate-modal" class="modal-backdrop no-print">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="rate-modal-title">⚙️ ตั้งค่าราคาเริ่มต้น</strong>
+        <button onclick="closeModal('rate-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.65rem; gap:0.5rem;">
+          <button onclick="addNewRateItem()" class="btn-h btn-green">+ เพิ่มรายการใหม่</button>
+          <button onclick="resetDefaultRates()" class="btn-h btn-red">คืนค่าราคากลางเริ่มต้น</button>
+        </div>
+        <div id="rate-editor-list" style="max-height:60vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: SELECTIVE BACKUP ==================== -->
+  <div id="backup-modal" class="modal-backdrop no-print">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-head">
+        <strong>💾 สำรอง &amp; นำเข้าข้อมูลในเครื่อง (.JSON)</strong>
+        <button onclick="closeModal('backup-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2" style="margin-bottom:0.85rem;">
+          <button onclick="exportDataJSON()" class="btn-block btn-blue">⬇️ ดาวน์โหลดไฟล์ .json</button>
+          <button onclick="copyBackupCode()" class="btn-block btn-slate">📋 คัดลอกรหัสส่ง LINE</button>
+        </div>
+        <div style="background:#f8fafc; padding:0.75rem; border-radius:0.85rem; border:1px solid var(--border-light);">
+          <strong style="font-size:0.86rem;">เลือกหมวดหมู่ที่ต้องการนำเข้า (Selective Import):</strong>
+          <div style="margin:0.5rem 0; font-size:0.84rem; display:flex; flex-direction:column; gap:0.35rem;">
+            <label style="display:flex; align-items:center; gap:0.45rem;"><input id="imp-chk-rates" type="checkbox" checked style="width:1.1rem; height:1.1rem;" /> ราคากลางสินค้า &amp; เรตค่าแรง</label>
+            <label style="display:flex; align-items:center; gap:0.45rem;"><input id="imp-chk-catalog" type="checkbox" checked style="width:1.1rem; height:1.1rem;" /> คลังรายการสินค้า/อุปกรณ์</label>
+            <label style="display:flex; align-items:center; gap:0.45rem;"><input id="imp-chk-panel" type="checkbox" checked style="width:1.1rem; height:1.1rem;" /> วงจรตู้ไฟ &amp; ผังแบบติดตั้ง</label>
+            <label style="display:flex; align-items:center; gap:0.45rem;"><input id="imp-chk-profile" type="checkbox" style="width:1.1rem; height:1.1rem;" /> โปรไฟล์ร้าน โลโก้ &amp; ลายเซ็น</label>
+          </div>
+          <input type="file" accept=".json" onchange="previewImportFile(event)" style="margin-bottom:0.45rem; padding:0.4rem; font-size:0.82rem;" />
+          <textarea id="imp-text-code" rows="2" oninput="previewImportText()" placeholder="หรือวางรหัสข้อมูลที่คัดลอกจาก LINE..."></textarea>
+          <button onclick="confirmSelectiveImport()" class="btn-block btn-green" style="margin-top:0.55rem;">✅ ยืนยันนำเข้าข้อมูล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODULAR SCRIPTS (เรียงลำดับตามการพึ่งพา) ==================== -->
+  <script src="./js/config.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/cloud-auth.js"></script>
+  <script src="./js/calc-price.js"></script>
+  <script src="./js/tools-plan.js"></script>
+  <script src="./js/doc-a4.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
