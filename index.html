@@ -47,6 +47,8 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">PUROnG Electric Pro</h1>
             <span id="net-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium whitespace-nowrap">● พร้อมออฟไลน์</span>
+            <button onclick="openBackupModal(true)" id="online-users-badge" title="แตะเพื่อตั้งค่านับคนออนไลน์เรียลไทม์ (Firebase)" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 font-medium whitespace-nowrap transition cursor-pointer">🟢 ออนไลน์ 1 (เครื่องนี้)</button>
+            <span id="visit-counter-badge" title="ยอดผู้เข้าชมรวมทั้งหมด" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium whitespace-nowrap">👁️ เข้าชม ...</span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</p>
         </div>
@@ -1012,6 +1014,22 @@
           </div>
           <div id="imp-preview-box" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium"></div>
           <button onclick="confirmSelectiveImport()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold active:scale-95">✅ ยืนยันนำเข้าข้อมูลตามหมวดที่ติ๊กเลือก</button>
+        </div>
+
+        <!-- 3. FIREBASE REALTIME ONLINE USERS CONFIG -->
+        <div id="firebase-config-section" class="bg-sky-50 border border-sky-200 p-3 rounded-xl space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-sky-900">3. ตั้งค่านับผู้ใช้ออนไลน์เรียลไทม์ (Firebase ฟรี)</div>
+            <span id="fb-status-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">ยังไม่เชื่อมต่อ</span>
+          </div>
+          <p class="text-[11px] text-sky-800 leading-relaxed">
+            วางลิงก์ <b>Firebase Realtime Database URL</b> ของคุณเพื่อให้นับจำนวนคนออนไลน์สดๆ ร่วมกันทุกเครื่อง (เช่น <code class="bg-white px-1 rounded">https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app</code>)
+          </p>
+          <input id="fb-db-url" type="url" placeholder="https://your-project-default-rtdb.firebasedatabase.app" class="w-full px-2.5 py-2 rounded-xl border border-sky-300 bg-white text-xs font-mono" />
+          <div class="flex gap-2">
+            <button onclick="saveFirebaseDbUrl()" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold active:scale-95">🟢 บันทึกและเชื่อมต่อ</button>
+            <button onclick="clearFirebaseDbUrl()" class="py-2 px-3 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold active:scale-95">ยกเลิกการเชื่อม</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2301,7 +2319,17 @@
 
     // ==================== SELECTIVE BACKUP / IMPORT ====================
     let pendingImportData = null;
-    function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); }
+    function openBackupModal(focusFirebase) {
+      document.getElementById('backup-modal').classList.remove('hidden');
+      document.getElementById('fb-db-url').value = localStorage.getItem('pr_firebase_db_url') || '';
+      updateFirebaseStatusPill();
+      if (focusFirebase) {
+        setTimeout(() => {
+          const sec = document.getElementById('firebase-config-section');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+      }
+    }
     function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
 
     function buildExportPayload() {
@@ -2379,6 +2407,131 @@
       showToast('นำเข้าข้อมูลตามหมวดที่เลือกเรียบร้อยแล้ว');
     }
 
+    // ==================== TOTAL VISITS COUNTER (API + OFFLINE FALLBACK) ====================
+    function initVisitCounter() {
+      const badge = document.getElementById('visit-counter-badge');
+      const localKey = 'pr_visit_count_total';
+      let localCount = parseInt(localStorage.getItem(localKey) || '0', 10);
+
+      const renderCount = (num, isOfflineFallback) => {
+        badge.textContent = `👁️ เข้าชม ${Number(num).toLocaleString()}${isOfflineFallback ? ' (เครื่องนี้)' : ''}`;
+      };
+
+      if (!navigator.onLine) {
+        localCount = localCount + 1;
+        localStorage.setItem(localKey, String(localCount));
+        renderCount(localCount, true);
+        return;
+      }
+
+      fetch('https://api.counterapi.dev/v1/purongair-app/purong-electric-pro/up')
+        .then(res => {
+          if (!res.ok) throw new Error('API Error');
+          return res.json();
+        })
+        .then(data => {
+          const count = data && typeof data.count === 'number' ? data.count : (localCount + 1);
+          localStorage.setItem(localKey, String(count));
+          renderCount(count, false);
+        })
+        .catch(() => {
+          localCount = localCount + 1;
+          localStorage.setItem(localKey, String(localCount));
+          renderCount(localCount, true);
+        });
+    }
+
+    // ==================== REAL-TIME ONLINE USERS (FIREBASE REST PRESENCE) ====================
+    let presenceTimer = null;
+    const sessionId = 'u_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+
+    function getCleanFirebaseUrl() {
+      let url = (localStorage.getItem('pr_firebase_db_url') || '').trim();
+      if (!url) return '';
+      return url.replace(/\/+$/, '');
+    }
+
+    function updateFirebaseStatusPill() {
+      const pill = document.getElementById('fb-status-pill');
+      if (!pill) return;
+      const url = getCleanFirebaseUrl();
+      if (url) {
+        pill.textContent = '● เชื่อมต่อแล้ว';
+        pill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold';
+      } else {
+        pill.textContent = 'ยังไม่เชื่อมต่อ';
+        pill.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold';
+      }
+    }
+
+    function saveFirebaseDbUrl() {
+      const raw = (document.getElementById('fb-db-url').value || '').trim();
+      if (!raw || !raw.startsWith('https://')) {
+        return showToast('กรุณากรอก URL ที่ขึ้นต้นด้วย https:// ให้ถูกต้อง');
+      }
+      localStorage.setItem('pr_firebase_db_url', raw.replace(/\/+$/, ''));
+      updateFirebaseStatusPill();
+      initOnlinePresence();
+      showToast('บันทึกและเชื่อมต่อ Firebase เรียบร้อย');
+    }
+
+    function clearFirebaseDbUrl() {
+      localStorage.removeItem('pr_firebase_db_url');
+      document.getElementById('fb-db-url').value = '';
+      updateFirebaseStatusPill();
+      initOnlinePresence();
+      showToast('ยกเลิกการเชื่อมต่อ Firebase แล้ว');
+    }
+
+    async function syncFirebasePresence() {
+      const badge = document.getElementById('online-users-badge');
+      const baseUrl = getCleanFirebaseUrl();
+      if (!baseUrl) {
+        badge.textContent = '🟢 ออนไลน์ 1 (เครื่องนี้)';
+        return;
+      }
+      if (!navigator.onLine) {
+        badge.textContent = '🟡 ออนไลน์ 1 (ออฟไลน์)';
+        return;
+      }
+
+      const now = Date.now();
+      try {
+        await fetch(`${baseUrl}/presence/${sessionId}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ lastSeen: now })
+        });
+
+        const res = await fetch(`${baseUrl}/presence.json`);
+        if (!res.ok) throw new Error('Read Error');
+        const data = await res.json() || {};
+        const activeCount = Object.values(data).filter(u => u && (now - (u.lastSeen || 0)) <= 45000).length;
+        badge.textContent = `🟢 ออนไลน์ ${Math.max(1, activeCount)} คน`;
+      } catch (e) {
+        badge.textContent = '🟢 ออนไลน์ 1 (เครื่องนี้)';
+      }
+    }
+
+    function initOnlinePresence() {
+      if (presenceTimer) clearInterval(presenceTimer);
+      const baseUrl = getCleanFirebaseUrl();
+      const badge = document.getElementById('online-users-badge');
+      if (!baseUrl) {
+        badge.textContent = '🟢 ออนไลน์ 1 (เครื่องนี้)';
+        return;
+      }
+      syncFirebasePresence();
+      presenceTimer = setInterval(syncFirebasePresence, 15000);
+    }
+
+    window.addEventListener('beforeunload', () => {
+      const baseUrl = getCleanFirebaseUrl();
+      if (baseUrl && navigator.onLine) {
+        fetch(`${baseUrl}/presence/${sessionId}.json`, { method: 'DELETE', keepalive: true }).catch(() => {});
+      }
+    });
+
     // ==================== INITIALIZE ====================
     window.addEventListener('DOMContentLoaded', () => {
       runCalc();
@@ -2393,6 +2546,8 @@
       calcSolar();
       initSignaturePad();
       updateOnlineStatus();
+      initVisitCounter();
+      initOnlinePresence();
     });
   </script>
 </body>
