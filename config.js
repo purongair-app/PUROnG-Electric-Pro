@@ -1,7 +1,7 @@
 // =========================================================================
 // ตั้งค่าระบบกลางสำหรับแอดมิน (แก้ไขเพียง 3 บรรทัดนี้ก่อนอัปโหลดขึ้น GitHub)
 // =========================================================================
-const APP_VERSION = "V.01.11";        // เวอร์ชันแอปที่แสดงในกรอบแถบสถานะ (ปรับได้ เช่น V.01.05 หรือ V.02.00)
+const APP_VERSION = "V.01.12";        // เวอร์ชันแอปที่แสดงในกรอบแถบสถานะ (ปรับได้ เช่น V.01.05 หรือ V.02.00)
 const ADMIN_EMAIL = "admin.airpro@gmail.com"; // อีเมลแอดมิน (เห็นปุ่มตั้งค่าระบบกลางและลิงก์ Sheet/Drive รวม)
 const ADMIN_SETUP_PIN = "9999";              // รหัส PIN แอดมินสำหรับเปิดหน้าตั้งค่าจากไอคอนแม่กุญแจ 🔐
 const DEFAULT_CENTRAL_GAS_URL = "https://script.google.com/macros/s/AKfycbyZG43HnW1XtVTQVKLGYcHXZcZwn00--u058spjrmF4KSPyzaJwgusH9kECJw8t_7-Y/exec";          // วางลิงก์ Web App URL (/exec) ที่ได้จาก Google Apps Script ที่นี่
