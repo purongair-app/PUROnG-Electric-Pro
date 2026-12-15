@@ -4,24 +4,53 @@
 
 let sigCtx = null;
 let isDrawing = false;
+let sigHasStroke = false;
+let sigActiveRole = 'signer'; // 'signer' | 'customer'
+let sigInkColor = '#0f172a';
+let customerSigData = '';
 let pendingImport = null;
 
 function initSignaturePad() {
-  const c = el('sig-canvas');
+  const c = el('sig-fullscreen-canvas');
   if (!c) return;
   sigCtx = c.getContext('2d');
-  sigCtx.lineWidth = 2;
-  sigCtx.lineCap = 'round';
-  sigCtx.strokeStyle = '#0f172a';
 
-  const pos = (e) => {
+  const getPos = (e) => {
     const r = c.getBoundingClientRect();
-    const t = e.touches ? e.touches[0] : e;
-    return { x: t.clientX - r.left, y: t.clientY - r.top };
+    const t = e.touches && e.touches.length ? e.touches[0] : e;
+    const scaleX = c.width / (r.width || 1);
+    const scaleY = c.height / (r.height || 1);
+    return {
+      x: (t.clientX - r.left) * scaleX,
+      y: (t.clientY - r.top) * scaleY
+    };
   };
-  const start = (e) => { isDrawing = true; const p = pos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); };
-  const move = (e) => { if (!isDrawing) return; e.preventDefault(); const p = pos(e); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
-  const end = () => { if (!isDrawing) return; isDrawing = false; state.profile.sig = c.toDataURL(); saveAll(); renderDocPreview(); };
+
+  const start = (e) => {
+    e.preventDefault();
+    isDrawing = true;
+    sigHasStroke = true;
+    const p = getPos(e);
+    sigCtx.lineWidth = Math.max(3, c.width / 220);
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+    sigCtx.strokeStyle = sigInkColor;
+    sigCtx.beginPath();
+    sigCtx.moveTo(p.x, p.y);
+  };
+
+  const move = (e) => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const p = getPos(e);
+    sigCtx.lineTo(p.x, p.y);
+    sigCtx.stroke();
+  };
+
+  const end = () => {
+    if (!isDrawing) return;
+    isDrawing = false;
+  };
 
   c.addEventListener('mousedown', start);
   c.addEventListener('mousemove', move);
@@ -31,12 +60,93 @@ function initSignaturePad() {
   c.addEventListener('touchend', end);
 }
 
-function clearSignature() {
-  const c = el('sig-canvas');
+function setSigInkColor(color) {
+  sigInkColor = color;
+  showToast(color === '#1d4ed8' ? 'เปลี่ยนหมึกเป็นสีน้ำเงิน' : 'เปลี่ยนหมึกเป็นสีดำ');
+}
+
+function openSignatureModal(role) {
+  sigActiveRole = role || 'signer';
+  const titleEl = el('sig-modal-title');
+  if (titleEl) {
+    titleEl.textContent = sigActiveRole === 'customer'
+      ? '✍️ เซ็นชื่อผู้อนุมัติ / ลูกค้า (ขยายเต็มจอ)'
+      : '✍️ เซ็นชื่อผู้เสนอราคา / ผู้รับเงิน (ขยายเต็มจอ)';
+  }
+  el('sig-modal').classList.add('open');
+
+  // Resize canvas to match actual display width with high DPI sharpness
+  requestAnimationFrame(() => {
+    const c = el('sig-fullscreen-canvas');
+    if (!c) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = c.getBoundingClientRect();
+    c.width = Math.max(600, Math.round((rect.width || 640) * dpr));
+    c.height = Math.round(260 * dpr);
+    sigCtx = c.getContext('2d');
+    sigCtx.clearRect(0, 0, c.width, c.height);
+    sigHasStroke = false;
+
+    const existing = sigActiveRole === 'customer' ? customerSigData : state.profile.sig;
+    if (existing) {
+      const img = new Image();
+      img.onload = () => {
+        sigCtx.drawImage(img, 0, 0, c.width, c.height);
+        sigHasStroke = true;
+      };
+      img.src = existing;
+    }
+  });
+}
+
+function clearFullscreenSigCanvas() {
+  const c = el('sig-fullscreen-canvas');
   if (sigCtx && c) sigCtx.clearRect(0, 0, c.width, c.height);
-  state.profile.sig = '';
-  saveAll();
+  sigHasStroke = false;
+}
+
+function confirmFullscreenSignature() {
+  const c = el('sig-fullscreen-canvas');
+  const dataUrl = (c && sigHasStroke) ? c.toDataURL('image/png') : '';
+  if (sigActiveRole === 'customer') {
+    customerSigData = dataUrl;
+  } else {
+    state.profile.sig = dataUrl;
+    saveAll();
+  }
+  updateSigThumbUI();
   renderDocPreview();
+  closeModal('sig-modal');
+  showToast(dataUrl ? '✅ บันทึกลายเซ็นเรียบร้อยแล้ว' : 'ล้างลายเซ็นเรียบร้อยแล้ว');
+}
+
+function clearSignature(role) {
+  const target = role || 'signer';
+  if (target === 'customer') {
+    customerSigData = '';
+  } else {
+    state.profile.sig = '';
+    saveAll();
+  }
+  clearFullscreenSigCanvas();
+  updateSigThumbUI();
+  renderDocPreview();
+  showToast('ล้างลายเซ็นเรียบร้อยแล้ว');
+}
+
+function updateSigThumbUI() {
+  const thumb = el('sig-preview-thumb-signer');
+  const holder = el('sig-placeholder-signer');
+  if (thumb && holder) {
+    if (state.profile.sig) {
+      thumb.src = state.profile.sig;
+      thumb.classList.remove('hidden');
+      holder.classList.add('hidden');
+    } else {
+      thumb.classList.add('hidden');
+      holder.classList.remove('hidden');
+    }
+  }
 }
 
 function handleLogoUpload(e) {
@@ -100,9 +210,33 @@ function openDocModal(type) {
   el('prof-phone').value = state.profile.phone || '';
   el('prof-addr').value = state.profile.addr || '';
   el('prof-signer').value = state.profile.signer || (state.user ? state.user.name : '');
+  if (el('doc-review-confirm')) el('doc-review-confirm').checked = false;
+  updateSigThumbUI();
+  toggleDocExportReady();
   el('doc-modal').classList.add('open');
   calcDepositAmt();
   renderDocPreview();
+}
+
+function toggleDocExportReady() {
+  const ok = !!el('doc-review-confirm')?.checked;
+  const bPrint = el('btn-doc-print');
+  const bCloud = el('btn-doc-cloud');
+  if (bPrint) bPrint.style.opacity = ok ? '1' : '0.55';
+  if (bCloud) bCloud.style.opacity = ok ? '1' : '0.55';
+}
+
+function scrollToDocPreview() {
+  el('a4-print-area')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function exportDocPrint() {
+  if (!el('doc-review-confirm')?.checked) {
+    showToast('กรุณาติ๊กยืนยันการตรวจสอบเอกสารในช่องรีวิวก่อนพิมพ์/บันทึก PDF');
+    el('doc-review-confirm')?.focus();
+    return;
+  }
+  window.print();
 }
 
 function saveProfileAndPreview() {
@@ -161,10 +295,34 @@ function renderDocPreview() {
   else logo.classList.add('hidden');
 
   const sig = el('pv-sig');
-  if (state.profile.sig) { sig.src = state.profile.sig; sig.classList.remove('hidden'); }
-  else sig.classList.add('hidden');
+  const hintSigner = el('pv-sig-hint-signer');
+  if (state.profile.sig) {
+    sig.src = state.profile.sig;
+    sig.classList.remove('hidden');
+    if (hintSigner) hintSigner.classList.add('hidden');
+  } else {
+    sig.classList.add('hidden');
+    if (hintSigner) hintSigner.classList.remove('hidden');
+  }
+
+  const custSig = el('pv-cust-sig');
+  const hintCust = el('pv-sig-hint-customer');
+  if (custSig) {
+    if (customerSigData) {
+      custSig.src = customerSigData;
+      custSig.classList.remove('hidden');
+      if (hintCust) hintCust.classList.add('hidden');
+    } else {
+      custSig.classList.add('hidden');
+      if (hintCust) hintCust.classList.remove('hidden');
+    }
+  }
 
   el('pv-signer').textContent = state.profile.signer ? `( ${state.profile.signer} )` : '( ผู้เสนอราคา / ผู้รับเงิน )';
+  const custName = (el('doc-cust')?.value || '').trim();
+  if (el('pv-cust-signer')) {
+    el('pv-cust-signer').textContent = custName ? `( ${custName} )` : '( ผู้อนุมัติ / ลูกค้า )';
+  }
 
   const { rows, grand } = getDocRowsAndTotal();
   el('pv-tbody').innerHTML = rows.length ? rows.map((r, i) => `
@@ -188,6 +346,25 @@ function renderDocPreview() {
   }
   el('pv-tfoot').innerHTML = footHtml;
 
+  const noteVal = (el('doc-note')?.value || '').trim();
+  const noteBox = el('pv-note-box');
+  if (noteBox) {
+    noteBox.classList.toggle('hidden', !noteVal);
+    if (el('pv-note')) el('pv-note').textContent = noteVal;
+  }
+
+  const revBox = el('doc-review-summary');
+  if (revBox) {
+    const depTxt = type === 'deposit' ? ` • มัดจำ: <strong>${(parseFloat(el('dep-amt')?.value) || 0).toLocaleString()} ฿</strong>` : '';
+    const warnTxt = !rows.length ? '<div style="color:#dc2626; font-weight:700;">⚠️ ยังไม่มีรายการสินค้า/ค่าแรงในเอกสาร กรุณาเลือกจำนวนรายการก่อน</div>' : '';
+    revBox.innerHTML = `
+      <div>• ประเภท: <strong>${titles[type]}</strong> | เลขที่: <strong>${el('doc-no').value}</strong></div>
+      <div>• ลูกค้า: <strong>${el('doc-cust').value || 'ลูกค้าทั่วไป'}</strong> | จำนวนรายการ: <strong>${rows.length} รายการ</strong></div>
+      <div>• ยอดรวมสุทธิ: <strong>${Math.round(grand).toLocaleString()} ฿</strong>${depTxt} | สลิปแนบ: <strong>${state.slips.length} รูป</strong></div>
+      ${warnTxt}
+    `;
+  }
+
   const showSlips = el('doc-print-slips').checked && state.slips.length > 0;
   el('pv-slips-section').classList.toggle('hidden', !showSlips);
   el('pv-slips-grid').innerHTML = state.slips.map((s, idx) => `
@@ -199,6 +376,11 @@ function renderDocPreview() {
 }
 
 async function saveDocToCentralCloud() {
+  if (!el('doc-review-confirm')?.checked) {
+    showToast('กรุณาติ๊กยืนยันการตรวจสอบเอกสารในช่องรีวิวก่อนบันทึกขึ้นระบบกลาง');
+    el('doc-review-confirm')?.focus();
+    return;
+  }
   if (!state.user) {
     closeModal('doc-modal');
     openAuthModal();

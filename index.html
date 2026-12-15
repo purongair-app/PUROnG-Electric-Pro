@@ -904,16 +904,38 @@
                 <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="padding:0.35rem; font-size:0.78rem;" />
               </div>
               <div>
-                <label class="label">เซ็นชื่อดิจิทัล (วาดด้วยนิ้ว/เมาส์)</label>
-                <canvas id="sig-canvas" width="220" height="70" style="border:1px solid var(--border); border-radius:0.5rem; background:#f8fafc; touch-action:none;"></canvas>
-                <button onclick="clearSignature()" style="font-size:0.74rem; color:var(--red); background:transparent; text-decoration:underline;">ล้างลายเซ็น</button>
+                <label class="label">ลายเซ็นผู้เสนอราคา / ผู้รับเงิน (แตะเพื่อขยายเต็มจอ)</label>
+                <div onclick="openSignatureModal('signer')" style="border:1.5px dashed #3b82f6; border-radius:0.6rem; background:#eff6ff; height:4.4rem; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; overflow:hidden; padding:0.25rem;">
+                  <img id="sig-preview-thumb-signer" src="" alt="" class="hidden" style="max-height:3.8rem; max-width:95%; object-fit:contain;" />
+                  <span id="sig-placeholder-signer" style="font-size:0.78rem; font-weight:700; color:#1d4ed8;">✍️ แตะเพื่อเซ็นชื่อ (เด้งขยายเต็มจอ)</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.25rem;">
+                  <button type="button" onclick="openSignatureModal('signer')" style="font-size:0.74rem; color:#2563eb; background:transparent; font-weight:700;">✍️ เปิดจอใหญ่เซ็นชื่อ</button>
+                  <button type="button" onclick="clearSignature('signer')" style="font-size:0.74rem; color:var(--red); background:transparent; text-decoration:underline;">ล้างลายเซ็น</button>
+                </div>
               </div>
             </div>
           </details>
 
+          <div style="background:#f0fdf4; padding:0.7rem; border-radius:0.75rem; border:1px solid #bbf7d0; margin-bottom:0.65rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
+              <strong style="font-size:0.86rem; color:#14532d;">🔍 รีวิวและตรวจสอบความถูกต้องก่อนส่งออก</strong>
+              <button onclick="scrollToDocPreview()" class="btn-h btn-slate" style="font-size:0.76rem;">👁️ เลื่อนดูตัวอย่าง A4 ด้านล่าง</button>
+            </div>
+            <div id="doc-review-summary" style="font-size:0.8rem; color:#166534; background:#fff; padding:0.55rem 0.65rem; border-radius:0.5rem; border:1px solid #dcfce7; margin-bottom:0.5rem; line-height:1.55;"></div>
+            <div style="margin-bottom:0.5rem;">
+              <label class="label" style="color:#166534;">หมายเหตุเพิ่มเติม / เงื่อนไขการรับประกันท้ายเอกสาร (ถ้ามี)</label>
+              <input id="doc-note" type="text" placeholder="เช่น รับประกันงานติดตั้ง 1 ปี / ยืนราคา 15 วัน" oninput="renderDocPreview()" />
+            </div>
+            <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.82rem; font-weight:700; color:#14532d; cursor:pointer;">
+              <input id="doc-review-confirm" type="checkbox" onchange="toggleDocExportReady()" style="width:1.15rem; height:1.15rem;" />
+              <span>ตรวจสอบชื่อลูกค้า รายการสินค้า/ค่าแรง และยอดเงินถูกต้องแล้ว</span>
+            </label>
+          </div>
+
           <div class="grid-2 grid-2-sm">
-            <button onclick="window.print()" class="btn-block btn-blue">🖨️ พิมพ์ / บันทึก PDF (A4)</button>
-            <button onclick="saveDocToCentralCloud()" class="btn-block btn-green">☁️ บันทึกเอกสาร &amp; ส่งสลิปขึ้นระบบกลาง</button>
+            <button id="btn-doc-print" onclick="exportDocPrint()" class="btn-block btn-blue" style="opacity:0.55;">🖨️ พิมพ์ / บันทึก PDF (A4)</button>
+            <button id="btn-doc-cloud" onclick="saveDocToCentralCloud()" class="btn-block btn-green" style="opacity:0.55;">☁️ บันทึกเอกสาร &amp; ส่งสลิปขึ้นระบบกลาง</button>
           </div>
         </div>
 
@@ -958,17 +980,30 @@
             <div id="pv-slips-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:0.5rem;"></div>
           </div>
 
+          <div id="pv-note-box" class="hidden" style="margin-top:0.65rem; font-size:0.78rem; color:#334155; background:#f8fafc; padding:0.45rem 0.65rem; border-radius:0.35rem; border-left:3px solid #64748b;">
+            <strong>หมายเหตุ:</strong> <span id="pv-note"></span>
+          </div>
+
           <div class="grid-2" style="margin-top:1.5rem; text-align:center; font-size:0.8rem;">
-            <div>
-              <div style="height:3.2rem; display:flex; align-items:flex-end; justify-content:center;">
-                <img id="pv-sig" src="" alt="" class="hidden" style="max-height:3rem;" />
+            <div onclick="openSignatureModal('signer')" title="แตะเพื่อเซ็นชื่อผู้เสนอราคา" style="cursor:pointer;">
+              <div style="height:3.4rem; display:flex; align-items:flex-end; justify-content:center; position:relative;">
+                <img id="pv-sig" src="" alt="" class="hidden" style="max-height:3.1rem;" />
+                <span id="pv-sig-hint-signer" class="no-print" style="font-size:0.7rem; color:#3b82f6; background:#eff6ff; border:1px dashed #93c5fd; padding:0.2rem 0.55rem; border-radius:0.4rem;">✍️ แตะเซ็นชื่อผู้เสนอราคา</span>
               </div>
               <div style="border-top:1px solid #64748b; padding-top:0.25rem; font-weight:700;" id="pv-signer">( ผู้เสนอราคา / ผู้รับเงิน )</div>
             </div>
-            <div>
-              <div style="height:3.2rem;"></div>
-              <div style="border-top:1px solid #64748b; padding-top:0.25rem; font-weight:700;">( ผู้อนุมัติ / ลูกค้า )</div>
+            <div onclick="openSignatureModal('customer')" title="แตะเพื่อเซ็นชื่อลูกค้า/ผู้อนุมัติ" style="cursor:pointer;">
+              <div style="height:3.4rem; display:flex; align-items:flex-end; justify-content:center; position:relative;">
+                <img id="pv-cust-sig" src="" alt="" class="hidden" style="max-height:3.1rem;" />
+                <span id="pv-sig-hint-customer" class="no-print" style="font-size:0.7rem; color:#059669; background:#ecfdf5; border:1px dashed #6ee7b7; padding:0.2rem 0.55rem; border-radius:0.4rem;">✍️ แตะให้ลูกค้าเซ็นอนุมัติ</span>
+              </div>
+              <div style="border-top:1px solid #64748b; padding-top:0.25rem; font-weight:700;" id="pv-cust-signer">( ผู้อนุมัติ / ลูกค้า )</div>
             </div>
+          </div>
+
+          <div style="margin-top:1.1rem; padding-top:0.4rem; border-top:1px dotted #e2e8f0; display:flex; justify-content:space-between; align-items:center; font-size:0.65rem; color:#94a3b8; letter-spacing:0.02em;">
+            <span>เอกสารมาตรฐานงานไฟฟ้า • PUROnG Electric Pro</span>
+            <span>Generated by PUROnG Electric Pro System</span>
           </div>
         </div>
       </div>
@@ -1015,6 +1050,37 @@
           <input type="file" accept=".json" onchange="previewImportFile(event)" style="margin-bottom:0.45rem; padding:0.4rem; font-size:0.82rem;" />
           <textarea id="imp-text-code" rows="2" oninput="previewImportText()" placeholder="หรือวางรหัสข้อมูลที่คัดลอกจาก LINE..."></textarea>
           <button onclick="confirmSelectiveImport()" class="btn-block btn-green" style="margin-top:0.55rem;">✅ ยืนยันนำเข้าข้อมูล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 6: FULLSCREEN SIGNATURE PAD ==================== -->
+  <div id="sig-modal" class="modal-backdrop no-print" style="z-index:85; padding:0.4rem;">
+    <div class="modal-box" style="max-width:720px; margin:0.4rem auto; border:2px solid #3b82f6;">
+      <div class="modal-head" style="background:#0f172a;">
+        <strong id="sig-modal-title">✍️ เซ็นชื่อดิจิทัล (ขยายเต็มจอ)</strong>
+        <button type="button" onclick="closeModal('sig-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body" style="padding:0.75rem;">
+        <div style="font-size:0.8rem; color:#475569; margin-bottom:0.45rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem;">
+          <span>ใช้นิ้ว ปากกา Stylus หรือเมาส์เซ็นชื่อในกรอบสีขาวด้านล่าง</span>
+          <div style="display:flex; align-items:center; gap:0.35rem;">
+            <span style="font-size:0.75rem; font-weight:700;">สีหมึก:</span>
+            <button type="button" onclick="setSigInkColor('#0f172a')" class="btn-h" style="background:#0f172a; color:#fff; padding:0.2rem 0.55rem; font-size:0.72rem;">ดำ</button>
+            <button type="button" onclick="setSigInkColor('#1d4ed8')" class="btn-h" style="background:#1d4ed8; color:#fff; padding:0.2rem 0.55rem; font-size:0.72rem;">น้ำเงิน</button>
+          </div>
+        </div>
+        <div id="sig-pad-wrap" style="border:2px solid #2563eb; border-radius:0.75rem; background:#ffffff; overflow:hidden; position:relative; touch-action:none; box-shadow:inset 0 2px 6px rgba(15,23,42,0.06);">
+          <canvas id="sig-fullscreen-canvas" style="display:block; width:100%; height:260px; cursor:crosshair; touch-action:none;"></canvas>
+          <div style="position:absolute; left:1rem; right:1rem; bottom:2.1rem; border-bottom:1px dashed #cbd5e1; pointer-events:none;"></div>
+          <div style="position:absolute; right:0.75rem; bottom:0.45rem; font-size:0.7rem; color:#94a3b8; pointer-events:none;">เส้นบรรทัดลงนาม</div>
+        </div>
+        <div class="grid-3" style="margin-top:0.7rem;">
+          <button type="button" onclick="clearFullscreenSigCanvas()" class="btn-block btn-red" style="font-size:0.84rem;">🧹 ล้างเซ็นใหม่</button>
+          <button type="button" onclick="closeModal('sig-modal')" class="btn-block btn-slate" style="font-size:0.84rem;">ยกเลิก</button>
+          <button type="button" onclick="confirmFullscreenSignature()" class="btn-block btn-green" style="font-size:0.84rem;">✅ บันทึกลายเซ็น</button>
         </div>
       </div>
     </div>
