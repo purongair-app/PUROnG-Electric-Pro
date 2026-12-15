@@ -43,7 +43,7 @@
           <button onclick="triggerInstallPWA()" class="btn-h btn-slate">📲 ติดตั้งแอป</button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.09</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.11</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -934,8 +934,11 @@
             </div>
             <div style="margin-top:0.45rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.4rem;">
               <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" onclick="setLoadSchedulePagePreset('1page')" class="btn-h btn-amber" style="font-size:0.72rem; min-height:1.85rem; padding:0.25rem 0.5rem;">📄 จัดพอดี 1 หน้า</button>
+                <button type="button" onclick="setLoadSchedulePagePreset('2page')" class="btn-h btn-slate" style="font-size:0.72rem; min-height:1.85rem; padding:0.25rem 0.5rem;">📑 จัด 2 หน้า (ตัวใหญ่)</button>
                 <label style="font-size:0.76rem; font-weight:700; color:#1e3a8a;">ขนาดตัวอักษร:
                   <select id="ls-print-scale" onchange="applyLoadScheduleFontScale()" style="padding:0.2rem 0.4rem; font-size:0.76rem; border-radius:0.4rem; width:auto; display:inline-block;">
+                    <option value="0.75">75% (พอดี 1 หน้า)</option>
                     <option value="0.85">85% (เล็กกะทัดรัด)</option>
                     <option value="0.92">92% (เล็กกว่าปกติเล็กน้อย)</option>
                     <option value="1" selected>100% (มาตรฐาน)</option>
@@ -943,8 +946,18 @@
                     <option value="1.2">120% (ใหญ่ชัดเจน)</option>
                   </select>
                 </label>
+                <label style="font-size:0.74rem; font-weight:700; color:#1e3a8a; display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;">
+                  <input id="ls-include-ref" type="checkbox" checked onchange="applyLoadScheduleFontScale()" style="width:0.95rem; height:0.95rem;" />
+                  <span>ตารางอ้างอิง</span>
+                </label>
                 <button type="button" onclick="closeModal('doc-modal'); switchTab('panel');" class="btn-h btn-blue" style="font-size:0.74rem;">🧰 ไปเพิ่ม/แก้ไขวงจรในตู้ไฟ</button>
               </div>
+            </div>
+                      <div style="margin-top:0.45rem; padding-top:0.4rem; border-top:1px dashed #93c5fd; display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; font-size:0.74rem; font-weight:700; color:#1e3a8a;">
+              <span>ช่องลงชื่อบนใบตารางโหลด:</span>
+              <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;"><input id="ls-chk-sig1" type="checkbox" checked onchange="applyLoadScheduleSigCols()" /><span>ผู้สำรวจ/ช่าง</span></label>
+              <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;"><input id="ls-chk-sig2" type="checkbox" checked onchange="applyLoadScheduleSigCols()" /><span>วิศวกร/ผู้ตรวจ</span></label>
+              <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;"><input id="ls-chk-sig3" type="checkbox" checked onchange="applyLoadScheduleSigCols()" /><span>เจ้าของบ้าน/ผู้อนุมัติ</span></label>
             </div>
           </div>
 
@@ -1136,7 +1149,7 @@
               </table>
             </div>
 
-            <div style="margin-top:0.45rem; border:1px solid #94a3b8; border-radius:0.25rem; padding:0.35rem 0.5rem; background:#ffffff;">
+            <div id="pv-ls-ref-section" style="margin-top:0.45rem; border:1px solid #94a3b8; border-radius:0.25rem; padding:0.35rem 0.5rem; background:#ffffff;">
               <div style="font-weight:800; font-size:0.7rem; color:#0f172a; margin-bottom:0.2rem;">2. ตารางอ้างอิงขนาดมิเตอร์ เมนเบรกเกอร์ สายไฟ และหลักดินตามมาตรฐานการไฟฟ้า (กฟภ./กฟน. และ วสท.)</div>
               <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
                 <thead>
@@ -1194,18 +1207,27 @@
               </table>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.8rem; margin-top:0.85rem; text-align:center; font-size:0.7rem; color:#0f172a;">
-              <div>
-                <div style="height:1.5rem;"></div>
-                <div style="border-top:1px solid #475569; padding-top:0.2rem;">ลงชื่อ ......................................................<br/>ผู้สำรวจ / ช่างไฟฟ้า</div>
+            <div id="pv-ls-sigs" style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.8rem; margin-top:0.75rem; text-align:center; font-size:0.7rem; color:#0f172a;">
+              <div id="ls-sig-col-1">
+                <div style="height:1.35rem;"></div>
+                <div style="border-top:1px solid #475569; padding-top:0.2rem;">
+                  <span contenteditable="true" style="outline:none; display:block;">ลงชื่อ ......................................................</span>
+                  <span contenteditable="true" style="outline:none; display:block; font-weight:700;">ผู้สำรวจ / ช่างไฟฟ้า</span>
+                </div>
               </div>
-              <div>
-                <div style="height:1.5rem;"></div>
-                <div style="border-top:1px solid #475569; padding-top:0.2rem;">ลงชื่อ ......................................................<br/>วิศวกร / ผู้ตรวจสอบมาตรฐาน</div>
+              <div id="ls-sig-col-2">
+                <div style="height:1.35rem;"></div>
+                <div style="border-top:1px solid #475569; padding-top:0.2rem;">
+                  <span contenteditable="true" style="outline:none; display:block;">ลงชื่อ ......................................................</span>
+                  <span contenteditable="true" style="outline:none; display:block; font-weight:700;">วิศวกร / ผู้ตรวจสอบมาตรฐาน</span>
+                </div>
               </div>
-              <div>
-                <div style="height:1.5rem;"></div>
-                <div style="border-top:1px solid #475569; padding-top:0.2rem;">ลงชื่อ ......................................................<br/>เจ้าของบ้าน / ผู้อนุมัติ</div>
+              <div id="ls-sig-col-3">
+                <div style="height:1.35rem;"></div>
+                <div style="border-top:1px solid #475569; padding-top:0.2rem;">
+                  <span contenteditable="true" style="outline:none; display:block;">ลงชื่อ ......................................................</span>
+                  <span contenteditable="true" style="outline:none; display:block; font-weight:700;">เจ้าของบ้าน / ผู้อนุมัติ</span>
+                </div>
               </div>
             </div>
           </div>

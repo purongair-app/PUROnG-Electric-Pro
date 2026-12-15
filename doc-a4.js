@@ -475,6 +475,7 @@ function renderDocPreview() {
   if (isLoadSched) {
     try {
       applyLoadScheduleFontScale();
+      applyLoadScheduleSigCols();
       const pPhase = parseInt(el('panel-phase')?.value || String(state.phase || 1)) || 1;
       const pDemand = parseFloat(el('panel-demand')?.value || '0.8') || 0.8;
       const utilityName = el('ls-utility')?.value || 'กฟภ. (PEA)';
@@ -825,5 +826,55 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
   if (el('pv-ls-gwire')) el('pv-ls-gwire').textContent = el('panel-gnd-wire')?.textContent || '-';
   if (el('pv-ls-sum-cnt')) {
     el('pv-ls-sum-cnt').textContent = `L1 = ${sums.L1.toLocaleString()} W  |  L2 = ${sums.L2.toLocaleString()} W  |  L3 = ${sums.L3.toLocaleString()} W`;
+  }
+}
+
+
+function applyLoadScheduleFontScale() {
+  const wrap = el('pv-loadschedule-wrap');
+  if (!wrap) return;
+  const sc = parseFloat(el('ls-print-scale')?.value || '1') || 1;
+  wrap.style.zoom = sc === 1 ? '' : String(sc);
+  const refSec = el('pv-ls-ref-section');
+  const incRef = el('ls-include-ref');
+  if (refSec && incRef) {
+    refSec.classList.toggle('hidden', !incRef.checked);
+  }
+}
+
+function setLoadSchedulePagePreset(mode) {
+  const sel = el('ls-print-scale');
+  const incRef = el('ls-include-ref');
+  if (mode === '1page') {
+    if (sel) sel.value = '0.75';
+    if (incRef) incRef.checked = false;
+    applyLoadScheduleFontScale();
+    showToast('📄 ปรับขนาดตัวอักษร 75% และซ่อนตารางอ้างอิงเพื่อจัดลง 1 หน้า A4 แนวนอน');
+  } else {
+    if (sel) sel.value = '1';
+    if (incRef) incRef.checked = true;
+    applyLoadScheduleFontScale();
+    showToast('📑 ปรับขนาดตัวอักษร 100% พร้อมตารางอ้างอิง (เหมาะสำหรับ 2 หน้า)');
+  }
+}
+
+
+function applyLoadScheduleSigCols() {
+  const c1 = el('ls-sig-col-1');
+  const c2 = el('ls-sig-col-2');
+  const c3 = el('ls-sig-col-3');
+  const k1 = el('ls-chk-sig1')?.checked !== false;
+  const k2 = el('ls-chk-sig2')?.checked !== false;
+  const k3 = el('ls-chk-sig3')?.checked !== false;
+  if (c1) c1.classList.toggle('hidden', !k1);
+  if (c2) c2.classList.toggle('hidden', !k2);
+  if (c3) c3.classList.toggle('hidden', !k3);
+  const visibleCount = [k1, k2, k3].filter(Boolean).length;
+  const grid = el('pv-ls-sigs');
+  if (grid) {
+    grid.classList.toggle('hidden', visibleCount === 0);
+    if (visibleCount > 0) {
+      grid.style.gridTemplateColumns = `repeat(${visibleCount}, 1fr)`;
+    }
   }
 }
