@@ -105,3 +105,26 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 });
+
+
+function openGuideModal() {
+  const m = el('guide-modal');
+  if (!m) return;
+  const inp = el('guide-search-input');
+  if (inp) inp.value = '';
+  filterUserGuide();
+  m.classList.add('open');
+}
+
+function scrollGuideSection(secId) {
+  const target = el(secId);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function filterUserGuide() {
+  const q = (el('guide-search-input')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#guide-modal .guide-card').forEach(card => {
+    const match = !q || card.textContent.toLowerCase().includes(q);
+    card.style.display = match ? 'block' : 'none';
+  });
+}

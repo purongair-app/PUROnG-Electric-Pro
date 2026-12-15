@@ -27,6 +27,7 @@
           </div>
         </div>
         <div class="header-actions">
+          <button onclick="openGuideModal()" class="btn-h btn-green" title="คู่มือการใช้งานทุกเมนูและขั้นตอนออกเอกสาร">📖 คู่มือ</button>
           <button onclick="toggleFontScale()" id="btn-font-scale" class="btn-h btn-slate" title="ขยายตัวอักษร">ก+</button>
           <button onclick="openDocModal('quotation')" class="btn-h btn-amber">📄 เอกสาร A4</button>
           <button onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue">👤 เข้าสู่ระบบ</button>
@@ -953,6 +954,10 @@
                 </select>
               </div>
             </div>
+            <div style="margin-top:0.45rem; padding-top:0.4rem; border-top:1px dashed #f59e0b; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem;">
+              <span id="dep-qt-ref-info" style="font-size:0.75rem; color:#92400e;">💡 ยอดมัดจำคำนวณจากรายการวัสดุ + ค่าแรงที่เลือกไว้ในหน้าปัจจุบันโดยอัตโนมัติ</span>
+              <button type="button" onclick="calcDepositAmt()" class="btn-h btn-amber" style="font-size:0.74rem;">🔄 คำนวณยอดมัดจำใหม่</button>
+            </div>
           </div>
 
           <div id="doc-slips-group" style="background:#eff6ff; padding:0.65rem; border-radius:0.75rem; border:1px solid #bfdbfe; margin-bottom:0.65rem;">
@@ -1045,6 +1050,10 @@
             <div>ลูกค้า / โครงการ: <strong id="pv-cust">ลูกค้าทั่วไป</strong></div>
             <div>ผู้จัดทำ: <strong id="pv-maker">-</strong></div>
           </div>
+          </div>
+          <div id="pv-cloud-ref-banner" class="hidden" style="background:#fffbeb; border:1px solid #f59e0b; color:#92400e; padding:0.4rem 0.65rem; border-radius:0.4rem; margin-bottom:0.55rem; font-size:0.75rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span id="pv-cloud-ref-text"></span>
+            <button type="button" onclick="clearCloudRefDoc()" class="no-print" style="background:#fef3c7; border:1px solid #d97706; color:#92400e; border-radius:0.3rem; padding:0.15rem 0.45rem; font-size:0.7rem; cursor:pointer;">ยกเลิกการดึงจากคลาวด์</button>
           </div>
 
           <div id="pv-standard-table-wrap">
@@ -1301,6 +1310,105 @@
       </div>
       <div class="modal-body">
         <div id="fp-saved-list" style="max-height:60vh; overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== MODAL 8: USER MANUAL / GUIDE ==================== -->
+  <div id="guide-modal" class="modal-backdrop no-print" style="z-index:85;">
+    <div class="modal-box" style="max-width:720px;">
+      <div class="modal-head" style="background:#065f46;">
+        <strong>📖 คู่มือการใช้งาน PUROnG Electric Pro (ครบทุกเมนู &amp; ขั้นตอนออกเอกสาร)</strong>
+        <button onclick="closeModal('guide-modal')" class="btn-h btn-slate">✕ ปิด</button>
+      </div>
+      <div class="modal-body" style="max-height:80vh; overflow-y:auto; font-size:0.86rem; line-height:1.55;">
+        <div style="margin-bottom:0.65rem;">
+          <input id="guide-search-input" type="text" oninput="filterUserGuide()" placeholder="🔍 ค้นหาวิธีใช้งาน เช่น ใบเสนอราคา, ใบมัดจำ, ใบเสร็จ, ตู้ไฟ, ตารางโหลด, สลิป, ร่างแบบ..." />
+        </div>
+
+        <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <button onclick="scrollGuideSection('gd-doc-flow')" class="btn-h btn-amber">📄 ออกใบเสนอราคา → มัดจำ → ใบเสร็จ</button>
+          <button onclick="scrollGuideSection('gd-tabs')" class="btn-h btn-blue">🧭 คู่มือ 6 แท็บหลัก</button>
+          <button onclick="scrollGuideSection('gd-loadsched')" class="btn-h btn-green">📊 ตารางโหลด กฟภ./วสท.</button>
+          <button onclick="scrollGuideSection('gd-cloud')" class="btn-h btn-slate">☁️ บัญชีสมาชิก &amp; คลาวด์กลาง</button>
+        </div>
+
+        <!-- SECTION 1: DOCUMENT WORKFLOW -->
+        <div id="gd-doc-flow" class="guide-card" style="background:#fffbeb; border:1px solid #fde68a; border-radius:0.75rem; padding:0.8rem; margin-bottom:0.75rem;">
+          <div style="font-weight:800; font-size:0.95rem; color:#92400e; margin-bottom:0.45rem;">1. ขั้นตอนออกเอกสารครบวงจร: ใบเสนอราคา → ใบมัดจำ → ใบเสร็จรับเงิน → ใบส่งมอบงาน</div>
+
+          <div style="background:#fff; border-radius:0.55rem; padding:0.65rem; border:1px solid #fef3c7; margin-bottom:0.5rem;">
+            <strong style="color:#1e40af;">ขั้นที่ 1: เตรียมรายการสินค้าและค่าแรงก่อนออกเอกสาร</strong>
+            <ol style="margin:0.3rem 0 0 1.2rem; padding:0;">
+              <li>ไปที่แท็บ <strong>🏷️ ราคา</strong> กดปุ่ม <strong>+</strong> เพื่อเลือกรายการวัสดุ/อุปกรณ์และจำนวนที่ใช้จริง (ตั้งค่าส่วนลดหรือติ๊ก VAT 7% ได้ด้านล่าง)</li>
+              <li>ไปที่แท็บ <strong>👷 ค่าแรง</strong> เลือกตัวคูณสภาพหน้างาน (เช่น ทั่วไป ×1.0, รีโนเวท ×1.2, กรีดผนัง ×1.35) แล้วกด <strong>+</strong> เพิ่มรายการงานติดตั้ง</li>
+            </ol>
+          </div>
+
+          <div style="background:#fff; border-radius:0.55rem; padding:0.65rem; border:1px solid #fef3c7; margin-bottom:0.5rem;">
+            <strong style="color:#047857;">ขั้นที่ 2: ออกใบเสนอราคา (Quotation — เลขที่ QT-...)</strong>
+            <ol style="margin:0.3rem 0 0 1.2rem; padding:0;">
+              <li>กดปุ่มสีเหลือง <strong>📄 เอกสาร A4</strong> ที่แถบด้านบน</li>
+              <li>เลือกประเภทเอกสารเป็น <strong>1) ใบเสนอราคา</strong> และเลือกขอบเขตรายการเป็น <strong>รวมค่าวัสดุ + ค่าแรงติดตั้ง</strong></li>
+              <li>กรอก <strong>ชื่อลูกค้า / โครงการ</strong>, แตะกล่องลายเซ็นบนกระดาษเพื่อเซ็นชื่อช่าง (และให้ลูกค้าเซ็นอนุมัติได้)</li>
+              <li>ตรวจยอดในกล่อง <strong>🔍 รีวิวและตรวจสอบความถูกต้อง</strong> ติ๊กยืนยัน แล้วกด <strong>🖨️ พิมพ์ / บันทึก PDF (A4)</strong> หรือ <strong>☁️ บันทึกเอกสารขึ้นระบบกลาง</strong></li>
+            </ol>
+          </div>
+
+          <div style="background:#fff; border-radius:0.55rem; padding:0.65rem; border:1px solid #fef3c7; margin-bottom:0.5rem;">
+            <strong style="color:#b45309;">ขั้นที่ 3: ดึงยอดจากใบเสนอราคาเดิมมาออกใบรับเงินมัดจำ (Deposit — เลขที่ DP-...)</strong>
+            <ol style="margin:0.3rem 0 0 1.2rem; padding:0;">
+              <li><strong>ไม่ต้องกรอกรายการใหม่:</strong> ตราบใดที่ยังไม่ได้ล้างจำนวนในแท็บ <strong>ราคา</strong> และ <strong>ค่าแรง</strong> ยอดรวมทั้งหมดจะยังอยู่ครบ</li>
+              <li>กดปุ่ม <strong>📄 เอกสาร A4</strong> แล้วเปลี่ยนช่อง <strong>ประเภทเอกสาร</strong> เป็น <strong>2) ใบรับเงินมัดจำ</strong></li>
+              <li>เลือกเปอร์เซ็นต์มัดจำ (<strong>30% / 40% / 50%</strong> หรือ <strong>กำหนดเอง</strong>) ระบบจะคำนวณ <strong>ยอดรับเงินมัดจำงวดนี้</strong> และ <strong>ยอดคงเหลือชำระวันส่งมอบงาน</strong> ให้อัตโนมัติ</li>
+              <li>แนบรูป <strong>สลิปโอนเงินมัดจำ</strong> จากลูกค้า ติ๊กยืนยัน แล้วกดบันทึกขึ้นระบบกลางหรือพิมพ์ PDF ส่งลูกค้า</li>
+            </ol>
+          </div>
+
+          <div style="background:#fff; border-radius:0.55rem; padding:0.65rem; border:1px solid #fef3c7;">
+            <strong style="color:#0f172a;">ขั้นที่ 4: ออกใบเสร็จรับเงิน (Receipt — RC-...) และใบส่งมอบงาน (Handover — HO-...)</strong>
+            <ol style="margin:0.3rem 0 0 1.2rem; padding:0;">
+              <li>เมื่อทำงานเสร็จและรับชำระครบ ให้กด <strong>📄 เอกสาร A4</strong> แล้วเปลี่ยนประเภทเอกสารเป็น <strong>3) ใบเสร็จรับเงิน</strong> (หรือ <strong>4) ใบส่งมอบงาน &amp; ใบรับประกัน</strong>)</li>
+              <li>หากมีการเพิ่ม/ลดอุปกรณ์หน้างานจริง ให้ปรับจำนวนในแท็บ <strong>ราคา / ค่าแรง</strong> ก่อนเปิดเอกสาร ยอดในใบเสร็จจะอัปเดตตรงตามหน้างานทันที</li>
+              <li>แนบสลิปโอนเงินงวดสุดท้าย กรอกเงื่อนไขรับประกันในช่องหมายเหตุ ติ๊กยืนยัน และส่งออกเอกสารได้ทันที</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- SECTION 2: ALL 6 TABS GUIDE -->
+        <div id="gd-tabs" class="guide-card" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:0.75rem; padding:0.8rem; margin-bottom:0.75rem;">
+          <div style="font-weight:800; font-size:0.95rem; color:#1e3a8a; margin-bottom:0.45rem;">2. คู่มือการใช้งานทั้ง 6 เมนูหลัก (แถบเมนูด้านล่าง)</div>
+          <ul style="margin:0 0 0 1.1rem; padding:0; display:flex; flex-direction:column; gap:0.45rem;">
+            <li><strong>⚡ แท็บ "คำนวณ":</strong> คำนวณกระแสไฟฟ้า (A), ขนาดเบรกเกอร์ (MCB), ขนาดสายไฟ THW/VAF/NYY และขนาดท่อร้อยสาย ตามมาตรฐาน วสท. ทั้งระบบ 1 เฟส 220V และ 3 เฟส 380V</li>
+            <li><strong>🧰 แท็บ "ตู้ไฟ":</strong> ออกแบบตู้ Consumer Unit / Load Center เพิ่มวงจรย่อย จัดสมดุลเฟส L1/L2/L3 คำนวณขนาดมิเตอร์การไฟฟ้า เมนเบรกเกอร์ สายเมน และสายดินอัตโนมัติ พร้อมปุ่มส่งเข้าใบเสนอราคาและตารางโหลด กฟภ.</li>
+            <li><strong>📦 แท็บ "สินค้า":</strong> คลังอุปกรณ์สำเร็จรูปสำหรับงานประจำ กดเลือกชุดโหลดหรือเพิ่มรายการอุปกรณ์ที่ใช้บ่อยเพื่อดึงไปคำนวณตู้ไฟหรือคิดราคาได้รวดเร็ว</li>
+            <li><strong>🏷️ แท็บ "ราคา":</strong> ตารางราคากลางวัสดุและอุปกรณ์ไฟฟ้า ปรับเพิ่ม-ลดจำนวน แก้ไขราคาต่อหน่วย คิดส่วนลด และ VAT 7% พร้อมปุ่มคัดลอกสรุปส่ง LINE</li>
+            <li><strong>👷 แท็บ "ค่าแรง":</strong> ตารางค่าแรงติดตั้งแยกตามจุดงาน มีตัวคูณความยากง่ายของหน้างาน (เดินลอย / รีโนเวท / กรีดผนัง) และช่องบวกค่าเดินทางหรือเหมาเพิ่ม</li>
+            <li><strong>📐 แท็บ "แบบ/บิล":</strong> รวมเครื่องมือช่าง 6 อย่างในหน้าเดียว ได้แก่ <strong>1) วาดแบบแปลนผังไฟฟ้า (Floor Plan)</strong> พร้อมบันทึกแบบร่างและแนบลง A4, <strong>2) คำนวณบิลค่าไฟ PEA/MEA</strong>, <strong>3) แรงดันตก (Voltage Drop)</strong>, <strong>4) คำนวณแสงสว่าง (Lux)</strong>, <strong>5) ขนาดท่อร้อยสาย</strong> และ <strong>6) ออกแบบโซลาร์เซลล์ (Solar ROI)</strong></li>
+          </ul>
+        </div>
+
+        <!-- SECTION 3: LOAD SCHEDULE -->
+        <div id="gd-loadsched" class="guide-card" style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:0.75rem; padding:0.8rem; margin-bottom:0.75rem;">
+          <div style="font-weight:800; font-size:0.95rem; color:#065f46; margin-bottom:0.4rem;">3. วิธีทำตารางบันทึกโหลดมาตรฐาน กฟภ./กฟน. และ วสท. (A4)</div>
+          <ol style="margin:0 0 0 1.2rem; padding:0;">
+            <li>เพิ่มรายการวงจรย่อยในแท็บ <strong>🧰 ตู้ไฟ</strong> (หรือคลิกพิมพ์แก้ชื่อวงจร วัตต์ ขนาด MCB สาย L/N สาย G และท่อในตารางโหลดได้โดยตรง)</li>
+            <li>กดปุ่มสีเขียว <strong>📊 ตารางโหลด กฟภ. (A4)</strong> ในหน้าตู้ไฟ ระบบจะจัดหน้าตารางโหลดเฉพาะทางโดยซ่อนหัวบิลร้านและราคาออกให้อัตโนมัติ</li>
+            <li>กรอกการไฟฟ้าพื้นที่ สถานที่ติดตั้ง ชื่อวิศวกร/ช่างผู้ควบคุมงาน ติ๊กยืนยัน แล้วกด <strong>🖨️ พิมพ์ / บันทึก PDF (A4)</strong></li>
+          </ol>
+        </div>
+
+        <!-- SECTION 4: CLOUD & HEADER TOOLS -->
+        <div id="gd-cloud" class="guide-card" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:0.75rem; padding:0.8rem;">
+          <div style="font-weight:800; font-size:0.95rem; color:#0f172a; margin-bottom:0.4rem;">4. ปุ่มเครื่องมือแถบด้านบน &amp; ระบบสมาชิกคลาวด์กลาง</div>
+          <ul style="margin:0 0 0 1.1rem; padding:0; display:flex; flex-direction:column; gap:0.35rem;">
+            <li><strong>👤 เข้าสู่ระบบ / บัญชีผู้ใช้:</strong> สมัครสมาชิกด้วยอีเมล แก้ไขชื่อ/เบอร์โทร/รหัสผ่าน และกดดึงประวัติเอกสารพร้อมลิงก์รูปสลิปย้อนหลังได้ทุกเครื่อง</li>
+            <li><strong>💾 สำรอง/กู้คืนข้อมูล:</strong> ส่งออกไฟล์สำรองข้อมูลการตั้งค่า ราคา และวงจรในเครื่องเป็นไฟล์ JSON เก็บไว้หรือย้ายเครื่อง</li>
+            <li><strong>ก+ (ขยายตัวอักษร):</strong> ปรับขนาดตัวหนังสือทั้งแอปให้ใหญ่ขึ้นสำหรับอ่านง่ายขณะทำงานหน้างาน</li>
+            <li><strong>👑 แอดมินระบบ (เฉพาะแอดมิน):</strong> ดูเอกสารและสลิปของสมาชิกทุกคนในระบบ ค้นหาตามชื่อช่าง/ลูกค้า และเปิดลิงก์ Google Sheet / Drive รวมได้ทันที</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

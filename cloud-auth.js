@@ -247,11 +247,16 @@ async function fetchMyCloudDocs() {
     });
     if (res.status === 'ok') {
       el('my-cloud-docs-box').classList.remove('hidden');
-      el('my-cloud-docs-list').innerHTML = res.docs.length ? res.docs.map(d => `
-        <div class="list-row" style="flex-direction:column; align-items:flex-start;">
+      window.myCloudDocsCache = res.docs || [];
+      el('my-cloud-docs-list').innerHTML = window.myCloudDocsCache.length ? window.myCloudDocsCache.map((d, idx) => `
+        <div class="list-row" style="flex-direction:column; align-items:flex-start; gap:0.35rem;">
           <div style="font-weight:700;">${d.docType} • ${d.docNo}</div>
           <div style="font-size:0.78rem; color:var(--muted);">ลูกค้า: ${d.customer} | ยอดรวม: ${Number(d.total).toLocaleString()} ฿ (${d.date})</div>
-          ${d.slips ? `<div style="margin-top:0.25rem;">${d.slips.split(',').map((u, idx) => `<a href="${u.trim()}" target="_blank" style="font-size:0.76rem; color:var(--blue); margin-right:0.5rem;">📎 ดูรูปสลิป ${idx + 1} ↗</a>`).join('')}</div>` : ''}
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-top:0.15rem;">
+            <button type="button" onclick="useCloudDocForNewType(${idx}, 'deposit')" class="btn-h btn-amber" style="font-size:0.72rem;">💰 ดึงออกใบมัดจำ</button>
+            <button type="button" onclick="useCloudDocForNewType(${idx}, 'receipt')" class="btn-h btn-green" style="font-size:0.72rem;">🧾 ดึงออกใบเสร็จ</button>
+          </div>
+          ${d.slips ? `<div style="margin-top:0.15rem;">${d.slips.split(',').map((u, sIdx) => `<a href="${u.trim()}" target="_blank" style="font-size:0.76rem; color:var(--blue); margin-right:0.5rem;">📎 ดูรูปสลิป ${sIdx + 1} ↗</a>`).join('')}</div>` : ''}
         </div>
       `).join('') : '<div style="font-size:0.8rem; color:var(--muted);">ยังไม่มีประวัติเอกสารในระบบ</div>';
     } else {
@@ -369,4 +374,56 @@ async function submitUpdateUserProfile() {
   } catch (e) {
     showToast('💾 บันทึกในเครื่องแล้ว (ออฟไลน์/รอซิงก์คลาวด์)');
   }
+}
+
+
+function findPaidDepositForDoc(doc, allDocs) {
+  if (!doc) return 0;
+  let paid = Number(doc.deposit) || 0;
+  if (Array.isArray(allDocs)) {
+    const custKey = String(doc.customer || '').trim().toLowerCase();
+    const noKey = String(doc.docNo || '').trim().toLowerCase();
+    allDocs.forEach(item => {
+      if (!item || item === doc) return;
+      const itemDep = Number(item.deposit) || 0;
+      if (itemDep <= 0) return;
+      const tStr = String(item.docType || '').toLowerCase();
+      const sumStr = String(item.summary || '').toLowerCase();
+      const noteMatch = noKey && sumStr.includes(noKey);
+      const custMatch = custKey && String(item.customer || '').trim().toLowerCase() === custKey && (tStr.includes('มัดจำ') || tStr.includes('deposit'));
+      if (noteMatch || custMatch) {
+        paid = Math.max(paid, itemDep);
+      }
+    });
+  }
+  return paid;
+}
+
+function useCloudDocForNewType(idx, targetType) {
+  const list = window.myCloudDocsCache || [];
+  const doc = list[idx];
+  if (!doc) return;
+  const paidDep = findPaidDepositForDoc(doc, list);
+  activeCloudRefDoc = Object.assign({}, doc, { paidDeposit: paidDep });
+  closeModal('auth-modal');
+  openDocModal(targetType || 'deposit');
+  if (el('doc-cust') && doc.customer) {
+    el('doc-cust').value = doc.customer;
+  }
+  const noteEl = el('doc-note');
+  if (noteEl && !noteEl.value.trim()) {
+    if ((targetType === 'receipt' || targetType === 'handover') && paidDep > 0) {
+      noteEl.value = `อ้างอิงเลขที่ ${doc.docNo} ยอดรวม ${Number(doc.total || 0).toLocaleString()} บ. หักมัดจำแล้ว ${Math.round(paidDep).toLocaleString()} บ.`;
+    } else {
+      noteEl.value = `อ้างอิงเอกสาร ${doc.docType} เลขที่ ${doc.docNo} (ยอดรวม ${Number(doc.total || 0).toLocaleString()} บาท)`;
+    }
+  }
+  if (targetType === 'deposit') {
+    calcDepositAmt();
+  }
+  renderDocPreview();
+  const msgDep = ((targetType === 'receipt' || targetType === 'handover') && paidDep > 0)
+    ? ` (หักมัดจำ ${Math.round(paidDep).toLocaleString()} ฿)`
+    : '';
+  showToast(`📌 ดึงยอด ${Number(doc.total || 0).toLocaleString()} ฿ จากเลขที่ ${doc.docNo}${msgDep} มาเตรียมออกเอกสารแล้ว`);
 }
