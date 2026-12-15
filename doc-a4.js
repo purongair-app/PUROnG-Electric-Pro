@@ -344,6 +344,13 @@ function renderDocPreview() {
   const type = el('doc-type').value;
   const isLoadSched = type === 'loadschedule';
   el('deposit-fields').classList.toggle('hidden', type !== 'deposit');
+  el('doc-scope-group')?.classList.toggle('hidden', isLoadSched);
+  el('doc-slips-group')?.classList.toggle('hidden', isLoadSched);
+  el('doc-shop-settings-group')?.classList.toggle('hidden', isLoadSched);
+  el('pv-standard-header-wrap')?.classList.toggle('hidden', isLoadSched);
+  el('pv-standard-meta-wrap')?.classList.toggle('hidden', isLoadSched);
+  el('pv-logo-wrap')?.classList.toggle('hidden', isLoadSched);
+  el('pv-signatures-wrap')?.classList.toggle('hidden', isLoadSched);
   el('loadschedule-fields')?.classList.toggle('hidden', !isLoadSched);
   el('pv-standard-table-wrap')?.classList.toggle('hidden', isLoadSched);
   el('pv-loadschedule-wrap')?.classList.toggle('hidden', !isLoadSched);
@@ -443,39 +450,67 @@ function renderDocPreview() {
     const gndWireTxt = el('panel-gnd-wire')?.textContent || '10 sq.mm.';
 
     const sums = { L1: 0, L2: 0, L3: 0 };
-    el('pv-ls-tbody').innerHTML = circuits.length ? circuits.map((c, idx) => {
-      const cAmp = c.watt / (220 * 0.85);
-      lsTotalW += c.watt;
-      lsTotalA += cAmp;
-      sums[c.line || 'L1'] = (sums[c.line || 'L1'] || 0) + c.watt;
-      const spec = getEitCircuitSpec(c.mcb);
-      return `
-        <tr>
-          <td class="text-center"><strong>${idx + 1}</strong></td>
-          <td>${c.name}</td>
-          <td class="text-right">${c.watt.toLocaleString()}</td>
-          <td class="text-right">${cAmp.toFixed(1)}</td>
-          <td class="text-center">${pPhase === 3 ? (c.line || 'L1') : '1P'}</td>
-          <td class="text-center"><strong>${c.mcb}A</strong></td>
-          <td class="text-center">${spec.wire}</td>
-          <td class="text-center">${spec.gnd}</td>
-          <td class="text-center">${spec.pipe}</td>
-        </tr>
-      `;
-    }).join('') : '<tr><td colspan="9" class="text-center" style="padding:0.9rem; color:#64748b;">ยังไม่มีวงจรในตู้ไฟ — กรุณากดปุ่ม "🧰 ไปเพิ่ม/แก้ไขวงจรในตู้ไฟ" เพื่อเพิ่มรายการโหลด</td></tr>';
+    const totalSlots = Math.max(12, circuits.length);
+    let rowsHtml = '';
+    for (let i = 0; i < totalSlots; i++) {
+      const c = circuits[i];
+      if (c) {
+        const cAmp = c.watt / (220 * 0.85);
+        lsTotalW += c.watt;
+        lsTotalA += cAmp;
+        sums[c.line || 'L1'] = (sums[c.line || 'L1'] || 0) + c.watt;
+        const spec = getEitCircuitSpec(c.mcb);
+        rowsHtml += `
+          <tr>
+            <td class="text-center"><strong>${i + 1}</strong></td>
+            <td>${c.name}</td>
+            <td class="text-right">${c.watt.toLocaleString()}</td>
+            <td class="text-right">${cAmp.toFixed(1)}</td>
+            <td class="text-center">${pPhase === 3 ? (c.line || 'L1') : '1P'}</td>
+            <td class="text-center"><strong>${c.mcb}A</strong></td>
+            <td class="text-center">${spec.wire}</td>
+            <td class="text-center">${spec.gnd}</td>
+            <td class="text-center">${spec.pipe}</td>
+          </tr>
+        `;
+      } else {
+        rowsHtml += `
+          <tr style="color:#94a3b8;">
+            <td class="text-center">${i + 1}</td>
+            <td>&nbsp;</td>
+            <td class="text-right">-</td>
+            <td class="text-right">-</td>
+            <td class="text-center">${pPhase === 3 ? '-' : '1P'}</td>
+            <td class="text-center">-</td>
+            <td class="text-center">-</td>
+            <td class="text-center">-</td>
+            <td class="text-center">-</td>
+          </tr>
+        `;
+      }
+    }
+    el('pv-ls-tbody').innerHTML = rowsHtml;
 
     const demandW = lsTotalW * pDemand;
     const demandA = pPhase === 1 ? (demandW / (220 * 0.85)) : (demandW / (380 * 1.732 * 0.85));
-    const phaseBalanceStr = pPhase === 3
-      ? ` | สมดุลเฟส: L1=${sums.L1.toLocaleString()}W, L2=${sums.L2.toLocaleString()}W, L3=${sums.L3.toLocaleString()}W`
-      : '';
 
-    if (el('pv-ls-header-summary')) {
-      el('pv-ls-header-summary').innerHTML = `
-        <div><strong>หน่วยงานการไฟฟ้า:</strong> ${utilityName} ${locTxt ? `• <strong>สถานที่ติดตั้ง:</strong> ${locTxt}` : ''} ${engTxt ? `• <strong>ผู้รับรอง:</strong> ${engTxt}` : ''}</div>
-        <div><strong>ระบบไฟฟ้า:</strong> ${pPhase === 3 ? '3 เฟส 4 สาย 380/220V 50Hz' : '1 เฟส 2 สาย 220V 50Hz'} • <strong>ขนาดมิเตอร์:</strong> ${meterTxt} • <strong>เมนเบรกเกอร์:</strong> ${mainMcbTxt}</div>
-        <div><strong>สายเมนเข้าตู้ (IEC01/THW):</strong> ${mainWireTxt} • <strong>สายหลักดิน (G):</strong> ${gndWireTxt} • <strong>Demand Factor:</strong> ${Math.round(pDemand * 100)}%${phaseBalanceStr}</div>
-      `;
+    if (el('pv-ls-cust-top')) el('pv-ls-cust-top').textContent = el('doc-cust')?.value || 'ลูกค้าทั่วไป';
+    if (el('pv-ls-maker-top')) el('pv-ls-maker-top').textContent = state.user ? `${state.user.name} (${state.user.email})` : (state.profile.signer || 'ผู้จัดทำ');
+    if (el('pv-ls-docno-top')) el('pv-ls-docno-top').textContent = el('doc-no')?.value || '-';
+    if (el('pv-ls-date-top')) el('pv-ls-date-top').textContent = new Date().toLocaleDateString('th-TH');
+    if (el('pv-ls-util')) el('pv-ls-util').textContent = utilityName;
+    if (el('pv-ls-loc')) el('pv-ls-loc').textContent = locTxt || (el('doc-cust')?.value || '-');
+    if (el('pv-ls-eng')) el('pv-ls-eng').textContent = engTxt || (state.profile.signer || '-');
+    if (el('pv-ls-sys')) el('pv-ls-sys').textContent = pPhase === 3 ? '3 เฟส 4 สาย 380/220V 50Hz' : '1 เฟส 2 สาย 220V 50Hz';
+    if (el('pv-ls-meter')) el('pv-ls-meter').textContent = meterTxt;
+    if (el('pv-ls-main')) el('pv-ls-main').textContent = mainMcbTxt;
+    if (el('pv-ls-mwire')) el('pv-ls-mwire').textContent = mainWireTxt;
+    if (el('pv-ls-gwire')) el('pv-ls-gwire').textContent = gndWireTxt;
+    if (el('pv-ls-df')) el('pv-ls-df').textContent = `${Math.round(pDemand * 100)}% / PF 0.85`;
+    if (el('pv-ls-phase-line')) {
+      el('pv-ls-phase-line').textContent = pPhase === 3
+        ? `สมดุลโหลดรายเฟส: L1 = ${sums.L1.toLocaleString()} W | L2 = ${sums.L2.toLocaleString()} W | L3 = ${sums.L3.toLocaleString()} W`
+        : '';
     }
 
     if (el('pv-ls-tfoot')) {
