@@ -930,7 +930,18 @@
                 <input id="ls-show-ref-table" type="checkbox" checked onchange="renderDocPreview()" style="width:1rem; height:1rem;" />
                 <span>พิมพ์ตารางเกณฑ์มาตรฐาน กฟภ./กฟน. และ วสท. ท้ายตารางโหลด</span>
               </label>
-              <button type="button" onclick="closeModal('doc-modal'); switchTab('panel');" class="btn-h btn-blue" style="font-size:0.74rem;">🧰 ไปเพิ่ม/แก้ไขวงจรในตู้ไฟ</button>
+              <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <label style="font-size:0.76rem; font-weight:700; color:#1e3a8a;">ขนาดตัวอักษร:
+                  <select id="ls-print-scale" onchange="applyLoadScheduleFontScale()" style="padding:0.2rem 0.4rem; font-size:0.76rem; border-radius:0.4rem; width:auto; display:inline-block;">
+                    <option value="0.85">85% (เล็กกะทัดรัด)</option>
+                    <option value="0.92">92% (เล็กกว่าปกติเล็กน้อย)</option>
+                    <option value="1" selected>100% (มาตรฐาน)</option>
+                    <option value="1.1">110% (ใหญ่กว่าปกติเล็กน้อย)</option>
+                    <option value="1.2">120% (ใหญ่ชัดเจน)</option>
+                  </select>
+                </label>
+                <button type="button" onclick="closeModal('doc-modal'); switchTab('panel');" class="btn-h btn-blue" style="font-size:0.74rem;">🧰 ไปเพิ่ม/แก้ไขวงจรในตู้ไฟ</button>
+              </div>
             </div>
           </div>
 
@@ -1076,20 +1087,21 @@
             <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:0.35rem; margin-bottom:0.45rem; gap:0.5rem;">
               <div>
                 <div style="font-size:0.95rem; font-weight:800; color:#0f172a;">ตารางบันทึกโหลดไฟฟ้า (LOAD SCHEDULE) มาตรฐาน กฟภ./กฟน. &amp; วสท.</div>
-                <div style="font-size:0.72rem; color:#334155;">ลูกค้า / โครงการ: <strong id="pv-ls-cust-top">-</strong> • ผู้จัดทำ: <strong id="pv-ls-maker-top">-</strong></div>
+                <div style="font-size:0.72rem; color:#1e293b;">ลูกค้า / โครงการ: <strong id="pv-ls-cust-top">-</strong> &nbsp;|&nbsp; ผู้จัดทำ: <strong id="pv-ls-maker-top">-</strong></div>
               </div>
               <div style="text-align:right; font-size:0.72rem; line-height:1.35;">
                 <div>เลขที่: <strong id="pv-ls-docno-top">-</strong></div>
                 <div>วันที่: <span id="pv-ls-date-top">-</span></div>
               </div>
             </div>
-            <div style="border:1.5px solid #0f172a; border-radius:0.35rem; padding:0.45rem 0.6rem; margin-bottom:0.45rem; background:#f8fafc; font-size:0.72rem; line-height:1.45;">
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.35rem; border-bottom:1px solid #cbd5e1; padding-bottom:0.3rem; margin-bottom:0.3rem;">
+
+            <div style="border:1.5px solid #0f172a; border-radius:0.3rem; padding:0.4rem 0.6rem; margin-bottom:0.45rem; background:#ffffff; font-size:0.72rem; line-height:1.45;">
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.35rem; border-bottom:1px solid #cbd5e1; padding-bottom:0.25rem; margin-bottom:0.25rem;">
                 <div><strong>หน่วยงานการไฟฟ้า:</strong> <span id="pv-ls-util">กฟภ. (PEA)</span></div>
                 <div><strong>สถานที่ติดตั้ง:</strong> <span id="pv-ls-loc">-</span></div>
                 <div><strong>ผู้ควบคุมงาน/รับรอง:</strong> <span id="pv-ls-eng">-</span></div>
               </div>
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.25rem 0.6rem;">
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.2rem 0.6rem;">
                 <div><strong>ระบบไฟฟ้า:</strong> <span id="pv-ls-sys">1 เฟส 2 สาย 220V 50Hz</span></div>
                 <div><strong>ขนาดมิเตอร์:</strong> <span id="pv-ls-meter">15(45)A 1P</span></div>
                 <div><strong>เมนเบรกเกอร์:</strong> <span id="pv-ls-main">50A (2P)</span></div>
@@ -1097,7 +1109,7 @@
                 <div><strong>สายหลักดิน (G):</strong> <span id="pv-ls-gwire">10 sq.mm.</span></div>
                 <div><strong>Demand / PF:</strong> <span id="pv-ls-df">80% / PF 0.85</span></div>
               </div>
-              <div id="pv-ls-phase-line" style="margin-top:0.25rem; font-size:0.7rem; color:#1e3a8a; font-weight:700;"></div>
+              <div id="pv-ls-phase-line" style="margin-top:0.2rem; font-size:0.7rem; color:#0f172a; font-weight:700;"></div>
             </div>
 
             <div style="overflow-x:auto;">
@@ -1120,8 +1132,8 @@
               </table>
             </div>
 
-            <div id="pv-ls-ref-box" style="margin-top:0.45rem; border:1px solid #94a3b8; border-radius:0.35rem; padding:0.35rem 0.5rem; background:#ffffff;">
-              <div style="font-weight:800; font-size:0.7rem; color:#0f172a; margin-bottom:0.2rem;">ตารางอ้างอิงมาตรฐาน กฟภ./กฟน. และ วสท.</div>
+            <div id="pv-ls-ref-box" style="margin-top:0.45rem; border:1px solid #94a3b8; border-radius:0.3rem; padding:0.35rem 0.5rem; background:#ffffff;">
+              <div style="font-weight:800; font-size:0.7rem; color:#0f172a; margin-bottom:0.2rem;">ตารางมาตรฐานการติดตั้งไฟฟ้า กฟภ./กฟน. และ วสท.</div>
               <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
                 <thead>
                   <tr>
@@ -1148,7 +1160,7 @@
                     <td class="text-center">16 sq.mm.</td>
                     <td class="text-center">10 sq.mm.</td>
                     <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>≤ 10 kW (บ้านทั่วไป)</td>
+                    <td>≤ 10 kW</td>
                   </tr>
                   <tr>
                     <td><strong>30(100)A 1P</strong></td>
@@ -1156,7 +1168,7 @@
                     <td class="text-center">35 sq.mm.</td>
                     <td class="text-center">16 sq.mm.</td>
                     <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>บ้านใหญ่ / EV / แอร์หลายตัว</td>
+                    <td>บ้านขนาดใหญ่ / EV / แอร์หลายตัว</td>
                   </tr>
                   <tr>
                     <td><strong>15(45)A 3P</strong></td>
@@ -1164,7 +1176,7 @@
                     <td class="text-center">16 sq.mm.</td>
                     <td class="text-center">10 sq.mm.</td>
                     <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>3 เฟส 380V (จัดสมดุล L1-L3)</td>
+                    <td>3 เฟส 380V (L1/L2/L3)</td>
                   </tr>
                   <tr>
                     <td><strong>30(100)A 3P</strong></td>
@@ -1176,9 +1188,6 @@
                   </tr>
                 </tbody>
               </table>
-              <div style="font-size:0.65rem; color:#475569; margin-top:0.2rem;">
-                หมายเหตุ: เต้ารับ ห้องน้ำ เครื่องทำน้ำอุ่น และปลั๊กภายนอกต้องมีกันดูด RCBO/RCD ≤ 30 mA ตามมาตรฐาน วสท. • แรงดันตก ≤ 3% (วงจรย่อย) / ≤ 5% (รวม)
-              </div>
             </div>
           </div>
 

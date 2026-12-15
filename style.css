@@ -254,14 +254,25 @@ th { background: var(--dark); color: #fff; text-align: left; font-weight: 700; }
 }
 
 /* PRINT A4 */
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+@page ls_landscape {
+  size: A4 landscape;
+  margin: 7mm;
+}
 @media print {
   body * { visibility: hidden !important; }
   #a4-print-area, #a4-print-area * { visibility: visible !important; }
   #a4-print-area {
     position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important;
-    background: #fff !important; padding: 7mm !important; margin: 0 !important;
+    background: #fff !important; padding: 0 !important; margin: 0 !important;
     box-shadow: none !important; border: none !important; z-index: 99999 !important;
     font-size: 0.76rem !important;
+  }
+  #a4-print-area.ls-print-landscape {
+    page: ls_landscape;
   }
   .no-print { display: none !important; }
 }

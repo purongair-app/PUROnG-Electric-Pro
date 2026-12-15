@@ -371,6 +371,7 @@ function renderDocPreview() {
   el('loadschedule-fields')?.classList.toggle('hidden', !isLoadSched);
   el('pv-standard-table-wrap')?.classList.toggle('hidden', isLoadSched);
   el('pv-loadschedule-wrap')?.classList.toggle('hidden', !isLoadSched);
+  el('a4-print-area')?.classList.toggle('ls-print-landscape', isLoadSched);
 
   const titles = {
     quotation: 'ใบเสนอราคา / QUOTATION',
@@ -472,6 +473,7 @@ function renderDocPreview() {
   let lsTotalW = 0;
   let lsTotalA = 0;
   if (isLoadSched) {
+    applyLoadScheduleFontScale();
     const pPhase = parseInt(el('panel-phase')?.value || '1');
     const pDemand = parseFloat(el('panel-demand')?.value || '0.8');
     const utilityName = el('ls-utility')?.value || 'กฟภ. (PEA)';
@@ -487,32 +489,35 @@ function renderDocPreview() {
     let rowsHtml = '';
     for (let i = 0; i < totalSlots; i++) {
       const c = circuits[i];
-      const wVal = c ? (Number(c.watt) || 0) : 0;
-      const cAmp = c ? (wVal / (220 * 0.85)) : 0;
-      if (c) {
+      const hasCircuit = !!(c && (String(c.name || '').trim() || Number(c.watt) > 0 || c.wire || c.gnd || c.pipe || c.mcb));
+      const wVal = hasCircuit ? (Number(c.watt) || 0) : 0;
+      const cAmp = hasCircuit ? (wVal / (220 * 0.85)) : 0;
+      if (hasCircuit) {
         lsTotalW += wVal;
         lsTotalA += cAmp;
         sums[c.line || 'L1'] = (sums[c.line || 'L1'] || 0) + wVal;
       }
-      const defSpec = getEitCircuitSpec(c ? c.mcb : 16);
-      const wireVal = (c && c.wire) ? c.wire : (c ? defSpec.wire : '-');
-      const gndVal = (c && c.gnd) ? c.gnd : (c ? defSpec.gnd : '-');
-      const pipeVal = (c && c.pipe) ? c.pipe : (c ? defSpec.pipe : '-');
-      const nameVal = c ? (c.name || '') : '';
-      const mcbVal = c ? (c.mcb || 16) : '';
-      const lineVal = c ? (c.line || 'L1') : 'L1';
+      const defSpec = getEitCircuitSpec(hasCircuit ? (c.mcb || 16) : 16);
+      const nameVal = hasCircuit ? (c.name || '') : '';
+      const wattDisplay = hasCircuit && Number(c.watt) > 0 ? wVal.toLocaleString() : '';
+      const ampDisplay = hasCircuit && Number(c.watt) > 0 ? cAmp.toFixed(1) : '';
+      const lineVal = hasCircuit ? (c.line || 'L1') : (pPhase === 3 ? '' : '1P');
+      const mcbDisplay = hasCircuit ? `${c.mcb || 16}A` : '';
+      const wireVal = hasCircuit ? (c.wire || defSpec.wire) : '';
+      const gndVal = hasCircuit ? (c.gnd || defSpec.gnd) : '';
+      const pipeVal = hasCircuit ? (c.pipe || defSpec.pipe) : '';
 
       rowsHtml += `
         <tr data-ls-row="${i}">
           <td class="text-center"><strong>${i + 1}</strong></td>
-          <td><span contenteditable="true" data-ls-slot="${i}" data-ls-field="name" onblur="onLoadScheduleCellEdit(${i}, 'name', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${nameVal}</span></td>
-          <td class="text-right"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="watt" onblur="onLoadScheduleCellEdit(${i}, 'watt', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${c ? wVal.toLocaleString() : '-'}</span></td>
-          <td class="text-right" id="ls-amp-${i}">${c ? cAmp.toFixed(1) : '-'}</td>
-          <td class="text-center">${pPhase === 3 ? `<span contenteditable="true" data-ls-slot="${i}" data-ls-field="line" onblur="onLoadScheduleCellEdit(${i}, 'line', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${c ? lineVal : '-'}</span>` : '1P'}</td>
-          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="mcb" onblur="onLoadScheduleCellEdit(${i}, 'mcb', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${c ? mcbVal + 'A' : '-'}</span></td>
-          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="wire" onblur="onLoadScheduleCellEdit(${i}, 'wire', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${wireVal}</span></td>
-          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="gnd" onblur="onLoadScheduleCellEdit(${i}, 'gnd', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${gndVal}</span></td>
-          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="pipe" onblur="onLoadScheduleCellEdit(${i}, 'pipe', this.innerText)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${pipeVal}</span></td>
+          <td><span contenteditable="true" data-ls-slot="${i}" data-ls-field="name" oninput="onLoadScheduleCellEdit(${i}, 'name', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'name', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${nameVal}</span></td>
+          <td class="text-right"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="watt" oninput="onLoadScheduleCellEdit(${i}, 'watt', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'watt', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${wattDisplay}</span></td>
+          <td class="text-right" id="ls-amp-${i}">${ampDisplay}</td>
+          <td class="text-center">${pPhase === 3 ? `<span contenteditable="true" data-ls-slot="${i}" data-ls-field="line" oninput="onLoadScheduleCellEdit(${i}, 'line', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'line', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${lineVal}</span>` : '1P'}</td>
+          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="mcb" oninput="onLoadScheduleCellEdit(${i}, 'mcb', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'mcb', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${mcbDisplay}</span></td>
+          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="wire" oninput="onLoadScheduleCellEdit(${i}, 'wire', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'wire', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${wireVal}</span></td>
+          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="gnd" oninput="onLoadScheduleCellEdit(${i}, 'gnd', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'gnd', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${gndVal}</span></td>
+          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="pipe" oninput="onLoadScheduleCellEdit(${i}, 'pipe', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'pipe', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${pipeVal}</span></td>
         </tr>
       `;
     }
@@ -521,8 +526,8 @@ function renderDocPreview() {
     const demandW = lsTotalW * pDemand;
     const demandA = pPhase === 1 ? (demandW / (220 * 0.85)) : (demandW / (380 * 1.732 * 0.85));
 
-    if (el('pv-ls-cust-top')) el('pv-ls-cust-top').textContent = el('doc-cust')?.value || 'ลูกค้าทั่วไป';
-    if (el('pv-ls-maker-top')) el('pv-ls-maker-top').textContent = state.user ? `${state.user.name} (${state.user.email})` : (state.profile.signer || 'ผู้จัดทำ');
+    if (el('pv-ls-cust-top')) el('pv-ls-cust-top').textContent = el('doc-cust')?.value || '-';
+    if (el('pv-ls-maker-top')) el('pv-ls-maker-top').textContent = state.user ? `${state.user.name} (${state.user.email})` : (state.profile.signer || '-');
     if (el('pv-ls-docno-top')) el('pv-ls-docno-top').textContent = el('doc-no')?.value || '-';
     if (el('pv-ls-date-top')) el('pv-ls-date-top').textContent = new Date().toLocaleDateString('th-TH');
     if (el('pv-ls-util')) el('pv-ls-util').textContent = utilityName;
@@ -536,32 +541,29 @@ function renderDocPreview() {
     if (el('pv-ls-df')) el('pv-ls-df').textContent = `${Math.round(pDemand * 100)}% / PF 0.85`;
     if (el('pv-ls-phase-line')) {
       el('pv-ls-phase-line').textContent = pPhase === 3
-        ? `สมดุลโหลดรายเฟส: L1 = ${sums.L1.toLocaleString()} W | L2 = ${sums.L2.toLocaleString()} W | L3 = ${sums.L3.toLocaleString()} W`
+        ? `L1: ${sums.L1.toLocaleString()} W | L2: ${sums.L2.toLocaleString()} W | L3: ${sums.L3.toLocaleString()} W`
         : '';
     }
 
     if (el('pv-ls-tfoot')) {
       el('pv-ls-tfoot').innerHTML = `
         <tr style="background:#f8fafc; font-weight:700;">
-          <td colspan="2" class="text-right">รวมโหลดติดตั้งทั้งหมด (Connected Load)</td>
+          <td colspan="2" class="text-right">รวมโหลดติดตั้งทั้งหมด</td>
           <td class="text-right" id="pv-ls-sum-w">${lsTotalW.toLocaleString()} W</td>
           <td class="text-right" id="pv-ls-sum-a">${lsTotalA.toFixed(1)} A</td>
-          <td colspan="5" class="text-center" id="pv-ls-sum-cnt">รวม ${circuits.length} วงจรย่อย (คลิกช่องในตารางเพื่อแก้ไขได้โดยตรง)</td>
+          <td colspan="5" class="text-center" id="pv-ls-sum-cnt">${circuits.length} วงจร</td>
         </tr>
-        <tr style="background:#eff6ff; font-weight:800; color:#1e3a8a;">
-          <td colspan="2" class="text-right">โหลดใช้งานสูงสุดหลังคูณ Demand (${Math.round(pDemand * 100)}%)</td>
+        <tr style="background:#eff6ff; font-weight:800; color:#0f172a;">
+          <td colspan="2" class="text-right">โหลดใช้งานสูงสุด (Demand ${Math.round(pDemand * 100)}%)</td>
           <td class="text-right" id="pv-ls-dem-w">${Math.round(demandW).toLocaleString()} W</td>
           <td class="text-right" id="pv-ls-dem-a">${demandA.toFixed(1)} A</td>
           <td colspan="5" class="text-center">เมน ${mainMcbTxt} / มิเตอร์ ${meterTxt}</td>
         </tr>
       `;
     }
-
-    const showRef = el('ls-show-ref-table')?.checked !== false;
-    el('pv-ls-ref-box')?.classList.toggle('hidden', !showRef);
   }
 
-  const revBox = el('doc-review-summary');
+    const revBox = el('doc-review-summary');
   if (revBox) {
     if (isLoadSched) {
       const warnLs = !circuits.length ? '<div style="color:#dc2626; font-weight:700;">⚠️ ยังไม่มีวงจรในตู้ไฟ กรุณาเพิ่มวงจรในแท็บ "ตู้ไฟ" ก่อนส่งออก</div>' : '';
@@ -695,29 +697,19 @@ function confirmSelectiveImport() {
 }
 
 
-function onLoadScheduleCellEdit(slotIdx, field, rawVal) {
+function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
   const clean = String(rawVal || '').trim();
   if (!Array.isArray(state.circuits)) state.circuits = [];
   let c = state.circuits[slotIdx];
 
   if (!c) {
-    if (!clean || clean === '-') return;
+    if (!clean) return;
     const defSpec = getEitCircuitSpec(16);
-    c = {
-      id: Date.now() + slotIdx,
-      name: field === 'name' ? clean : `วงจรที่ ${slotIdx + 1}`,
-      watt: field === 'watt' ? (parseFloat(clean.replace(/[^0-9.]/g, '')) || 0) : 0,
-      mcb: field === 'mcb' ? (parseFloat(clean.replace(/[^0-9.]/g, '')) || 16) : 16,
-      line: field === 'line' ? (clean.toUpperCase() || 'L1') : 'L1',
-      wire: field === 'wire' ? clean : defSpec.wire,
-      gnd: field === 'gnd' ? clean : defSpec.gnd,
-      pipe: field === 'pipe' ? clean : defSpec.pipe
-    };
-    while (state.circuits.length < slotIdx) {
+    while (state.circuits.length <= slotIdx) {
       const sp = getEitCircuitSpec(16);
       state.circuits.push({
-        id: Date.now() + state.circuits.length + 10,
-        name: `วงจรที่ ${state.circuits.length + 1}`,
+        id: Date.now() + state.circuits.length + Math.floor(Math.random() * 100),
+        name: '',
         watt: 0,
         mcb: 16,
         line: 'L1',
@@ -726,54 +718,67 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal) {
         pipe: sp.pipe
       });
     }
-    state.circuits[slotIdx] = c;
-  } else {
-    if (field === 'name') {
-      c.name = clean || `วงจรที่ ${slotIdx + 1}`;
-    } else if (field === 'watt') {
-      const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
-      c.watt = isNaN(num) ? 0 : Math.max(0, num);
-    } else if (field === 'mcb') {
-      const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
-      const newMcb = (!isNaN(num) && num > 0) ? num : 16;
-      c.mcb = newMcb;
-      const sp = getEitCircuitSpec(newMcb);
-      if (!c.wire) c.wire = sp.wire;
-      if (!c.gnd) c.gnd = sp.gnd;
-      if (!c.pipe) c.pipe = sp.pipe;
-    } else if (field === 'line') {
-      const up = clean.toUpperCase();
-      c.line = ['L1', 'L2', 'L3'].includes(up) ? up : 'L1';
-    } else if (field === 'wire') {
-      c.wire = clean || '-';
-    } else if (field === 'gnd') {
-      c.gnd = clean || '-';
-    } else if (field === 'pipe') {
-      c.pipe = clean || '-';
-    }
+    c = state.circuits[slotIdx];
   }
 
-  saveAll();
-  if (typeof renderPanel === 'function') renderPanel();
+  if (field === 'name') {
+    c.name = clean;
+  } else if (field === 'watt') {
+    const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
+    c.watt = isNaN(num) ? 0 : Math.max(0, num);
+  } else if (field === 'mcb') {
+    const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
+    const newMcb = (!isNaN(num) && num > 0) ? num : 16;
+    c.mcb = newMcb;
+    const sp = getEitCircuitSpec(newMcb);
+    if (!isTyping) {
+      const wEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="wire"]`);
+      const gEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="gnd"]`);
+      const pEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="pipe"]`);
+      if (wEl && !wEl.innerText.trim()) { c.wire = sp.wire; wEl.innerText = sp.wire; }
+      if (gEl && !gEl.innerText.trim()) { c.gnd = sp.gnd; gEl.innerText = sp.gnd; }
+      if (pEl && !pEl.innerText.trim()) { c.pipe = sp.pipe; pEl.innerText = sp.pipe; }
+    }
+  } else if (field === 'line') {
+    const up = clean.toUpperCase();
+    if (['L1', 'L2', 'L3'].includes(up)) c.line = up;
+  } else if (field === 'wire') {
+    c.wire = clean;
+  } else if (field === 'gnd') {
+    c.gnd = clean;
+  } else if (field === 'pipe') {
+    c.pipe = clean;
+  }
 
-  // Refresh non-focused summary cells & totals cleanly
+  if (!isTyping) {
+    saveAll();
+    if (typeof renderPanel === 'function') renderPanel();
+  }
+
   const pPhase = parseInt(el('panel-phase')?.value || '1');
   const pDemand = parseFloat(el('panel-demand')?.value || '0.8');
   const cur = state.circuits[slotIdx];
   if (cur) {
-    const cAmp = (Number(cur.watt) || 0) / (220 * 0.85);
+    const wNum = Number(cur.watt) || 0;
+    const cAmp = wNum / (220 * 0.85);
     const ampCell = el(`ls-amp-${slotIdx}`);
-    if (ampCell) ampCell.textContent = cAmp.toFixed(1);
-    const wEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="watt"]`);
-    if (wEl && document.activeElement !== wEl) wEl.textContent = (Number(cur.watt) || 0).toLocaleString();
-    const mcbEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="mcb"]`);
-    if (mcbEl && document.activeElement !== mcbEl) mcbEl.textContent = `${cur.mcb}A`;
+    if (ampCell) ampCell.textContent = wNum > 0 ? cAmp.toFixed(1) : '';
+    if (!isTyping && field === 'watt') {
+      const wEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="watt"]`);
+      if (wEl) wEl.innerText = wNum > 0 ? wNum.toLocaleString() : '';
+    }
+    if (!isTyping && field === 'mcb') {
+      const mcbEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="mcb"]`);
+      if (mcbEl && mcbEl.innerText.trim()) mcbEl.innerText = `${cur.mcb}A`;
+    }
   }
 
-  let totW = 0, totA = 0;
+  let totW = 0, totA = 0, activeCount = 0;
   const sums = { L1: 0, L2: 0, L3: 0 };
   state.circuits.forEach(item => {
     const w = Number(item.watt) || 0;
+    const active = !!(String(item.name || '').trim() || w > 0);
+    if (active) activeCount++;
     totW += w;
     totA += w / (220 * 0.85);
     sums[item.line || 'L1'] = (sums[item.line || 'L1'] || 0) + w;
@@ -782,7 +787,7 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal) {
   const demA = pPhase === 1 ? (demW / (220 * 0.85)) : (demW / (380 * 1.732 * 0.85));
   if (el('pv-ls-sum-w')) el('pv-ls-sum-w').textContent = `${totW.toLocaleString()} W`;
   if (el('pv-ls-sum-a')) el('pv-ls-sum-a').textContent = `${totA.toFixed(1)} A`;
-  if (el('pv-ls-sum-cnt')) el('pv-ls-sum-cnt').textContent = `รวม ${state.circuits.length} วงจรย่อย (คลิกช่องในตารางเพื่อแก้ไขได้โดยตรง)`;
+  if (el('pv-ls-sum-cnt')) el('pv-ls-sum-cnt').textContent = `${activeCount} วงจร`;
   if (el('pv-ls-dem-w')) el('pv-ls-dem-w').textContent = `${Math.round(demW).toLocaleString()} W`;
   if (el('pv-ls-dem-a')) el('pv-ls-dem-a').textContent = `${demA.toFixed(1)} A`;
   if (el('pv-ls-meter')) el('pv-ls-meter').textContent = el('panel-meter')?.textContent || '-';
@@ -791,7 +796,15 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal) {
   if (el('pv-ls-gwire')) el('pv-ls-gwire').textContent = el('panel-gnd-wire')?.textContent || '-';
   if (el('pv-ls-phase-line')) {
     el('pv-ls-phase-line').textContent = pPhase === 3
-      ? `สมดุลโหลดรายเฟส: L1 = ${sums.L1.toLocaleString()} W | L2 = ${sums.L2.toLocaleString()} W | L3 = ${sums.L3.toLocaleString()} W`
+      ? `L1: ${sums.L1.toLocaleString()} W | L2: ${sums.L2.toLocaleString()} W | L3: ${sums.L3.toLocaleString()} W`
       : '';
   }
+}
+
+
+function applyLoadScheduleFontScale() {
+  const wrap = el('pv-loadschedule-wrap');
+  if (!wrap) return;
+  const sc = parseFloat(el('ls-print-scale')?.value || '1') || 1;
+  wrap.style.zoom = sc === 1 ? '' : String(sc);
 }
