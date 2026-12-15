@@ -43,7 +43,7 @@
           <button onclick="triggerInstallPWA()" class="btn-h btn-slate">📲 ติดตั้งแอป</button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.08</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.09</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -1087,54 +1087,126 @@
           </div>
 
           <div id="pv-loadschedule-wrap" class="hidden">
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:0.35rem; margin-bottom:0.4rem; gap:0.5rem;">
+            <div style="border-bottom:2px solid #0f172a; padding-bottom:0.35rem; margin-bottom:0.4rem; display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
               <div>
-                <div style="font-size:0.95rem; font-weight:800; color:#0f172a;">ตารางบันทึกโหลดไฟฟ้า (LOAD SCHEDULE) มาตรฐาน กฟภ./กฟน. &amp; วสท.</div>
-                <div style="font-size:0.72rem; color:#0f172a;">ผู้ขอใช้ไฟ / โครงการ: <strong id="pv-ls-cust-top">-</strong> &nbsp;|&nbsp; ผู้จัดทำ: <strong id="pv-ls-maker-top">-</strong></div>
+                <div style="font-size:0.95rem; font-weight:800; color:#0f172a;">ตารางบันทึกโหลดและมาตรฐานการติดตั้งไฟฟ้า (ELECTRICAL LOAD SCHEDULE)</div>
+                <div style="font-size:0.68rem; color:#334155;">แบบฟอร์มบันทึกวงจรย่อย ตู้ควบคุมไฟฟ้า (MDB / Consumer Unit) และตารางอ้างอิงมาตรฐาน กฟภ./กฟน. และ วสท.</div>
               </div>
-              <div style="text-align:right; font-size:0.72rem; line-height:1.35;">
-                <div>เลขที่: <strong id="pv-ls-docno-top">-</strong></div>
-                <div>วันที่: <span id="pv-ls-date-top">-</span></div>
+              <div style="text-align:right; font-size:0.7rem; line-height:1.35; flex-shrink:0;">
+                <div>เลขที่เอกสาร: <strong id="pv-ls-docno-top">-</strong></div>
+                <div>วันที่บันทึก: <span id="pv-ls-date-top">-</span></div>
               </div>
             </div>
 
-            <div style="border:1.5px solid #0f172a; border-radius:0.25rem; padding:0.35rem 0.55rem; margin-bottom:0.4rem; background:#ffffff; font-size:0.72rem; line-height:1.45;">
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.2rem 0.6rem; border-bottom:1px solid #cbd5e1; padding-bottom:0.25rem; margin-bottom:0.25rem;">
-                <div><strong>การไฟฟ้า:</strong> <span id="pv-ls-util">กฟภ. (PEA)</span></div>
+            <div style="border:1.5px solid #0f172a; border-radius:0.25rem; padding:0.35rem 0.55rem; margin-bottom:0.4rem; background:#ffffff; font-size:0.7rem; line-height:1.45;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.2rem 0.8rem; border-bottom:1px solid #cbd5e1; padding-bottom:0.25rem; margin-bottom:0.25rem;">
+                <div><strong>ชื่อโครงการ / ลูกค้า:</strong> <span id="pv-ls-cust-top">-</span></div>
+                <div><strong>ระบบไฟฟ้า / แรงดัน:</strong> <span id="pv-ls-sys">1 เฟส 2 สาย (220V)</span></div>
                 <div><strong>สถานที่ติดตั้ง:</strong> <span id="pv-ls-loc">-</span></div>
-                <div><strong>ผู้รับรอง/ควบคุมงาน:</strong> <span id="pv-ls-eng">-</span></div>
+                <div><strong>ขนาดมิเตอร์ (PEA/MEA):</strong> <span id="pv-ls-meter">15(45)A 1P</span></div>
+                <div><strong>ชื่อตู้ควบคุม (Panel):</strong> <span id="pv-ls-panel-name" contenteditable="true" style="outline:none; border-bottom:1px dashed #94a3b8; min-width:5rem; display:inline-block;">MDB / CU-1</span></div>
+                <div><strong>เมนเบรกเกอร์ / สายเมน / สายดิน:</strong> Main <span id="pv-ls-main">50A (2P)</span> • สายเมน <span id="pv-ls-mwire">16 sq.mm.</span> • สายดิน(G) <span id="pv-ls-gwire">10 sq.mm.</span></div>
               </div>
-              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.2rem 0.6rem;">
-                <div><strong>ระบบไฟฟ้า:</strong> <span id="pv-ls-sys">1 เฟส 2 สาย 220V 50Hz</span></div>
-                <div><strong>ขนาดมิเตอร์:</strong> <span id="pv-ls-meter">15(45)A 1P</span></div>
-                <div><strong>เมนเบรกเกอร์:</strong> <span id="pv-ls-main">50A (2P)</span></div>
-                <div><strong>สายเมน (IEC01/THW):</strong> <span id="pv-ls-mwire">16 sq.mm.</span></div>
-                <div><strong>สายหลักดิน (G):</strong> <span id="pv-ls-gwire">10 sq.mm.</span></div>
-                <div><strong>Demand / PF:</strong> <span id="pv-ls-df">80% / PF 0.85</span></div>
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem; font-size:0.69rem;">
+                <div><strong>หน่วยงาน:</strong> <span id="pv-ls-util">กฟภ. (PEA)</span> &nbsp;|&nbsp; <strong>ผู้จัดทำ/ผู้รับรอง:</strong> <span id="pv-ls-maker-top">-</span> <span id="pv-ls-eng"></span></div>
+                <div><strong>Demand Factor:</strong> <span id="pv-ls-df">80%</span> (PF 0.85)</div>
               </div>
-              <div id="pv-ls-phase-line" style="margin-top:0.2rem; font-size:0.7rem; color:#0f172a; font-weight:700;"></div>
             </div>
 
+            <div style="font-size:0.72rem; font-weight:800; color:#0f172a; margin-bottom:0.2rem;">1. ตารางบันทึกวงจรย่อยและการแบ่งเฟส (Circuit &amp; Phase Load Schedule)</div>
             <div style="overflow-x:auto;">
               <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
                 <thead>
                   <tr>
                     <th class="text-center" style="width:2.1rem;">วงจร</th>
-                    <th>รายการวงจร</th>
+                    <th>ชื่อวงจร / รายละเอียดโหลดไฟฟ้า</th>
                     <th class="text-right" style="width:3.5rem;">วัตต์/จุด</th>
                     <th class="text-center" style="width:2.4rem;">จำนวน</th>
-                    <th class="text-right" style="width:3.7rem;">รวม (W)</th>
-                    <th class="text-right" style="width:3.2rem;">กระแส(A)</th>
-                    <th class="text-center" style="width:2.3rem;">เฟส</th>
-                    <th class="text-center" style="width:3.6rem;">เบรกเกอร์</th>
+                    <th class="text-right" style="width:3.8rem;">กำลังไฟ (W)</th>
+                    <th class="text-right" style="width:3.2rem;">กระแส (A)</th>
+                    <th class="text-center" style="width:2.6rem;">เฟส</th>
+                    <th class="text-center" style="width:3.8rem;">MCB/RCBO</th>
                     <th class="text-center" style="width:3.7rem;">สาย L/N</th>
                     <th class="text-center" style="width:3.2rem;">สาย G</th>
-                    <th class="text-center" style="width:3.3rem;">ท่อ</th>
+                    <th class="text-center" style="width:4.4rem;">ท่อ/หมายเหตุ</th>
                   </tr>
                 </thead>
                 <tbody id="pv-ls-tbody"></tbody>
                 <tfoot id="pv-ls-tfoot"></tfoot>
               </table>
+            </div>
+
+            <div style="margin-top:0.45rem; border:1px solid #94a3b8; border-radius:0.25rem; padding:0.35rem 0.5rem; background:#ffffff;">
+              <div style="font-weight:800; font-size:0.7rem; color:#0f172a; margin-bottom:0.2rem;">2. ตารางอ้างอิงขนาดมิเตอร์ เมนเบรกเกอร์ สายไฟ และหลักดินตามมาตรฐานการไฟฟ้า (กฟภ./กฟน. และ วสท.)</div>
+              <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr>
+                    <th>ขนาดมิเตอร์ (PEA/MEA)</th>
+                    <th class="text-center">ระบบไฟฟ้า</th>
+                    <th class="text-center">เมนเบรกเกอร์</th>
+                    <th class="text-center">สายเมน IEC01 (THW)</th>
+                    <th class="text-center">สายดิน / สายหลักดิน (G)</th>
+                    <th>ขนาดท่อร้อยสายเมน &amp; แท่งกราวด์</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>5(15) A</strong></td>
+                    <td class="text-center">1 เฟส 220V</td>
+                    <td class="text-center">16 A</td>
+                    <td class="text-center">4 sq.mm. (ขั้นต่ำ)</td>
+                    <td class="text-center">4 sq.mm. (ขั้นต่ำ)</td>
+                    <td>ท่อ 3/4" (20mm) • หลักดิน 16mm × 2.4m</td>
+                  </tr>
+                  <tr>
+                    <td><strong>15(45) A</strong></td>
+                    <td class="text-center">1 เฟส 220V</td>
+                    <td class="text-center">45 A / 50 A</td>
+                    <td class="text-center">10-16 sq.mm.</td>
+                    <td class="text-center">10 sq.mm.</td>
+                    <td>ท่อ 1" (25mm) • หลักดิน 16mm × 2.4m</td>
+                  </tr>
+                  <tr>
+                    <td><strong>30(100) A</strong></td>
+                    <td class="text-center">1 เฟส 220V</td>
+                    <td class="text-center">100 A</td>
+                    <td class="text-center">25-35 sq.mm.</td>
+                    <td class="text-center">10-16 sq.mm.</td>
+                    <td>ท่อ 1-1/4"-1-1/2" • หลักดิน 16mm × 2.4m</td>
+                  </tr>
+                  <tr>
+                    <td><strong>15(45) A (3P)</strong></td>
+                    <td class="text-center">3 เฟส 380/220V</td>
+                    <td class="text-center">45 A / 50 A (3P)</td>
+                    <td class="text-center">10-16 sq.mm. (4 เส้น)</td>
+                    <td class="text-center">10 sq.mm.</td>
+                    <td>ท่อ 1-1/4" (32mm) • ค่าความต้านทานดิน ≤ 5 Ω</td>
+                  </tr>
+                  <tr>
+                    <td><strong>30(100) A (3P)</strong></td>
+                    <td class="text-center">3 เฟส 380/220V</td>
+                    <td class="text-center">100 A (3P)</td>
+                    <td class="text-center">25-35 sq.mm. (4 เส้น)</td>
+                    <td class="text-center">16 sq.mm.</td>
+                    <td>ท่อ 2" (50mm) • วงจรเต้ารับ/น้ำอุ่นมี RCBO ≤ 30mA</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.8rem; margin-top:0.85rem; text-align:center; font-size:0.7rem; color:#0f172a;">
+              <div>
+                <div style="height:1.5rem;"></div>
+                <div style="border-top:1px solid #475569; padding-top:0.2rem;">ลงชื่อ ......................................................<br/>ผู้สำรวจ / ช่างไฟฟ้า</div>
+              </div>
+              <div>
+                <div style="height:1.5rem;"></div>
+                <div style="border-top:1px solid #475569; padding-top:0.2rem;">ลงชื่อ ......................................................<br/>วิศวกร / ผู้ตรวจสอบมาตรฐาน</div>
+              </div>
+              <div>
+                <div style="height:1.5rem;"></div>
+                <div style="border-top:1px solid #475569; padding-top:0.2rem;">ลงชื่อ ......................................................<br/>เจ้าของบ้าน / ผู้อนุมัติ</div>
+              </div>
             </div>
           </div>
 
