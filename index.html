@@ -16,31 +16,38 @@
 <body>
 
   <!-- ==================== TOP HEADER ==================== -->
-  <header class="app-header no-print">
+  <header class="app-header no-print" id="app-top-header">
     <div class="header-inner">
       <div class="header-top">
         <div class="brand-wrap">
           <div class="brand-icon">⚡</div>
           <div style="min-width:0;">
             <div class="brand-title">PUROnG Electric Pro</div>
-            <div class="brand-sub">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</div>
+            <div class="brand-sub" id="brand-sub-txt">มาตรฐาน วสท. • คำนวณโหลด</div>
           </div>
         </div>
         <div class="header-actions">
-          <button onclick="openGuideModal()" class="btn-h btn-green" title="คู่มือการใช้งานทุกเมนูและขั้นตอนออกเอกสาร">📖 คู่มือ</button>
-          <button onclick="toggleFontScale()" id="btn-font-scale" class="btn-h btn-slate" title="ขยายตัวอักษร">ก+</button>
           <button onclick="openDocModal('quotation')" class="btn-h btn-amber">📄 เอกสาร A4</button>
-          <button onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue">👤 เข้าสู่ระบบ</button>
-          <button onclick="openAdminCloudGate()" id="btn-admin-header" class="btn-h btn-slate" title="ตั้งค่าระบบกลาง (เฉพาะแอดมิน)">🔐</button>
-          <button onclick="openBackupModal()" class="btn-h btn-slate" title="สำรอง/กู้คืนข้อมูล">💾</button>
+          <button onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue" style="max-width:8.2rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👤 เข้าสู่ระบบ</button>
+          <button onclick="toggleHeaderMoreMenu()" id="btn-hdr-more" class="btn-h btn-slate" title="รวมเมนูเพิ่มเติม &amp; ย่อ/ขยายแถบสถานะ">☰ เพิ่มเติม ▾</button>
         </div>
       </div>
-      <div class="status-strip">
-        <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.05</span>
-        <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
-        <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
-        <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
-        <button onclick="triggerInstallPWA()" class="pill pill-info" style="cursor:pointer;">📲 ติดตั้งแอป</button>
+
+      <!-- แผงรวมปุ่มย่อ/ขยาย (รวม คู่มือ, ก+, แอดมิน, สำรองข้อมูล, ติดตั้งแอป และแถบสถานะ) -->
+      <div id="hdr-collapsible-drawer" class="hdr-drawer hidden">
+        <div class="hdr-drawer-btns">
+          <button onclick="openGuideModal(); toggleHeaderMoreMenu(false);" class="btn-h btn-green">📖 คู่มือใช้งาน</button>
+          <button onclick="toggleFontScale()" id="btn-font-scale" class="btn-h btn-slate">ก+ ขยายตัวอักษร</button>
+          <button onclick="openAdminCloudGate(); toggleHeaderMoreMenu(false);" id="btn-admin-header" class="btn-h btn-slate">🔐 แอดมิน/คลาวด์</button>
+          <button onclick="openBackupModal(); toggleHeaderMoreMenu(false);" class="btn-h btn-slate">💾 สำรอง/กู้คืน</button>
+          <button onclick="triggerInstallPWA()" class="btn-h btn-slate">📲 ติดตั้งแอป</button>
+        </div>
+        <div class="status-strip">
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.06</span>
+          <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
+          <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
+          <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
+        </div>
       </div>
     </div>
   </header>
@@ -926,10 +933,6 @@
               </div>
             </div>
             <div style="margin-top:0.45rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.4rem;">
-              <label style="font-size:0.78rem; font-weight:700; color:#1e40af; display:flex; align-items:center; gap:0.3rem; cursor:pointer;">
-                <input id="ls-show-ref-table" type="checkbox" checked onchange="renderDocPreview()" style="width:1rem; height:1rem;" />
-                <span>พิมพ์ตารางเกณฑ์มาตรฐาน กฟภ./กฟน. และ วสท. ท้ายตารางโหลด</span>
-              </label>
               <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
                 <label style="font-size:0.76rem; font-weight:700; color:#1e3a8a;">ขนาดตัวอักษร:
                   <select id="ls-print-scale" onchange="applyLoadScheduleFontScale()" style="padding:0.2rem 0.4rem; font-size:0.76rem; border-radius:0.4rem; width:auto; display:inline-block;">
@@ -1084,10 +1087,10 @@
           </div>
 
           <div id="pv-loadschedule-wrap" class="hidden">
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:0.35rem; margin-bottom:0.45rem; gap:0.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #0f172a; padding-bottom:0.35rem; margin-bottom:0.4rem; gap:0.5rem;">
               <div>
                 <div style="font-size:0.95rem; font-weight:800; color:#0f172a;">ตารางบันทึกโหลดไฟฟ้า (LOAD SCHEDULE) มาตรฐาน กฟภ./กฟน. &amp; วสท.</div>
-                <div style="font-size:0.72rem; color:#1e293b;">ลูกค้า / โครงการ: <strong id="pv-ls-cust-top">-</strong> &nbsp;|&nbsp; ผู้จัดทำ: <strong id="pv-ls-maker-top">-</strong></div>
+                <div style="font-size:0.72rem; color:#0f172a;">ผู้ขอใช้ไฟ / โครงการ: <strong id="pv-ls-cust-top">-</strong> &nbsp;|&nbsp; ผู้จัดทำ: <strong id="pv-ls-maker-top">-</strong></div>
               </div>
               <div style="text-align:right; font-size:0.72rem; line-height:1.35;">
                 <div>เลขที่: <strong id="pv-ls-docno-top">-</strong></div>
@@ -1095,11 +1098,11 @@
               </div>
             </div>
 
-            <div style="border:1.5px solid #0f172a; border-radius:0.3rem; padding:0.4rem 0.6rem; margin-bottom:0.45rem; background:#ffffff; font-size:0.72rem; line-height:1.45;">
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.35rem; border-bottom:1px solid #cbd5e1; padding-bottom:0.25rem; margin-bottom:0.25rem;">
-                <div><strong>หน่วยงานการไฟฟ้า:</strong> <span id="pv-ls-util">กฟภ. (PEA)</span></div>
+            <div style="border:1.5px solid #0f172a; border-radius:0.25rem; padding:0.35rem 0.55rem; margin-bottom:0.4rem; background:#ffffff; font-size:0.72rem; line-height:1.45;">
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.2rem 0.6rem; border-bottom:1px solid #cbd5e1; padding-bottom:0.25rem; margin-bottom:0.25rem;">
+                <div><strong>การไฟฟ้า:</strong> <span id="pv-ls-util">กฟภ. (PEA)</span></div>
                 <div><strong>สถานที่ติดตั้ง:</strong> <span id="pv-ls-loc">-</span></div>
-                <div><strong>ผู้ควบคุมงาน/รับรอง:</strong> <span id="pv-ls-eng">-</span></div>
+                <div><strong>ผู้รับรอง/ควบคุมงาน:</strong> <span id="pv-ls-eng">-</span></div>
               </div>
               <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.2rem 0.6rem;">
                 <div><strong>ระบบไฟฟ้า:</strong> <span id="pv-ls-sys">1 เฟส 2 สาย 220V 50Hz</span></div>
@@ -1116,77 +1119,21 @@
               <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
                 <thead>
                   <tr>
-                    <th class="text-center" style="width:2.3rem;">วงจรที่</th>
-                    <th>รายการวงจรย่อย / โหลดอุปกรณ์</th>
-                    <th class="text-right" style="width:3.8rem;">กำลัง (W)</th>
-                    <th class="text-right" style="width:3.4rem;">กระแส (A)</th>
-                    <th class="text-center" style="width:2.4rem;">เฟส</th>
-                    <th class="text-center" style="width:3.5rem;">MCB/RCBO</th>
-                    <th class="text-center" style="width:3.9rem;">สาย L/N</th>
-                    <th class="text-center" style="width:3.3rem;">สาย G</th>
-                    <th class="text-center" style="width:3.5rem;">ท่อร้อยสาย</th>
+                    <th class="text-center" style="width:2.1rem;">วงจร</th>
+                    <th>รายการวงจร</th>
+                    <th class="text-right" style="width:3.5rem;">วัตต์/จุด</th>
+                    <th class="text-center" style="width:2.4rem;">จำนวน</th>
+                    <th class="text-right" style="width:3.7rem;">รวม (W)</th>
+                    <th class="text-right" style="width:3.2rem;">กระแส(A)</th>
+                    <th class="text-center" style="width:2.3rem;">เฟส</th>
+                    <th class="text-center" style="width:3.6rem;">เบรกเกอร์</th>
+                    <th class="text-center" style="width:3.7rem;">สาย L/N</th>
+                    <th class="text-center" style="width:3.2rem;">สาย G</th>
+                    <th class="text-center" style="width:3.3rem;">ท่อ</th>
                   </tr>
                 </thead>
                 <tbody id="pv-ls-tbody"></tbody>
                 <tfoot id="pv-ls-tfoot"></tfoot>
-              </table>
-            </div>
-
-            <div id="pv-ls-ref-box" style="margin-top:0.45rem; border:1px solid #94a3b8; border-radius:0.3rem; padding:0.35rem 0.5rem; background:#ffffff;">
-              <div style="font-weight:800; font-size:0.7rem; color:#0f172a; margin-bottom:0.2rem;">ตารางมาตรฐานการติดตั้งไฟฟ้า กฟภ./กฟน. และ วสท.</div>
-              <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
-                <thead>
-                  <tr>
-                    <th>มิเตอร์</th>
-                    <th class="text-center">เมนเบรกเกอร์</th>
-                    <th class="text-center">สายเมน (THW)</th>
-                    <th class="text-center">สายหลักดิน (G)</th>
-                    <th class="text-center">หลักดิน</th>
-                    <th>เกณฑ์ใช้งาน</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>5(15)A 1P</strong></td>
-                    <td class="text-center">16A (2P)</td>
-                    <td class="text-center">4 sq.mm.</td>
-                    <td class="text-center">4 sq.mm.</td>
-                    <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>≤ 3.3 kW</td>
-                  </tr>
-                  <tr>
-                    <td><strong>15(45)A 1P</strong></td>
-                    <td class="text-center">50A (2P)</td>
-                    <td class="text-center">16 sq.mm.</td>
-                    <td class="text-center">10 sq.mm.</td>
-                    <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>≤ 10 kW</td>
-                  </tr>
-                  <tr>
-                    <td><strong>30(100)A 1P</strong></td>
-                    <td class="text-center">100A (2P)</td>
-                    <td class="text-center">35 sq.mm.</td>
-                    <td class="text-center">16 sq.mm.</td>
-                    <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>บ้านขนาดใหญ่ / EV / แอร์หลายตัว</td>
-                  </tr>
-                  <tr>
-                    <td><strong>15(45)A 3P</strong></td>
-                    <td class="text-center">50A (3P)</td>
-                    <td class="text-center">16 sq.mm.</td>
-                    <td class="text-center">10 sq.mm.</td>
-                    <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>3 เฟส 380V (L1/L2/L3)</td>
-                  </tr>
-                  <tr>
-                    <td><strong>30(100)A 3P</strong></td>
-                    <td class="text-center">100A (3P)</td>
-                    <td class="text-center">35 sq.mm.</td>
-                    <td class="text-center">16 sq.mm.</td>
-                    <td class="text-center">Ø 5/8" × 2.4 ม.</td>
-                    <td>อาคารพาณิชย์ / โหลดสูง</td>
-                  </tr>
-                </tbody>
               </table>
             </div>
           </div>

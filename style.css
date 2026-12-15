@@ -82,10 +82,25 @@ input:focus, select:focus, textarea:focus {
 .btn-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 .btn-admin { background: #7c3aed; color: #fff; }
 
+.hdr-drawer {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid #1e293b;
+}
+.hdr-drawer-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.hdr-drawer-btns .btn-h {
+  font-size: 0.76rem;
+  padding: 0.35rem 0.55rem;
+  min-height: 2rem;
+}
 .status-strip {
   display: flex; align-items: center; gap: 0.4rem;
   margin-top: 0.45rem; padding-top: 0.4rem;
-  border-top: 1px solid #1e293b;
+  border-top: 1px dashed #1e293b;
   overflow-x: auto; font-size: 0.72rem;
 }
 .pill {

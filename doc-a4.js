@@ -485,22 +485,30 @@ function renderDocPreview() {
     const gndWireTxt = el('panel-gnd-wire')?.textContent || '10 sq.mm.';
 
     const sums = { L1: 0, L2: 0, L3: 0 };
-    const totalSlots = Math.max(12, circuits.length);
+    const totalSlots = Math.max(20, circuits.length);
     let rowsHtml = '';
     for (let i = 0; i < totalSlots; i++) {
       const c = circuits[i];
-      const hasCircuit = !!(c && (String(c.name || '').trim() || Number(c.watt) > 0 || c.wire || c.gnd || c.pipe || c.mcb));
-      const wVal = hasCircuit ? (Number(c.watt) || 0) : 0;
-      const cAmp = hasCircuit ? (wVal / (220 * 0.85)) : 0;
+      const hasCircuit = !!(c && (String(c.name || '').trim() || Number(c.watt) > 0 || Number(c.unitWatt) > 0 || c.wire || c.gnd || c.pipe || c.mcb));
+      const qtyNum = hasCircuit ? (Number(c.qty) > 0 ? Number(c.qty) : 1) : 1;
+      const unitWNum = hasCircuit
+        ? (Number(c.unitWatt) > 0 ? Number(c.unitWatt) : Math.round((Number(c.watt) || 0) / qtyNum))
+        : 0;
+      const rowTotalW = hasCircuit ? (unitWNum * qtyNum) : 0;
+      const cAmp = hasCircuit ? (rowTotalW / (220 * 0.85)) : 0;
+
       if (hasCircuit) {
-        lsTotalW += wVal;
+        lsTotalW += rowTotalW;
         lsTotalA += cAmp;
-        sums[c.line || 'L1'] = (sums[c.line || 'L1'] || 0) + wVal;
+        sums[c.line || 'L1'] = (sums[c.line || 'L1'] || 0) + rowTotalW;
       }
+
       const defSpec = getEitCircuitSpec(hasCircuit ? (c.mcb || 16) : 16);
       const nameVal = hasCircuit ? (c.name || '') : '';
-      const wattDisplay = hasCircuit && Number(c.watt) > 0 ? wVal.toLocaleString() : '';
-      const ampDisplay = hasCircuit && Number(c.watt) > 0 ? cAmp.toFixed(1) : '';
+      const unitWDisplay = hasCircuit && unitWNum > 0 ? unitWNum.toLocaleString() : '';
+      const qtyDisplay = hasCircuit ? String(qtyNum) : '';
+      const totalWDisplay = hasCircuit && rowTotalW > 0 ? rowTotalW.toLocaleString() : '';
+      const ampDisplay = hasCircuit && rowTotalW > 0 ? cAmp.toFixed(1) : '';
       const lineVal = hasCircuit ? (c.line || 'L1') : (pPhase === 3 ? '' : '1P');
       const mcbDisplay = hasCircuit ? `${c.mcb || 16}A` : '';
       const wireVal = hasCircuit ? (c.wire || defSpec.wire) : '';
@@ -511,7 +519,9 @@ function renderDocPreview() {
         <tr data-ls-row="${i}">
           <td class="text-center"><strong>${i + 1}</strong></td>
           <td><span contenteditable="true" data-ls-slot="${i}" data-ls-field="name" oninput="onLoadScheduleCellEdit(${i}, 'name', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'name', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${nameVal}</span></td>
-          <td class="text-right"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="watt" oninput="onLoadScheduleCellEdit(${i}, 'watt', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'watt', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${wattDisplay}</span></td>
+          <td class="text-right"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="unitWatt" oninput="onLoadScheduleCellEdit(${i}, 'unitWatt', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'unitWatt', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${unitWDisplay}</span></td>
+          <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="qty" oninput="onLoadScheduleCellEdit(${i}, 'qty', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'qty', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${qtyDisplay}</span></td>
+          <td class="text-right" id="ls-totw-${i}" style="font-weight:700;">${totalWDisplay}</td>
           <td class="text-right" id="ls-amp-${i}">${ampDisplay}</td>
           <td class="text-center">${pPhase === 3 ? `<span contenteditable="true" data-ls-slot="${i}" data-ls-field="line" oninput="onLoadScheduleCellEdit(${i}, 'line', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'line', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${lineVal}</span>` : '1P'}</td>
           <td class="text-center"><span contenteditable="true" data-ls-slot="${i}" data-ls-field="mcb" oninput="onLoadScheduleCellEdit(${i}, 'mcb', this.innerText, true)" onblur="onLoadScheduleCellEdit(${i}, 'mcb', this.innerText, false)" style="display:block; min-height:1.1rem; outline:none; cursor:text;">${mcbDisplay}</span></td>
@@ -548,13 +558,13 @@ function renderDocPreview() {
     if (el('pv-ls-tfoot')) {
       el('pv-ls-tfoot').innerHTML = `
         <tr style="background:#f8fafc; font-weight:700;">
-          <td colspan="2" class="text-right">รวมโหลดติดตั้งทั้งหมด</td>
+          <td colspan="4" class="text-right">รวมโหลดติดตั้งทั้งหมด</td>
           <td class="text-right" id="pv-ls-sum-w">${lsTotalW.toLocaleString()} W</td>
           <td class="text-right" id="pv-ls-sum-a">${lsTotalA.toFixed(1)} A</td>
           <td colspan="5" class="text-center" id="pv-ls-sum-cnt">${circuits.length} วงจร</td>
         </tr>
         <tr style="background:#eff6ff; font-weight:800; color:#0f172a;">
-          <td colspan="2" class="text-right">โหลดใช้งานสูงสุด (Demand ${Math.round(pDemand * 100)}%)</td>
+          <td colspan="4" class="text-right">โหลดใช้งานสูงสุด (Demand ${Math.round(pDemand * 100)}%)</td>
           <td class="text-right" id="pv-ls-dem-w">${Math.round(demandW).toLocaleString()} W</td>
           <td class="text-right" id="pv-ls-dem-a">${demandA.toFixed(1)} A</td>
           <td colspan="5" class="text-center">เมน ${mainMcbTxt} / มิเตอร์ ${meterTxt}</td>
@@ -704,12 +714,13 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
 
   if (!c) {
     if (!clean) return;
-    const defSpec = getEitCircuitSpec(16);
     while (state.circuits.length <= slotIdx) {
       const sp = getEitCircuitSpec(16);
       state.circuits.push({
         id: Date.now() + state.circuits.length + Math.floor(Math.random() * 100),
         name: '',
+        unitWatt: 0,
+        qty: 1,
         watt: 0,
         mcb: 16,
         line: 'L1',
@@ -721,11 +732,21 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
     c = state.circuits[slotIdx];
   }
 
+  const curQty = (Number(c.qty) > 0) ? Number(c.qty) : 1;
+  const curUnitW = (Number(c.unitWatt) > 0) ? Number(c.unitWatt) : Math.round((Number(c.watt) || 0) / curQty);
+
   if (field === 'name') {
     c.name = clean;
-  } else if (field === 'watt') {
+  } else if (field === 'unitWatt') {
     const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
-    c.watt = isNaN(num) ? 0 : Math.max(0, num);
+    const uW = isNaN(num) ? 0 : Math.max(0, num);
+    c.unitWatt = uW;
+    c.watt = uW * curQty;
+  } else if (field === 'qty') {
+    const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
+    const q = (!isNaN(num) && num > 0) ? num : 1;
+    c.qty = q;
+    c.watt = curUnitW * q;
   } else if (field === 'mcb') {
     const num = parseFloat(clean.replace(/[^0-9.]/g, ''));
     const newMcb = (!isNaN(num) && num > 0) ? num : 16;
@@ -759,13 +780,22 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
   const pDemand = parseFloat(el('panel-demand')?.value || '0.8');
   const cur = state.circuits[slotIdx];
   if (cur) {
-    const wNum = Number(cur.watt) || 0;
-    const cAmp = wNum / (220 * 0.85);
+    const qVal = (Number(cur.qty) > 0) ? Number(cur.qty) : 1;
+    const uVal = (Number(cur.unitWatt) > 0) ? Number(cur.unitWatt) : Math.round((Number(cur.watt) || 0) / qVal);
+    const rowW = uVal * qVal;
+    cur.watt = rowW;
+    const cAmp = rowW / (220 * 0.85);
+    const totWCell = el(`ls-totw-${slotIdx}`);
     const ampCell = el(`ls-amp-${slotIdx}`);
-    if (ampCell) ampCell.textContent = wNum > 0 ? cAmp.toFixed(1) : '';
-    if (!isTyping && field === 'watt') {
-      const wEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="watt"]`);
-      if (wEl) wEl.innerText = wNum > 0 ? wNum.toLocaleString() : '';
+    if (totWCell) totWCell.textContent = rowW > 0 ? rowW.toLocaleString() : '';
+    if (ampCell) ampCell.textContent = rowW > 0 ? cAmp.toFixed(1) : '';
+    if (!isTyping && field === 'unitWatt') {
+      const uEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="unitWatt"]`);
+      if (uEl) uEl.innerText = uVal > 0 ? uVal.toLocaleString() : '';
+    }
+    if (!isTyping && field === 'qty') {
+      const qEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="qty"]`);
+      if (qEl && qEl.innerText.trim()) qEl.innerText = String(qVal);
     }
     if (!isTyping && field === 'mcb') {
       const mcbEl = document.querySelector(`[data-ls-slot="${slotIdx}"][data-ls-field="mcb"]`);
@@ -776,7 +806,9 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
   let totW = 0, totA = 0, activeCount = 0;
   const sums = { L1: 0, L2: 0, L3: 0 };
   state.circuits.forEach(item => {
-    const w = Number(item.watt) || 0;
+    const q = (Number(item.qty) > 0) ? Number(item.qty) : 1;
+    const u = (Number(item.unitWatt) > 0) ? Number(item.unitWatt) : Math.round((Number(item.watt) || 0) / q);
+    const w = u * q;
     const active = !!(String(item.name || '').trim() || w > 0);
     if (active) activeCount++;
     totW += w;
@@ -799,12 +831,4 @@ function onLoadScheduleCellEdit(slotIdx, field, rawVal, isTyping) {
       ? `L1: ${sums.L1.toLocaleString()} W | L2: ${sums.L2.toLocaleString()} W | L3: ${sums.L3.toLocaleString()} W`
       : '';
   }
-}
-
-
-function applyLoadScheduleFontScale() {
-  const wrap = el('pv-loadschedule-wrap');
-  if (!wrap) return;
-  const sc = parseFloat(el('ls-print-scale')?.value || '1') || 1;
-  wrap.style.zoom = sc === 1 ? '' : String(sc);
 }
