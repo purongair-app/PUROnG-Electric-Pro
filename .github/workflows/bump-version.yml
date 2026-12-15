@@ -14,64 +14,78 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Bump APP_VERSION in config.js and CACHE_NAME in sw.js
         run: |
           python3 - <<'EOF'
-          import re
+          import os, re
 
-          # 1. Update config.js: V.01.05 -> V.01.06
-          with open("config.js", "r", encoding="utf-8") as f:
-              cfg = f.read()
+          new_ver = None
 
-          m_ver = re.search(r'(const\s+APP_VERSION\s*=\s*["\'])V\.(\d+)\.(\d+)(["\'])', cfg)
-          if not m_ver:
-              raise SystemExit("APP_VERSION pattern V.xx.yy not found in config.js")
+          # 1. config.js: bump V.xx.yy if present, or insert APP_VERSION if missing
+          if os.path.exists("config.js"):
+              with open("config.js", "r", encoding="utf-8") as f:
+                  cfg = f.read()
 
-          major = int(m_ver.group(2))
-          minor = int(m_ver.group(3)) + 1
-          new_ver = f"V.{major:02d}.{minor:02d}"
-          cfg_new = re.sub(
-              r'(const\s+APP_VERSION\s*=\s*["\'])V\.\d+\.\d+(["\'])',
-              rf'\g<1>{new_ver}\g<2>',
-              cfg,
-              count=1
-          )
-          with open("config.js", "w", encoding="utf-8") as f:
-              f.write(cfg_new)
+              m_ver = re.search(r'(const\s+APP_VERSION\s*=\s*["\'])V\.(\d+)\.(\d+)(["\'])', cfg)
+              if m_ver:
+                  major = int(m_ver.group(2))
+                  minor = int(m_ver.group(3)) + 1
+                  new_ver = f"V.{major:02d}.{minor:02d}"
+                  cfg = re.sub(
+                      r'(const\s+APP_VERSION\s*=\s*["\'])V\.\d+\.\d+(["\'])',
+                      rf'\g<1>{new_ver}\g<2>',
+                      cfg,
+                      count=1
+                  )
+              else:
+                  new_ver = "V.01.05"
+                  cfg = f'const APP_VERSION = "{new_ver}";\n' + cfg
 
-          # 2. Update sw.js: purong-electric-pro-v8 -> purong-electric-pro-v9
-          with open("sw.js", "r", encoding="utf-8") as f:
-              sw = f.read()
+              with open("config.js", "w", encoding="utf-8") as f:
+                  f.write(cfg)
 
-          m_sw = re.search(r'(const\s+CACHE_NAME\s*=\s*[\'"])purong-electric-pro-v(\d+)([\'"])', sw)
-          if not m_sw:
-              raise SystemExit("CACHE_NAME pattern purong-electric-pro-vN not found in sw.js")
+          # 2. sw.js: bump purong-electric-pro-vN if present
+          if os.path.exists("sw.js"):
+              with open("sw.js", "r", encoding="utf-8") as f:
+                  sw = f.read()
 
-          new_sw_num = int(m_sw.group(2)) + 1
-          new_sw = f"purong-electric-pro-v{new_sw_num}"
-          sw_new = re.sub(
-              r'(const\s+CACHE_NAME\s*=\s*[\'"])purong-electric-pro-v\d+([\'"])',
-              rf'\g<1>{new_sw}\g<2>',
-              sw,
-              count=1
-          )
-          with open("sw.js", "w", encoding="utf-8") as f:
-              f.write(sw_new)
+              m_sw = re.search(r'(const\s+CACHE_NAME\s*=\s*[\'"])purong-electric-pro-v(\d+)([\'"])', sw)
+              if m_sw:
+                  next_v = int(m_sw.group(2)) + 1
+                  sw = re.sub(
+                      r'(const\s+CACHE_NAME\s*=\s*[\'"])purong-electric-pro-v\d+([\'"])',
+                      rf'\g<1>purong-electric-pro-v{next_v}\g<2>',
+                      sw,
+                      count=1
+                  )
+                  with open("sw.js", "w", encoding="utf-8") as f:
+                      f.write(sw)
+                  if not new_ver:
+                      new_ver = f"v{next_v}"
 
-          print(f"Bumped to {new_ver} and {new_sw}")
+          print("Version result:", new_ver or "unchanged")
           EOF
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.github.com"
-          git add config.js sw.js
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
           if git diff --staged --quiet; then
-            echo "No version changes to commit"
+            echo "No changes to commit"
           else
-            VER=$(node -e "const fs=require('fs'); const s=fs.readFileSync('config.js','utf8'); const m=s.match(/APP_VERSION\s*=\s*[\"']([^\"']+)[\"']/); console.log(m?m[1]:'updated');")
+            VER=$(python3 - <<'EOF'
+          import re
+          try:
+              s = open("config.js", encoding="utf-8").read()
+              m = re.search(r'APP_VERSION\s*=\s*["\']([^"\']+)["\']', s)
+              print(m.group(1) if m else "auto")
+          except Exception:
+              print("auto")
+          EOF
+          )
             git commit -m "chore(version): bump to ${VER}"
             git push
           fi
