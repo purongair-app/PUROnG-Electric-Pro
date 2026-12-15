@@ -130,14 +130,14 @@ function filterUserGuide() {
 }
 
 
-function toggleHeaderMoreMenu(forceState) {
-  const drawer = el('hdr-collapsible-drawer');
-  const btn = el('btn-hdr-more');
+window.toggleHeaderMoreMenu = function(forceState) {
+  const drawer = document.getElementById('hdr-collapsible-drawer');
+  const btn = document.getElementById('btn-hdr-more');
   if (!drawer) return;
   const shouldOpen = typeof forceState === 'boolean'
     ? forceState
     : drawer.classList.contains('hidden');
   drawer.classList.toggle('hidden', !shouldOpen);
   if (btn) btn.innerHTML = shouldOpen ? '☰ ย่อเมนู ▴' : '☰ เพิ่มเติม ▾';
-  safeSet('pr_hdr_expanded', shouldOpen ? 1 : 0);
-}
+  if (typeof safeSet === 'function') safeSet('pr_hdr_expanded', shouldOpen ? 1 : 0);
+};

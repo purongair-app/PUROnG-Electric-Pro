@@ -29,7 +29,7 @@
         <div class="header-actions">
           <button onclick="openDocModal('quotation')" class="btn-h btn-amber">📄 เอกสาร A4</button>
           <button onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue" style="max-width:8.2rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👤 เข้าสู่ระบบ</button>
-          <button onclick="toggleHeaderMoreMenu()" id="btn-hdr-more" class="btn-h btn-slate" title="รวมเมนูเพิ่มเติม &amp; ย่อ/ขยายแถบสถานะ">☰ เพิ่มเติม ▾</button>
+          <button type="button" onclick="if(window.toggleHeaderMoreMenu){window.toggleHeaderMoreMenu();}else{var d=document.getElementById('hdr-collapsible-drawer');if(d){var o=d.classList.toggle('hidden');this.innerHTML=o?'☰ เพิ่มเติม ▾':'☰ ย่อเมนู ▴';}}" id="btn-hdr-more" class="btn-h btn-slate" title="รวมเมนูเพิ่มเติม &amp; ย่อ/ขยายแถบสถานะ">☰ เพิ่มเติม ▾</button>
         </div>
       </div>
 
@@ -43,7 +43,7 @@
           <button onclick="triggerInstallPWA()" class="btn-h btn-slate">📲 ติดตั้งแอป</button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.07</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.08</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
