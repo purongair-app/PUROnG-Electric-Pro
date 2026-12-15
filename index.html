@@ -16,7 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { font-family: 'Prompt', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #f1f5f9; color: #0f172a; padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    body { background-color: #f1f5f9; color: #0f172a; padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
     .nav-safe { padding-bottom: env(safe-area-inset-bottom); }
     input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -38,57 +39,61 @@
 
   <!-- ==================== STICKY HEADER ==================== -->
   <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md no-print">
-    <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold text-lg shrink-0 shadow">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-bold text-sm sm:text-base tracking-tight truncate">PUROnG Electric Pro</h1>
-            <span id="net-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium whitespace-nowrap">● พร้อมออฟไลน์</span>
-            <button onclick="openBackupModal(true)" id="online-users-badge" title="แตะเพื่อตั้งค่านับคนออนไลน์เรียลไทม์ (Firebase)" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 font-medium whitespace-nowrap transition cursor-pointer">🟢 ออนไลน์ 1 (เครื่องนี้)</button>
-            <span id="visit-counter-badge" title="ยอดผู้เข้าชมรวมทั้งหมด" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium whitespace-nowrap">👁️ เข้าชม ...</span>
+    <div class="max-w-3xl mx-auto px-3 py-2 space-y-1.5">
+      <!-- Row 1: Brand + Compact Actions -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold shrink-0 shadow">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
           </div>
-          <p class="text-[11px] text-slate-400 truncate">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</p>
+          <div class="min-w-0">
+            <h1 class="font-bold text-sm sm:text-base tracking-tight truncate leading-tight">PUROnG Electric Pro</h1>
+            <p class="hidden sm:block text-[11px] text-slate-400 truncate">มาตรฐาน วสท. • คำนวณโหลด • ประเมินราคา</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openQuotationModal('all')" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[11px] sm:text-xs shadow transition active:scale-95 whitespace-nowrap">ใบเสนอราคา</button>
+          <button onclick="openBackupModal()" title="สำรอง / กู้คืนข้อมูล" class="p-1.5 sm:p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          </button>
+          <button id="btn-install-pwa" onclick="triggerInstallPWA()" title="ติดตั้งแอปลงมือถือ" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition active:scale-95 flex items-center gap-1">
+            <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="hidden sm:inline">ติดตั้งแอป</span>
+          </button>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openQuotationModal('all')" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs shadow transition active:scale-95">ใบเสนอราคา</button>
-        <button onclick="openBackupModal()" title="สำรอง / กู้คืนข้อมูล" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition active:scale-95">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        </button>
-        <button id="btn-install-pwa" onclick="triggerInstallPWA()" title="ติดตั้งแอปลงมือถือ" class="px-2.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition active:scale-95 flex items-center gap-1">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span class="hidden sm:inline">ติดตั้งแอป</span>
-        </button>
+      <!-- Row 2: Single-Line Horizontal Status Bar -->
+      <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide whitespace-nowrap pt-1 border-t border-slate-800/90">
+        <span id="net-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium shrink-0">● พร้อมออฟไลน์</span>
+        <button onclick="openBackupModal(true)" id="online-users-badge" title="แตะเพื่อตั้งค่านับคนออนไลน์เรียลไทม์ (Firebase)" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 font-medium shrink-0 transition cursor-pointer">🟢 ออนไลน์ 1</button>
+        <span id="visit-counter-badge" title="ยอดผู้เข้าชมรวมทั้งหมด" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-medium shrink-0">👁️ เข้าชม ...</span>
       </div>
     </div>
   </header>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-xl border border-slate-700 transition-all max-w-[90vw] text-center"></div>
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-xl border border-slate-700 transition-all max-w-[90vw] text-center"></div>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-3xl mx-auto px-3 pt-3 space-y-4 no-print">
+  <main class="max-w-3xl mx-auto px-2.5 sm:px-3 pt-2.5 sm:pt-3 space-y-3 sm:space-y-4 no-print">
 
     <!-- ==================== TAB 1: คำนวณโหลด ==================== -->
-    <section id="tab-calc" class="tab-view space-y-3">
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3.5">
+    <section id="tab-calc" class="tab-view space-y-2.5 sm:space-y-3">
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 space-y-2.5 sm:space-y-3.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="font-bold text-slate-800 text-base flex items-center gap-1.5">⚡ คำนวณโหลด &amp; ขนาดอุปกรณ์</h2>
-          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-            <button id="btn-phase-1" onclick="setPhase(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition">1 เฟส (220V)</button>
-            <button id="btn-phase-3" onclick="setPhase(3)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">3 เฟส (380V)</button>
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-1">⚡ คำนวณโหลด &amp; ขนาดอุปกรณ์</h2>
+          <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+            <button id="btn-phase-1" onclick="setPhase(1)" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-600 text-white shadow-sm transition">1 เฟส (220V)</button>
+            <button id="btn-phase-3" onclick="setPhase(3)" class="px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 transition">3 เฟส (380V)</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-          <div class="sm:col-span-5">
-            <label class="block text-xs font-medium text-slate-600 mb-1">ขนาดกำลังไฟฟ้า / กระแสโหลด</label>
+        <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 sm:gap-2.5">
+          <div class="col-span-2 sm:col-span-5">
+            <label class="block text-[11px] sm:text-xs font-medium text-slate-600 mb-1">ขนาดกำลังไฟฟ้า / กระแสโหลด</label>
             <div class="flex gap-1.5">
-              <input id="calc-val" type="number" step="any" min="0" value="3500" oninput="runCalc()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-blue-600 font-bold text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <select id="calc-unit" onchange="runCalc()" class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-xs text-slate-700">
+              <input id="calc-val" type="number" step="any" min="0" value="3500" oninput="runCalc()" class="w-full px-3 py-2 sm:py-2.5 rounded-xl border border-slate-300 text-blue-600 font-bold text-base sm:text-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="calc-unit" onchange="runCalc()" class="px-2 sm:px-2.5 py-2 sm:py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-xs text-slate-700 shrink-0">
                 <option value="W">Watt (W)</option>
                 <option value="kW">kW</option>
                 <option value="A">Amp (A)</option>
@@ -96,18 +101,18 @@
               </select>
             </div>
           </div>
-          <div class="sm:col-span-3">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Power Factor (PF)</label>
-            <select id="calc-pf" onchange="runCalc()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700">
+          <div class="col-span-1 sm:col-span-3">
+            <label class="block text-[11px] sm:text-xs font-medium text-slate-600 mb-1 truncate">Power Factor (PF)</label>
+            <select id="calc-pf" onchange="runCalc()" class="w-full px-2 py-2 sm:py-2.5 rounded-xl border border-slate-300 bg-white text-[11px] sm:text-xs font-medium text-slate-700">
               <option value="1">1.00 (น้ำอุ่น/ฮีตเตอร์)</option>
               <option value="0.85" selected>0.85 (โหลดทั่วไป/แอร์)</option>
               <option value="0.8">0.80 (มอเตอร์/ปั๊มน้ำ)</option>
               <option value="0.95">0.95 (EV Charger/LED)</option>
             </select>
           </div>
-          <div class="sm:col-span-4">
-            <label class="block text-xs font-medium text-slate-600 mb-1">วิธีเดินสายไฟ (วสท.)</label>
-            <select id="calc-install" onchange="runCalc()" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-700">
+          <div class="col-span-1 sm:col-span-4">
+            <label class="block text-[11px] sm:text-xs font-medium text-slate-600 mb-1 truncate">วิธีเดินสายไฟ (วสท.)</label>
+            <select id="calc-install" onchange="runCalc()" class="w-full px-2 py-2 sm:py-2.5 rounded-xl border border-slate-300 bg-white text-[11px] sm:text-xs font-medium text-slate-700">
               <option value="conduit" selected>ร้อยท่อ PVC/EMT (กลุ่ม 2)</option>
               <option value="clip">เดินเกาะผนัง VAF (กลุ่ม 1)</option>
               <option value="underground">ฝังดิน NYY (กลุ่ม 5)</option>
@@ -115,54 +120,54 @@
           </div>
         </div>
 
-        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
-          <div>
-            <div class="text-xs font-semibold text-amber-900">โหลดใช้งานต่อเนื่องเกิน 3 ชม. (เผื่อ 125% วสท.)</div>
-            <div class="text-[11px] text-amber-700">เช่น EV Charger, แอร์เปิดต่อเนื่อง, เครื่องทำน้ำร้อน</div>
+        <label class="flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-[11px] sm:text-xs font-semibold text-amber-900 leading-snug">โหลดใช้งานต่อเนื่องเกิน 3 ชม. (เผื่อ 125% วสท.)</div>
+            <div class="text-[10px] sm:text-[11px] text-amber-700 truncate">เช่น EV Charger, แอร์เปิดต่อเนื่อง, เครื่องทำน้ำร้อน</div>
           </div>
           <input id="calc-cont" type="checkbox" onchange="runCalc()" class="w-5 h-5 accent-amber-600 rounded shrink-0" />
         </label>
 
         <!-- DARK RESULT CARD -->
-        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3.5 shadow-inner">
+        <div class="bg-slate-900 text-white rounded-2xl p-3 sm:p-4 space-y-2.5 sm:space-y-3.5 shadow-inner">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-xs text-sky-300 font-medium">กระแสไฟฟ้าที่คำนวณได้ (Load Current)</div>
-              <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="res-amp" class="text-3xl sm:text-4xl font-bold tracking-tight">18.72</span>
-                <span class="text-sky-400 font-semibold text-sm">Amp (A)</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] sm:text-xs text-sky-300 font-medium">กระแสไฟฟ้าที่คำนวณได้ (Load Current)</div>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="res-amp" class="text-2xl sm:text-4xl font-bold tracking-tight">18.72</span>
+                <span class="text-sky-400 font-semibold text-xs sm:text-sm">Amp (A)</span>
               </div>
-              <div id="res-formula" class="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] font-mono break-all">3500W ÷ (220V × 0.85) = 18.72A</div>
+              <div id="res-formula" class="inline-block mt-1 px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] sm:text-xs font-mono whitespace-nowrap overflow-x-auto scrollbar-hide max-w-full">3500W ÷ (220V × 0.85) = 18.72A</div>
             </div>
-            <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl px-3.5 py-2 text-right shrink-0">
-              <div class="text-[10px] text-amber-300 font-medium">ลูกเบรกเกอร์ (MCB)</div>
-              <div id="res-mcb" class="text-2xl font-bold text-amber-400 leading-tight">20A</div>
-              <div id="res-pole" class="text-[10px] text-amber-200/80">1P / RCBO</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-              <div class="text-[10px] text-slate-400">ขนาดสายไฟ (L/N)</div>
-              <div id="res-wire" class="text-sm sm:text-base font-bold text-emerald-400 mt-0.5">2.5 sq.mm.</div>
-              <div id="res-wire-type" class="text-[10px] text-slate-400">IEC01 (THW)</div>
-            </div>
-            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-              <div class="text-[10px] text-slate-400">ขนาดสายดิน (G)</div>
-              <div id="res-gnd" class="text-sm sm:text-base font-bold text-amber-400 mt-0.5">2.5 sq.mm.</div>
-              <div class="text-[10px] text-slate-400">สายเขียว-เหลือง</div>
-            </div>
-            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-              <div class="text-[10px] text-slate-400">ท่อร้อยสายแนะนำ</div>
-              <div id="res-pipe" class="text-sm sm:text-base font-bold text-sky-400 mt-0.5">1/2" (15mm)</div>
-              <div id="res-ampacity" class="text-[10px] text-slate-400">พิกัดสาย 21A</div>
+            <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-right shrink-0">
+              <div class="text-[9.5px] sm:text-[10px] text-amber-300 font-medium">ลูกเบรกเกอร์ (MCB)</div>
+              <div id="res-mcb" class="text-xl sm:text-2xl font-bold text-amber-400 leading-tight">20A</div>
+              <div id="res-pole" class="text-[9.5px] sm:text-[10px] text-amber-200/80">1P / RCBO</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 pt-1">
-            <button onclick="sendCalcToPanel()" class="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow active:scale-95">+ เข้าตู้ไฟ/เมน</button>
-            <button onclick="sendCalcToCatalog()" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shadow active:scale-95">+ เก็บเข้าคลัง</button>
-            <button onclick="copyCalcLine()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition shadow active:scale-95">📋 คัดลอก LINE</button>
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 min-w-0">
+              <div class="text-[9.5px] sm:text-[10px] text-slate-400 truncate">ขนาดสายไฟ (L/N)</div>
+              <div id="res-wire" class="text-xs sm:text-base font-bold text-emerald-400 mt-0.5 truncate">2.5 sq.mm.</div>
+              <div id="res-wire-type" class="text-[9.5px] sm:text-[10px] text-slate-400 truncate">IEC01 (THW)</div>
+            </div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 min-w-0">
+              <div class="text-[9.5px] sm:text-[10px] text-slate-400 truncate">ขนาดสายดิน (G)</div>
+              <div id="res-gnd" class="text-xs sm:text-base font-bold text-amber-400 mt-0.5 truncate">2.5 sq.mm.</div>
+              <div class="text-[9.5px] sm:text-[10px] text-slate-400 truncate">สายเขียว-เหลือง</div>
+            </div>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 min-w-0">
+              <div class="text-[9.5px] sm:text-[10px] text-slate-400 truncate">ท่อร้อยสายแนะนำ</div>
+              <div id="res-pipe" class="text-xs sm:text-base font-bold text-sky-400 mt-0.5 truncate">1/2" (15mm)</div>
+              <div id="res-ampacity" class="text-[9.5px] sm:text-[10px] text-slate-400 truncate">พิกัดสาย 21A</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-0.5">
+            <button onclick="sendCalcToPanel()" class="py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-[11px] sm:text-xs transition shadow active:scale-95 whitespace-nowrap">+ เข้าตู้ไฟ/เมน</button>
+            <button onclick="sendCalcToCatalog()" class="py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] sm:text-xs transition shadow active:scale-95 whitespace-nowrap">+ เก็บเข้าคลัง</button>
+            <button onclick="copyCalcLine()" class="py-2 sm:py-2.5 px-1.5 sm:px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px] sm:text-xs transition shadow active:scale-95 whitespace-nowrap">📋 คัดลอก LINE</button>
           </div>
         </div>
       </div>
@@ -776,46 +781,46 @@
   </main>
 
   <!-- ==================== FIXED 6-TAB BOTTOM NAVIGATION ==================== -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg nav-safe no-print">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg pb-[env(safe-area-inset-bottom)] overflow-x-hidden no-print">
     <div class="max-w-3xl mx-auto grid grid-cols-6 text-center">
-      <button onclick="switchTab('calc')" id="nav-calc" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-blue-600 font-bold">
-        <span class="text-base leading-none">⚡</span>
-        <span class="text-[10px] mt-1 leading-tight">คำนวณโหลด</span>
+      <button onclick="switchTab('calc')" id="nav-calc" class="nav-btn py-1.5 sm:py-2 px-0.5 flex flex-col items-center justify-center border-t-2 border-blue-600 text-blue-600 font-bold transition">
+        <span class="text-sm sm:text-base leading-none">⚡</span>
+        <span class="text-[9.5px] sm:text-[11px] mt-0.5 leading-tight whitespace-nowrap tracking-tight">คำนวณโหลด</span>
       </button>
-      <button onclick="switchTab('panel')" id="nav-panel" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-base leading-none">🧰</span>
-        <span class="text-[10px] mt-1 leading-tight">ตู้ไฟ/เมน</span>
+      <button onclick="switchTab('panel')" id="nav-panel" class="nav-btn py-1.5 sm:py-2 px-0.5 flex flex-col items-center justify-center border-t-2 border-transparent text-slate-500 transition">
+        <span class="text-sm sm:text-base leading-none">🧰</span>
+        <span class="text-[9.5px] sm:text-[11px] mt-0.5 leading-tight whitespace-nowrap tracking-tight">ตู้ไฟ/เมน</span>
       </button>
-      <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-base leading-none">📦</span>
-        <span class="text-[10px] mt-1 leading-tight">สินค้า/อุปกรณ์</span>
+      <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn py-1.5 sm:py-2 px-0.5 flex flex-col items-center justify-center border-t-2 border-transparent text-slate-500 transition">
+        <span class="text-sm sm:text-base leading-none">📦</span>
+        <span class="text-[9.5px] sm:text-[11px] mt-0.5 leading-tight whitespace-nowrap tracking-tight">สินค้า/อุปกรณ์</span>
       </button>
-      <button onclick="switchTab('material')" id="nav-material" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-base leading-none">🏷️</span>
-        <span class="text-[10px] mt-1 leading-tight">ราคาสินค้า</span>
+      <button onclick="switchTab('material')" id="nav-material" class="nav-btn py-1.5 sm:py-2 px-0.5 flex flex-col items-center justify-center border-t-2 border-transparent text-slate-500 transition">
+        <span class="text-sm sm:text-base leading-none">🏷️</span>
+        <span class="text-[9.5px] sm:text-[11px] mt-0.5 leading-tight whitespace-nowrap tracking-tight">ราคาสินค้า</span>
       </button>
-      <button onclick="switchTab('labor')" id="nav-labor" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-base leading-none">👷</span>
-        <span class="text-[10px] mt-1 leading-tight">ค่าแรง/ติดตั้ง</span>
+      <button onclick="switchTab('labor')" id="nav-labor" class="nav-btn py-1.5 sm:py-2 px-0.5 flex flex-col items-center justify-center border-t-2 border-transparent text-slate-500 transition">
+        <span class="text-sm sm:text-base leading-none">👷</span>
+        <span class="text-[9.5px] sm:text-[11px] mt-0.5 leading-tight whitespace-nowrap tracking-tight">ค่าแรง/ติดตั้ง</span>
       </button>
-      <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn py-2 px-0.5 flex flex-col items-center justify-center text-slate-500">
-        <span class="text-base leading-none">📉</span>
-        <span class="text-[10px] mt-1 leading-tight">แรงดันตก/บิล</span>
+      <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn py-1.5 sm:py-2 px-0.5 flex flex-col items-center justify-center border-t-2 border-transparent text-slate-500 transition">
+        <span class="text-sm sm:text-base leading-none">📉</span>
+        <span class="text-[9.5px] sm:text-[11px] mt-0.5 leading-tight whitespace-nowrap tracking-tight">แรงดันตก/บิล</span>
       </button>
     </div>
   </nav>
 
   <!-- ==================== MODAL 1: QUOTATION PDF A4 BUILDER ==================== -->
   <div id="quotation-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-2 sm:p-4">
-    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between no-print">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-1 sm:my-2 max-h-[92vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0 no-print">
         <h3 class="font-bold text-sm">📄 สร้างใบเสนอราคา PDF (A4) &amp; ประวัติเอกสาร</h3>
         <button onclick="closeQuotationModal()" class="text-slate-300 hover:text-white text-xs font-bold px-2 py-1 rounded-lg bg-slate-800">✕ ปิด</button>
       </div>
 
+      <div class="overflow-y-auto flex-1">
       <!-- SETTINGS, PROFILE & HISTORY -->
-      <div class="p-4 bg-slate-50 border-b border-slate-200 space-y-3 text-xs no-print">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 space-y-3 text-xs no-print">
           <div>
             <label class="font-semibold text-slate-700">รูปแบบใบเสนอราคา</label>
             <select id="qt-mode" onchange="renderQuotationPreview()" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
@@ -916,19 +921,21 @@
           <div><span class="text-slate-500">ประเภทงาน:</span> <span id="qt-view-type" class="font-semibold">วัสดุอุปกรณ์และค่าแรงติดตั้ง</span></div>
         </div>
 
-        <table class="w-full border-collapse border border-slate-300 text-[11px]">
-          <thead class="bg-slate-900 text-white">
-            <tr>
-              <th class="border border-slate-300 p-2 w-10 text-center">ลำดับ</th>
-              <th class="border border-slate-300 p-2 text-left">รายการวัสดุอุปกรณ์ / งานติดตั้ง</th>
-              <th class="border border-slate-300 p-2 w-16 text-center">จำนวน</th>
-              <th class="border border-slate-300 p-2 w-20 text-right">ราคา/หน่วย</th>
-              <th class="border border-slate-300 p-2 w-24 text-right">รวมเงิน (บาท)</th>
-            </tr>
-          </thead>
-          <tbody id="qt-table-body"></tbody>
-          <tfoot id="qt-table-foot" class="bg-slate-50 font-semibold"></tfoot>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[460px] border-collapse border border-slate-300 text-[11px]">
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th class="border border-slate-300 p-2 w-10 text-center">ลำดับ</th>
+                <th class="border border-slate-300 p-2 text-left">รายการวัสดุอุปกรณ์ / งานติดตั้ง</th>
+                <th class="border border-slate-300 p-2 w-16 text-center">จำนวน</th>
+                <th class="border border-slate-300 p-2 w-20 text-right">ราคา/หน่วย</th>
+                <th class="border border-slate-300 p-2 w-24 text-right">รวมเงิน (บาท)</th>
+              </tr>
+            </thead>
+            <tbody id="qt-table-body"></tbody>
+            <tfoot id="qt-table-foot" class="bg-slate-50 font-semibold"></tfoot>
+          </table>
+        </div>
 
         <div id="qt-view-note" class="text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200"></div>
 
@@ -947,18 +954,18 @@
           </div>
         </div>
       </div>
+      </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 2: RATE MANAGER ==================== -->
-  <div id="rate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3">
-    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+  <div id="rate-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-2 sm:p-4">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2 sm:my-4 max-h-[90vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
         <h3 id="rate-modal-title" class="font-bold text-sm">⚙️ ตั้งค่าราคาเริ่มต้น</h3>
         <button onclick="closeRateModal()" class="text-xs font-bold px-2 py-1 rounded-lg bg-slate-800">✕ ปิด</button>
       </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div class="flex justify-between items-center flex-wrap gap-2">
+      <div class="p-3 sm:p-4 space-y-3 text-xs overflow-y-auto flex-1">
           <button onclick="addNewRateItem()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold">+ เพิ่มรายการใหม่</button>
           <button onclick="resetDefaultRates()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-semibold">คืนค่าราคากลางเริ่มต้น</button>
         </div>
@@ -968,13 +975,13 @@
   </div>
 
   <!-- ==================== MODAL 3: SELECTIVE BACKUP / IMPORT ==================== -->
-  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-3">
-    <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-4">
-      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-2 sm:p-4">
+    <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden my-2 sm:my-4 max-h-[90vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0">
         <h3 class="font-bold text-sm">💾 สำรอง &amp; นำเข้าข้อมูล (เลือกหมวดหมู่ได้)</h3>
         <button onclick="closeBackupModal()" class="text-xs font-bold px-2 py-1 rounded-lg bg-slate-800">✕ ปิด</button>
       </div>
-      <div class="p-4 space-y-3.5 text-xs">
+      <div class="p-3 sm:p-4 space-y-3.5 text-xs overflow-y-auto flex-1">
         <div class="bg-blue-50 border border-blue-200 p-3 rounded-xl space-y-2">
           <div class="font-bold text-blue-900">1. ส่งออกข้อมูล (Export) เพื่อสำรองหรือส่งให้ทีมงาน</div>
           <div class="flex gap-2">
@@ -1260,12 +1267,12 @@
       document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + tabId).classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('text-blue-600', 'font-bold');
-        btn.classList.add('text-slate-500');
+        btn.classList.remove('text-blue-600', 'font-bold', 'border-blue-600');
+        btn.classList.add('text-slate-500', 'border-transparent');
       });
       const active = document.getElementById('nav-' + tabId);
-      active.classList.remove('text-slate-500');
-      active.classList.add('text-blue-600', 'font-bold');
+      active.classList.remove('text-slate-500', 'border-transparent');
+      active.classList.add('text-blue-600', 'font-bold', 'border-blue-600');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (tabId === 'panel') renderPanel();
       if (tabId === 'catalog') renderCatalog();
@@ -1290,8 +1297,8 @@
 
     function setPhase(p) {
       state.phase = p;
-      document.getElementById('btn-phase-1').className = p === 1 ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
-      document.getElementById('btn-phase-3').className = p === 3 ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition' : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition';
+      document.getElementById('btn-phase-1').className = p === 1 ? 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-600 text-white shadow-sm transition' : 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 transition';
+      document.getElementById('btn-phase-3').className = p === 3 ? 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold bg-blue-600 text-white shadow-sm transition' : 'px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 transition';
       runCalc();
     }
 
@@ -2414,7 +2421,7 @@
       let localCount = parseInt(localStorage.getItem(localKey) || '0', 10);
 
       const renderCount = (num, isOfflineFallback) => {
-        badge.textContent = `👁️ เข้าชม ${Number(num).toLocaleString()}${isOfflineFallback ? ' (เครื่องนี้)' : ''}`;
+        badge.textContent = `👁️ เข้าชม ${Number(num).toLocaleString()}${isOfflineFallback ? ' (ออฟไลน์)' : ''}`;
       };
 
       if (!navigator.onLine) {
@@ -2487,11 +2494,11 @@
       const badge = document.getElementById('online-users-badge');
       const baseUrl = getCleanFirebaseUrl();
       if (!baseUrl) {
-        badge.textContent = '🟢 ออนไลน์ 1 (เครื่องนี้)';
+        badge.textContent = '🟢 ออนไลน์ 1';
         return;
       }
       if (!navigator.onLine) {
-        badge.textContent = '🟡 ออนไลน์ 1 (ออฟไลน์)';
+        badge.textContent = '🟡 ออนไลน์ 1';
         return;
       }
 
@@ -2509,7 +2516,7 @@
         const activeCount = Object.values(data).filter(u => u && (now - (u.lastSeen || 0)) <= 45000).length;
         badge.textContent = `🟢 ออนไลน์ ${Math.max(1, activeCount)} คน`;
       } catch (e) {
-        badge.textContent = '🟢 ออนไลน์ 1 (เครื่องนี้)';
+        badge.textContent = '🟢 ออนไลน์ 1';
       }
     }
 
@@ -2518,7 +2525,7 @@
       const baseUrl = getCleanFirebaseUrl();
       const badge = document.getElementById('online-users-badge');
       if (!baseUrl) {
-        badge.textContent = '🟢 ออนไลน์ 1 (เครื่องนี้)';
+        badge.textContent = '🟢 ออนไลน์ 1';
         return;
       }
       syncFirebasePresence();
