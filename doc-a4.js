@@ -204,7 +204,7 @@ function renderSlipThumbs() {
 function openDocModal(type) {
   el('doc-type').value = type || 'quotation';
   const now = new Date();
-  const prefix = { quotation: 'QT', deposit: 'DP', receipt: 'RC', handover: 'HO' }[el('doc-type').value] || 'DOC';
+  const prefix = { quotation: 'QT', deposit: 'DP', receipt: 'RC', handover: 'HO', loadschedule: 'LS' }[el('doc-type').value] || 'DOC';
   el('doc-no').value = `${prefix}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(Math.floor(100 + Math.random() * 900))}`;
   el('prof-shop').value = state.profile.shop || '';
   el('prof-phone').value = state.profile.phone || '';
@@ -329,14 +329,31 @@ function calcDepositAmt() {
   renderDocPreview();
 }
 
+
+function getEitCircuitSpec(mcbAmp) {
+  const a = Number(mcbAmp) || 16;
+  if (a <= 10) return { wire: '1.5 sq.mm.', gnd: '1.5 sq.mm.', pipe: '1/2"' };
+  if (a <= 16) return { wire: '2.5 sq.mm.', gnd: '2.5 sq.mm.', pipe: '1/2"' };
+  if (a <= 20) return { wire: '2.5 sq.mm.', gnd: '2.5 sq.mm.', pipe: '1/2"' };
+  if (a <= 32) return { wire: '4.0 sq.mm.', gnd: '4.0 sq.mm.', pipe: '3/4"' };
+  if (a <= 40) return { wire: '6.0 sq.mm.', gnd: '6.0 sq.mm.', pipe: '3/4"' };
+  return { wire: '10.0 sq.mm.', gnd: '10.0 sq.mm.', pipe: '1"' };
+}
+
 function renderDocPreview() {
   const type = el('doc-type').value;
+  const isLoadSched = type === 'loadschedule';
   el('deposit-fields').classList.toggle('hidden', type !== 'deposit');
+  el('loadschedule-fields')?.classList.toggle('hidden', !isLoadSched);
+  el('pv-standard-table-wrap')?.classList.toggle('hidden', isLoadSched);
+  el('pv-loadschedule-wrap')?.classList.toggle('hidden', !isLoadSched);
+
   const titles = {
     quotation: 'ใบเสนอราคา / QUOTATION',
     deposit: 'ใบรับเงินมัดจำ / DEPOSIT RECEIPT',
     receipt: 'ใบเสร็จรับเงิน / RECEIPT',
-    handover: 'ใบส่งมอบงาน & ใบรับประกัน / HANDOVER'
+    handover: 'ใบส่งมอบงาน & ใบรับประกัน / HANDOVER',
+    loadschedule: 'ตารางบันทึกโหลดไฟฟ้า (LOAD SCHEDULE) มาตรฐาน กฟภ./กฟน. & วสท.'
   };
   el('pv-doc-title').textContent = titles[type];
   el('pv-shop').textContent = state.profile.shop || 'PUROnG Electric Service';
@@ -410,16 +427,98 @@ function renderDocPreview() {
     if (el('pv-note')) el('pv-note').textContent = noteVal;
   }
 
+  // Render Load Schedule Table if type === 'loadschedule'
+  const circuits = state.circuits || [];
+  let lsTotalW = 0;
+  let lsTotalA = 0;
+  if (isLoadSched) {
+    const pPhase = parseInt(el('panel-phase')?.value || '1');
+    const pDemand = parseFloat(el('panel-demand')?.value || '0.8');
+    const utilityName = el('ls-utility')?.value || 'กฟภ. (PEA)';
+    const locTxt = (el('ls-location')?.value || '').trim();
+    const engTxt = (el('ls-engineer')?.value || '').trim();
+    const mainMcbTxt = el('panel-main-mcb')?.textContent || '50A (2P)';
+    const meterTxt = el('panel-meter')?.textContent || '15(45)A 1P';
+    const mainWireTxt = el('panel-main-wire')?.textContent || '16 sq.mm.';
+    const gndWireTxt = el('panel-gnd-wire')?.textContent || '10 sq.mm.';
+
+    const sums = { L1: 0, L2: 0, L3: 0 };
+    el('pv-ls-tbody').innerHTML = circuits.length ? circuits.map((c, idx) => {
+      const cAmp = c.watt / (220 * 0.85);
+      lsTotalW += c.watt;
+      lsTotalA += cAmp;
+      sums[c.line || 'L1'] = (sums[c.line || 'L1'] || 0) + c.watt;
+      const spec = getEitCircuitSpec(c.mcb);
+      return `
+        <tr>
+          <td class="text-center"><strong>${idx + 1}</strong></td>
+          <td>${c.name}</td>
+          <td class="text-right">${c.watt.toLocaleString()}</td>
+          <td class="text-right">${cAmp.toFixed(1)}</td>
+          <td class="text-center">${pPhase === 3 ? (c.line || 'L1') : '1P'}</td>
+          <td class="text-center"><strong>${c.mcb}A</strong></td>
+          <td class="text-center">${spec.wire}</td>
+          <td class="text-center">${spec.gnd}</td>
+          <td class="text-center">${spec.pipe}</td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="9" class="text-center" style="padding:0.9rem; color:#64748b;">ยังไม่มีวงจรในตู้ไฟ — กรุณากดปุ่ม "🧰 ไปเพิ่ม/แก้ไขวงจรในตู้ไฟ" เพื่อเพิ่มรายการโหลด</td></tr>';
+
+    const demandW = lsTotalW * pDemand;
+    const demandA = pPhase === 1 ? (demandW / (220 * 0.85)) : (demandW / (380 * 1.732 * 0.85));
+    const phaseBalanceStr = pPhase === 3
+      ? ` | สมดุลเฟส: L1=${sums.L1.toLocaleString()}W, L2=${sums.L2.toLocaleString()}W, L3=${sums.L3.toLocaleString()}W`
+      : '';
+
+    if (el('pv-ls-header-summary')) {
+      el('pv-ls-header-summary').innerHTML = `
+        <div><strong>หน่วยงานการไฟฟ้า:</strong> ${utilityName} ${locTxt ? `• <strong>สถานที่ติดตั้ง:</strong> ${locTxt}` : ''} ${engTxt ? `• <strong>ผู้รับรอง:</strong> ${engTxt}` : ''}</div>
+        <div><strong>ระบบไฟฟ้า:</strong> ${pPhase === 3 ? '3 เฟส 4 สาย 380/220V 50Hz' : '1 เฟส 2 สาย 220V 50Hz'} • <strong>ขนาดมิเตอร์:</strong> ${meterTxt} • <strong>เมนเบรกเกอร์:</strong> ${mainMcbTxt}</div>
+        <div><strong>สายเมนเข้าตู้ (IEC01/THW):</strong> ${mainWireTxt} • <strong>สายหลักดิน (G):</strong> ${gndWireTxt} • <strong>Demand Factor:</strong> ${Math.round(pDemand * 100)}%${phaseBalanceStr}</div>
+      `;
+    }
+
+    if (el('pv-ls-tfoot')) {
+      el('pv-ls-tfoot').innerHTML = `
+        <tr style="background:#f8fafc; font-weight:700;">
+          <td colspan="2" class="text-right">รวมโหลดติดตั้งทั้งหมด (Connected Load)</td>
+          <td class="text-right">${lsTotalW.toLocaleString()} W</td>
+          <td class="text-right">${lsTotalA.toFixed(1)} A</td>
+          <td colspan="5" class="text-center">รวม ${circuits.length} วงจรย่อย</td>
+        </tr>
+        <tr style="background:#eff6ff; font-weight:800; color:#1e3a8a;">
+          <td colspan="2" class="text-right">โหลดใช้งานสูงสุดหลังคูณ Demand (${Math.round(pDemand * 100)}%)</td>
+          <td class="text-right">${Math.round(demandW).toLocaleString()} W</td>
+          <td class="text-right">${demandA.toFixed(1)} A</td>
+          <td colspan="5" class="text-center">เมน ${mainMcbTxt} / มิเตอร์ ${meterTxt}</td>
+        </tr>
+      `;
+    }
+
+    const showRef = el('ls-show-ref-table')?.checked !== false;
+    el('pv-ls-ref-box')?.classList.toggle('hidden', !showRef);
+  }
+
   const revBox = el('doc-review-summary');
   if (revBox) {
-    const depTxt = type === 'deposit' ? ` • มัดจำ: <strong>${(parseFloat(el('dep-amt')?.value) || 0).toLocaleString()} ฿</strong>` : '';
-    const warnTxt = !rows.length ? '<div style="color:#dc2626; font-weight:700;">⚠️ ยังไม่มีรายการสินค้า/ค่าแรงในเอกสาร กรุณาเลือกจำนวนรายการก่อน</div>' : '';
-    revBox.innerHTML = `
-      <div>• ประเภท: <strong>${titles[type]}</strong> | เลขที่: <strong>${el('doc-no').value}</strong></div>
-      <div>• ลูกค้า: <strong>${el('doc-cust').value || 'ลูกค้าทั่วไป'}</strong> | จำนวนรายการ: <strong>${rows.length} รายการ</strong></div>
-      <div>• ยอดรวมสุทธิ: <strong>${Math.round(grand).toLocaleString()} ฿</strong>${depTxt} | สลิปแนบ: <strong>${state.slips.length} รูป</strong></div>
-      ${warnTxt}
-    `;
+    if (isLoadSched) {
+      const warnLs = !circuits.length ? '<div style="color:#dc2626; font-weight:700;">⚠️ ยังไม่มีวงจรในตู้ไฟ กรุณาเพิ่มวงจรในแท็บ "ตู้ไฟ" ก่อนส่งออก</div>' : '';
+      revBox.innerHTML = `
+        <div>• ประเภท: <strong>${titles[type]}</strong> | เลขที่: <strong>${el('doc-no').value}</strong></div>
+        <div>• ลูกค้า/โครงการ: <strong>${el('doc-cust').value || 'ลูกค้าทั่วไป'}</strong> | จำนวนวงจร: <strong>${circuits.length} วงจร</strong></div>
+        <div>• โหลดรวม: <strong>${lsTotalW.toLocaleString()} W</strong> | มิเตอร์: <strong>${el('panel-meter')?.textContent || '-'}</strong> | เมน: <strong>${el('panel-main-mcb')?.textContent || '-'}</strong></div>
+        ${warnLs}
+      `;
+    } else {
+      const depTxt = type === 'deposit' ? ` • มัดจำ: <strong>${(parseFloat(el('dep-amt')?.value) || 0).toLocaleString()} ฿</strong>` : '';
+      const warnTxt = !rows.length ? '<div style="color:#dc2626; font-weight:700;">⚠️ ยังไม่มีรายการสินค้า/ค่าแรงในเอกสาร กรุณาเลือกจำนวนรายการก่อน</div>' : '';
+      revBox.innerHTML = `
+        <div>• ประเภท: <strong>${titles[type]}</strong> | เลขที่: <strong>${el('doc-no').value}</strong></div>
+        <div>• ลูกค้า: <strong>${el('doc-cust').value || 'ลูกค้าทั่วไป'}</strong> | จำนวนรายการ: <strong>${rows.length} รายการ</strong></div>
+        <div>• ยอดรวมสุทธิ: <strong>${Math.round(grand).toLocaleString()} ฿</strong>${depTxt} | สลิปแนบ: <strong>${state.slips.length} รูป</strong></div>
+        ${warnTxt}
+      `;
+    }
   }
 
   const showSlips = el('doc-print-slips').checked && state.slips.length > 0;
@@ -454,9 +553,13 @@ async function saveDocToCentralCloud() {
       docType: el('pv-doc-title').textContent,
       docNo: el('doc-no').value,
       customer: el('doc-cust').value || 'ลูกค้าทั่วไป',
-      totalAmount: Math.round(grand),
+      totalAmount: el('doc-type').value === 'loadschedule'
+        ? (state.circuits || []).reduce((s, c) => s + c.watt, 0)
+        : Math.round(grand),
       depositAmount: Math.round(dep),
-      itemsSummary: rows.map(r => `${r.name} (${r.qty})`).join(', '),
+      itemsSummary: el('doc-type').value === 'loadschedule'
+        ? `[ตารางโหลด ${el('panel-meter')?.textContent || ''} / เมน ${el('panel-main-mcb')?.textContent || ''}] ` + (state.circuits || []).map((c, idx) => `C${idx+1}:${c.name}(${c.watt}W/MCB${c.mcb}A)`).join(', ')
+        : rows.map(r => `${r.name} (${r.qty})`).join(', '),
       slips: state.slips
     });
     if (res.status === 'ok') showToast('✅ ' + res.message);

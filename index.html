@@ -222,9 +222,10 @@
             <div style="font-size:0.78rem; font-weight:700; color:#7dd3fc; margin-bottom:0.4rem;">สมดุลเฟส (Phase Balance)</div>
             <div id="phase-balance-bars" class="grid-3"></div>
           </div>
-          <div class="grid-2" style="margin-top:0.8rem;">
-            <button onclick="copyPanelLine()" class="btn-block btn-amber">📋 คัดลอกสเปกตู้เมน LINE</button>
-            <button onclick="sendPanelToDocA4()" class="btn-block btn-green">📄 ส่งสเปกตู้เข้าเอกสาร A4</button>
+          <div class="grid-3" style="margin-top:0.8rem;">
+            <button onclick="copyPanelLine()" class="btn-block btn-amber" style="font-size:0.78rem;">📋 คัดลอกสเปกตู้</button>
+            <button onclick="sendPanelToDocA4()" class="btn-block btn-blue" style="font-size:0.78rem;">📄 ส่งเข้าใบเสนอราคา</button>
+            <button onclick="openLoadScheduleA4()" class="btn-block btn-green" style="font-size:0.78rem;">📊 ตารางโหลด กฟภ. (A4)</button>
           </div>
         </div>
       </div>
@@ -884,6 +885,7 @@
                 <option value="deposit">2) ใบรับเงินมัดจำ (Deposit Receipt)</option>
                 <option value="receipt">3) ใบเสร็จรับเงิน / ใบแจ้งหนี้</option>
                 <option value="handover">4) ใบส่งมอบงาน &amp; ใบรับประกัน</option>
+                <option value="loadschedule">5) ตารางโหลดไฟฟ้ามาตรฐาน กฟภ./กฟน. &amp; วสท. (A4)</option>
               </select>
             </div>
             <div>
@@ -901,6 +903,34 @@
           <div class="grid-2 grid-2-sm" style="margin-bottom:0.55rem;">
             <div><label class="label">เลขที่เอกสาร</label><input id="doc-no" type="text" oninput="renderDocPreview()" /></div>
             <div><label class="label">ชื่อลูกค้า / โครงการ</label><input id="doc-cust" type="text" placeholder="ชื่อลูกค้า หรือสถานที่หน้างาน" oninput="renderDocPreview()" /></div>
+          </div>
+
+                    <div id="loadschedule-fields" class="hidden" style="background:#eff6ff; padding:0.65rem; border-radius:0.75rem; border:1px solid #bfdbfe; margin-bottom:0.55rem;">
+            <div style="font-size:0.82rem; font-weight:800; color:#1e3a8a; margin-bottom:0.4rem;">⚡ ข้อมูลประกอบตารางโหลดมาตรฐานการไฟฟ้า (ดึงวงจรจากแท็บ "ตู้ไฟ" อัตโนมัติ)</div>
+            <div class="grid-3">
+              <div>
+                <label class="label">การไฟฟ้าพื้นที่</label>
+                <select id="ls-utility" onchange="renderDocPreview()">
+                  <option value="กฟภ. (PEA)">กฟภ. (PEA)</option>
+                  <option value="กฟน. (MEA)">กฟน. (MEA)</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">สถานที่ติดตั้ง / ชื่อโครงการ</label>
+                <input id="ls-location" type="text" placeholder="เช่น บ้านพักอาศัย 2 ชั้น อ.เมือง" oninput="renderDocPreview()" />
+              </div>
+              <div>
+                <label class="label">ชื่อวิศวกร / ช่างผู้ควบคุมงาน</label>
+                <input id="ls-engineer" type="text" placeholder="ระบุชื่อผู้รับรอง (ถ้ามี)" oninput="renderDocPreview()" />
+              </div>
+            </div>
+            <div style="margin-top:0.45rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.4rem;">
+              <label style="font-size:0.78rem; font-weight:700; color:#1e40af; display:flex; align-items:center; gap:0.3rem; cursor:pointer;">
+                <input id="ls-show-ref-table" type="checkbox" checked onchange="renderDocPreview()" style="width:1rem; height:1rem;" />
+                <span>พิมพ์ตารางเกณฑ์มาตรฐาน กฟภ./กฟน. และ วสท. ท้ายตารางโหลด</span>
+              </label>
+              <button type="button" onclick="closeModal('doc-modal'); switchTab('panel');" class="btn-h btn-blue" style="font-size:0.74rem;">🧰 ไปเพิ่ม/แก้ไขวงจรในตู้ไฟ</button>
+            </div>
           </div>
 
           <div id="deposit-fields" class="hidden" style="background:#fffbeb; padding:0.65rem; border-radius:0.75rem; border:1px solid #fde68a; margin-bottom:0.55rem;">
@@ -1013,19 +1043,104 @@
             <div>ผู้จัดทำ: <strong id="pv-maker">-</strong></div>
           </div>
 
-          <table>
-            <thead>
-              <tr>
-                <th class="text-center" style="width:2.5rem;">#</th>
-                <th>รายการวัสดุอุปกรณ์ / งานติดตั้ง</th>
-                <th class="text-center" style="width:4.5rem;">จำนวน</th>
-                <th class="text-right" style="width:5.5rem;">หน่วยละ</th>
-                <th class="text-right" style="width:6rem;">รวม (บาท)</th>
-              </tr>
-            </thead>
-            <tbody id="pv-tbody"></tbody>
-            <tfoot id="pv-tfoot"></tfoot>
-          </table>
+          <div id="pv-standard-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="text-center" style="width:2.5rem;">#</th>
+                  <th>รายการวัสดุอุปกรณ์ / งานติดตั้ง</th>
+                  <th class="text-center" style="width:4.5rem;">จำนวน</th>
+                  <th class="text-right" style="width:5.5rem;">หน่วยละ</th>
+                  <th class="text-right" style="width:6rem;">รวม (บาท)</th>
+                </tr>
+              </thead>
+              <tbody id="pv-tbody"></tbody>
+              <tfoot id="pv-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div id="pv-loadschedule-wrap" class="hidden">
+            <div id="pv-ls-header-summary" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:0.4rem; padding:0.45rem 0.65rem; margin-bottom:0.5rem; font-size:0.75rem; line-height:1.55;"></div>
+            <div style="overflow-x:auto;">
+              <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:2rem;">วงจร</th>
+                    <th>ชื่อวงจรย่อย / โหลดอุปกรณ์</th>
+                    <th class="text-right" style="width:3.8rem;">กำลัง(W)</th>
+                    <th class="text-right" style="width:3.4rem;">กระแส(A)</th>
+                    <th class="text-center" style="width:2.4rem;">เฟส</th>
+                    <th class="text-center" style="width:3.4rem;">MCB</th>
+                    <th class="text-center" style="width:4rem;">สาย L/N</th>
+                    <th class="text-center" style="width:3.4rem;">สาย G</th>
+                    <th class="text-center" style="width:3.6rem;">ท่อ</th>
+                  </tr>
+                </thead>
+                <tbody id="pv-ls-tbody"></tbody>
+                <tfoot id="pv-ls-tfoot"></tfoot>
+              </table>
+            </div>
+            <div id="pv-ls-ref-box" style="margin-top:0.55rem; border:1px solid #cbd5e1; border-radius:0.4rem; padding:0.45rem 0.55rem; background:#f8fafc;">
+              <div style="font-weight:800; font-size:0.74rem; color:#0f172a; margin-bottom:0.3rem;">📋 ตารางอ้างอิงมาตรฐานการติดตั้งไฟฟ้า กฟภ./กฟน. และ วสท. (ฉบับปรับปรุง)</div>
+              <table class="load-sched-table" style="width:100%; border-collapse:collapse;">
+                <thead>
+                  <tr>
+                    <th>ขนาดมิเตอร์</th>
+                    <th class="text-center">เมนเบรกเกอร์</th>
+                    <th class="text-center">สายเมน (IEC01/THW)</th>
+                    <th class="text-center">สายหลักดิน (G)</th>
+                    <th class="text-center">หลักดิน (Ground Rod)</th>
+                    <th>หมายเหตุข้อกำหนดมาตรฐาน</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>5(15)A 1P</strong></td>
+                    <td class="text-center">16A (2P)</td>
+                    <td class="text-center">4 sq.mm.</td>
+                    <td class="text-center">4 sq.mm. (หรือ 10*)</td>
+                    <td class="text-center">Ø 5/8" ยาว 2.4 ม.</td>
+                    <td>บ้านขนาดเล็ก โหลดรวมไม่เกิน 3.3 kW</td>
+                  </tr>
+                  <tr>
+                    <td><strong>15(45)A 1P</strong></td>
+                    <td class="text-center">50A (2P)</td>
+                    <td class="text-center">16 sq.mm.</td>
+                    <td class="text-center">10 sq.mm.</td>
+                    <td class="text-center">Ø 5/8" ยาว 2.4 ม.</td>
+                    <td>บ้านพักอาศัยทั่วไป โหลดรวมไม่เกิน 10 kW</td>
+                  </tr>
+                  <tr>
+                    <td><strong>30(100)A 1P</strong></td>
+                    <td class="text-center">100A (2P)</td>
+                    <td class="text-center">35 sq.mm.</td>
+                    <td class="text-center">16 sq.mm.</td>
+                    <td class="text-center">Ø 5/8" ยาว 2.4 ม.</td>
+                    <td>บ้านขนาดใหญ่ / ติดตั้ง EV Charger / แอร์หลายตัว</td>
+                  </tr>
+                  <tr>
+                    <td><strong>15(45)A 3P</strong></td>
+                    <td class="text-center">50A (3P)</td>
+                    <td class="text-center">16 sq.mm.</td>
+                    <td class="text-center">10 sq.mm.</td>
+                    <td class="text-center">Ø 5/8" ยาว 2.4 ม.</td>
+                    <td>ระบบ 3 เฟส 380V (จัดสมดุลเฟส L1/L2/L3)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>30(100)A 3P</strong></td>
+                    <td class="text-center">100A (3P)</td>
+                    <td class="text-center">35 sq.mm.</td>
+                    <td class="text-center">16 sq.mm.</td>
+                    <td class="text-center">Ø 5/8" ยาว 2.4 ม.</td>
+                    <td>อาคารพาณิชย์ / โรงงานขนาดย่อม / โหลดสูง</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="font-size:0.68rem; color:#475569; margin-top:0.25rem;">
+                * วงจรเต้ารับ, เครื่องทำน้ำอุ่น, ห้องน้ำ และปลั๊กภายนอกอาคาร ต้องติดตั้งเครื่องตัดไฟรั่ว (RCBO / RCD) ขนาดไม่เกิน 30 mA ตามมาตรฐาน วสท. | แรงดันตกสูงสุดไม่เกิน 3% (วงจรย่อย) และ 5% (รวมทั้งหมด)
+              </div>
+            </div>
+          </div>
 
           <div id="pv-plan-section" class="hidden" style="margin-top:0.85rem; border-top:1px dashed #cbd5e1; padding-top:0.65rem;">
             <div style="font-weight:700; font-size:0.8rem; margin-bottom:0.35rem;">แบบร่างการติดตั้งไฟฟ้า &amp; ตำแหน่งอุปกรณ์ (Floor Plan):</div>

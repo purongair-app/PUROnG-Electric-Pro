@@ -160,6 +160,13 @@ function renderPanel() {
 }
 
 
+
+function openLoadScheduleA4() {
+  renderPanel();
+  openDocModal('loadschedule');
+  showToast('📊 เปิดตารางโหลดมาตรฐานการไฟฟ้า (A4) พร้อมบันทึกและพิมพ์แล้ว');
+}
+
 function sendPanelToDocA4() {
   renderPanel();
   openDocModal('quotation');
