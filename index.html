@@ -70,7 +70,7 @@
           </button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.30</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.31</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -469,6 +469,7 @@
         <div class="fp-clean-header">
           <div class="fp-clean-title">📐 ร่างแบบ &amp; ผังไฟฟ้า</div>
           <div class="fp-clean-actions">
+            <button type="button" onclick="fpAddPage('top')" class="btn-h btn-green fp-btn-sm">+ หน้าใหม่</button>
             <button type="button" onclick="fpToggleFullscreen(true)" class="btn-h btn-blue fp-btn-sm">🖥️ เต็มจอ</button>
             <button type="button" onclick="fpUndo()" class="btn-h btn-slate fp-btn-sm">↩️ ย้อนกลับ</button>
             <button type="button" onclick="fpClear()" class="btn-h btn-red fp-btn-sm">🗑️ ล้าง</button>
@@ -692,6 +693,7 @@
               <button type="button" onclick="fpSetPageView('top')" id="fp-fs-v-top" class="fp-fs-btn">📐 ด้านบน</button>
               <button type="button" onclick="fpSetPageView('side')" id="fp-fs-v-side" class="fp-fs-btn">🧱 ด้านข้าง</button>
               <button type="button" onclick="fpSetPageView('3d')" id="fp-fs-v-3d" class="fp-fs-btn">🧊 3D</button>
+              <button type="button" onclick="fpAddPage('top')" class="fp-fs-btn" style="background:#059669; border-color:#34d399; color:#fff;">+ หน้าใหม่</button>
               <button type="button" onclick="fpToggleFullscreen(false)" class="fp-fs-btn fp-fs-exit">✕ ออกเต็มจอ</button>
             </div>
             <div id="fp-fs-subbar" class="fp-fs-subbar"></div>
