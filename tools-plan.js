@@ -1253,7 +1253,8 @@ function fpRender() {
     ctx.moveTo(w.x1, w.y1);
     ctx.lineTo(w.x2, w.y2);
     ctx.stroke();
-    if (w.wire || w.pipe) {
+    const showDetails = el('fp-show-details') ? !!el('fp-show-details').checked : true;
+    if (showDetails && (w.wire || w.pipe)) {
       const mx = (w.x1 + w.x2) / 2;
       const my = (w.y1 + w.y2) / 2;
       const tag = [w.wire, w.pipe].filter(Boolean).join(' | ');
@@ -1277,11 +1278,12 @@ function fpRender() {
   fpState.labels.forEach(l => ctx.fillText(l.text, l.x, l.y));
 
   // สัญลักษณ์อุปกรณ์ไฟฟ้ามาตรฐาน CAD
+  const showDetails = el('fp-show-details') ? !!el('fp-show-details').checked : true;
   const autoCallout = !!el('fp-auto-callout')?.checked;
   fpState.items.forEach(it => {
     const s = FP_SYMBOLS.find(x => x.id === it.sym) || FP_SYMBOLS[0];
     drawStandardCadSymbol(ctx, s.id, it.x, it.y, s.color);
-    if (autoCallout) {
+    if (showDetails && autoCallout) {
       ctx.save();
       ctx.font = '8.5px sans-serif';
       const specTxt = `${s.code}: ${s.wireSpec} • ${s.pipeSpec}`;
@@ -1296,7 +1298,9 @@ function fpRender() {
   });
 
   // ลูกศรข้อความชี้สายไฟ / ท่อ / อุปกรณ์
-  (fpState.callouts || []).forEach(c => drawLeaderCallout(ctx, c));
+  if (showDetails) {
+    (fpState.callouts || []).forEach(c => drawLeaderCallout(ctx, c));
+  }
 
   // เส้นพรีวิวขณะลากเมาส์/นิ้ว
   if (fpState.dragStart && fpState.dragCurr) {

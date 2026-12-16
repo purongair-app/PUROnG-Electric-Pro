@@ -70,7 +70,7 @@
           </button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.29</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.30</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -658,7 +658,13 @@
 
         <!-- แถบด่วนบอกหน้าปัจจุบัน + มุมมอง + ซูมแบบกะทัดรัดเหนือกระดาน -->
         <div class="fp-live-strip">
-          <span id="fp-live-status" class="fp-live-badge">📐 หน้า 1: ผังด้านบน • 100%</span>
+          <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+            <span id="fp-live-status" class="fp-live-badge">📐 หน้า 1: ผังด้านบน • 100%</span>
+            <label style="display:inline-flex; align-items:center; gap:0.22rem; font-size:0.7rem; font-weight:800; color:#1e3a8a; cursor:pointer; background:#ffffff; padding:0.14rem 0.42rem; border-radius:0.45rem; border:1px solid #cbd5e1;">
+              <input id="fp-show-details" type="checkbox" checked onchange="fpRender()" style="width:0.85rem; height:0.85rem;" />
+              <span>แสดงชื่อรายละเอียด</span>
+            </label>
+          </div>
           <div style="display:flex; gap:0.25rem; align-items:center;">
             <button type="button" onclick="fpSetPageView('top')" class="fp-mini-pill" title="มุมมองด้านบน">📐 ด้านบน</button>
             <button type="button" onclick="fpSetPageView('side')" class="fp-mini-pill" title="มุมมองด้านข้าง">🧱 ด้านข้าง</button>
