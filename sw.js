@@ -1,4 +1,4 @@
-const CACHE_NAME = 'purong-electric-pro-v41';
+const CACHE_NAME = 'purong-electric-pro-v42';
 const ASSETS = [
   './',
   './index.html',
