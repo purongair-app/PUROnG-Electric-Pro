@@ -1045,11 +1045,21 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+function fpSwitchWorkspaceTab(tabName) {
+  const target = tabName || 'draw';
+  ['draw', 'pages', 'views'].forEach(k => {
+    const tBtn = el('fp-wtab-' + k);
+    const panel = el('fp-wpanel-' + k);
+    if (tBtn) tBtn.classList.toggle('active', k === target);
+    if (panel) panel.classList.toggle('hidden', k !== target);
+  });
+}
+
 function fpSetTool(t) {
   fpState.tool = t;
   ['symbol', 'wall', 'door', 'window', 'wire', 'callout', 'text', 'erase'].forEach(k => {
     const btn = el('fp-tool-' + k);
-    if (btn) btn.className = k === t ? 'btn-h btn-blue' : 'btn-h btn-slate';
+    if (btn) btn.className = k === t ? 'fp-tool-btn active' : 'fp-tool-btn';
     const fsBtn = el('fp-fstool-' + k);
     if (fsBtn) fsBtn.classList.toggle('active', k === t);
   });
@@ -1358,6 +1368,13 @@ function fpRender() {
     archInfo.length ? `องค์ประกอบแบบแปลน: ${archInfo.join(' • ')}` : ''
   ].filter(Boolean);
   if (el('fp-summary-text')) el('fp-summary-text').textContent = summaryLines.join(' | ');
+  if (el('fp-live-status')) {
+    const curPg = fpState.pages?.[fpState.activePage];
+    const pgLabel = curPg?.name || `หน้า ${(fpState.activePage || 0) + 1}`;
+    const vLabel = fpState.viewMode === '3d' ? '🧊 3D' : (fpState.viewMode === 'side' ? '🧱 ด้านข้าง' : '📐 ด้านบน');
+    const zPct = `${Math.round((fpState.zoom || 1) * 100)}%`;
+    el('fp-live-status').textContent = `${vLabel} • ${pgLabel} • ${zPct}`;
+  }
 }
 
 function fpSyncToPrices() {
