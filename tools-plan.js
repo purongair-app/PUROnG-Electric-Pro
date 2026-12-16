@@ -5,6 +5,12 @@
 let fpState = {
   tool: 'symbol',
   activeSym: 'outlet',
+  viewMode: '2d',
+  rot3D: 35,
+  tilt3D: 52,
+  wallH3D: 58,
+  xray3D: true,
+  rotDragX: null,
   snapGrid: true,
   activePage: 0,
   pages: [
@@ -383,6 +389,517 @@ function drawLeaderCallout(ctx, c) {
   ctx.restore();
 }
 
+// =========================================================================
+// เครื่องมือเรนเดอร์ 3D Isometric & อุปกรณ์ไฟฟ้าเสมือนจริง (Realistic 3D Devices)
+// =========================================================================
+function fpToggleViewMode(forceMode) {
+  const next = forceMode || (fpState.viewMode === '2d' ? '3d' : '2d');
+  fpState.viewMode = next;
+  const is3D = next === '3d';
+  const btn = el('btn-fp-viewmode');
+  if (btn) {
+    btn.innerHTML = is3D ? '📐 กลับแปลน 2D' : '🧊 มุมมอง 3D';
+    btn.className = is3D ? 'btn-h btn-amber' : 'btn-h btn-green';
+  }
+  const fsBtn = el('fp-fs-viewmode');
+  if (fsBtn) fsBtn.innerHTML = is3D ? '📐 2D' : '🧊 3D';
+  el('fp-3d-bar')?.classList.toggle('hidden', !is3D);
+  if (is3D) {
+    el('fp-symbol-bar')?.classList.add('hidden');
+    el('fp-arch-bar')?.classList.add('hidden');
+    el('fp-wire-bar')?.classList.add('hidden');
+  } else {
+    fpSetTool(fpState.tool);
+  }
+  fpRenderFullscreenSubbar();
+  fpRender();
+  if (typeof showToast === 'function') {
+    showToast(is3D ? '🧊 เปิดมุมมอง 3D เสมือนจริงแล้ว (ลากซ้าย-ขวาเพื่อหมุนดูรอบบ้าน)' : '📐 กลับสู่โหมดร่างแบบ 2D มาตรฐาน');
+  }
+}
+
+function fpUpdate3DControls() {
+  const rot = parseFloat(el('fp-3d-rot')?.value || '35');
+  const tilt = parseFloat(el('fp-3d-tilt')?.value || '52');
+  const wallH = parseFloat(el('fp-3d-wallh')?.value || '58');
+  fpState.rot3D = rot;
+  fpState.tilt3D = tilt;
+  fpState.wallH3D = wallH;
+  if (el('fp-3d-rot-lbl')) el('fp-3d-rot-lbl').textContent = `${Math.round(rot)}°`;
+  if (el('fp-3d-tilt-lbl')) el('fp-3d-tilt-lbl').textContent = `${Math.round(tilt)}°`;
+  if (el('fp-3d-wallh-lbl')) el('fp-3d-wallh-lbl').textContent = `${Math.round(wallH)} px`;
+  fpRender();
+}
+
+function fpProject3D(x, y, z, canvasW, canvasH) {
+  const cx = canvasW / 2;
+  const cy = canvasH / 2;
+  const rad = ((fpState.rot3D || 35) * Math.PI) / 180;
+  const tiltRad = ((fpState.tilt3D || 52) * Math.PI) / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+  const scale = 0.82;
+
+  const dx = (x - cx) * scale;
+  const dy = (y - cy) * scale;
+  const rx = dx * cosA - dy * sinA;
+  const ry = dx * sinA + dy * cosA;
+
+  const sx = cx + rx;
+  const sy = cy + 25 + ry * Math.cos(tiltRad) - (z || 0) * Math.sin(tiltRad);
+  return { x: sx, y: sy, depth: ry };
+}
+
+// วาดอุปกรณ์ไฟฟ้า 3D แบบคล้ายเหมือนจริง (Realistic Shaded 3D Models)
+function drawRealistic3DDevice(ctx, symId, sx, sy, sObj) {
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  // เงาตกกระทบพื้น/ผนัง
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(3, 12, 14, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (symId === 'outlet' || symId === 'outlet_wp') {
+    // หน้ากากปลั๊กไฟ 3D มีมิติความหนา + รูเสียบ 3 ขาคู่ + ฝาครอบกันน้ำใส (กรณี WP)
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-10, -14, 23, 26); // ขอบข้าง 3D
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-12, -16, 22, 26);
+    ctx.strokeRect(-12, -16, 22, 26);
+    // ช่องปลั๊กบนและล่าง
+    [-8, 2].forEach(oy => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-6, oy, 2.5, 5);
+      ctx.fillRect(2, oy, 2.5, 5);
+      ctx.beginPath(); ctx.arc(-0.7, oy + 6.5, 1.4, 0, Math.PI * 2); ctx.fill();
+    });
+    if (symId === 'outlet_wp') {
+      // ฝาครอบกันน้ำสีฟ้าใสเปิดแง้ม 3D
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.32)';
+      ctx.strokeStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(-12, -16); ctx.lineTo(10, -16); ctx.lineTo(15, -23); ctx.lineTo(-7, -23);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else if (symId === 'switch' || symId === 'switch2') {
+    // แป้นสวิตช์ไฟ 3D พร้อมปุ่มกระดกและไฟสถานะสีเขียว
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-9, -13, 21, 25);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(-11, -15, 20, 25);
+    ctx.strokeRect(-11, -15, 20, 25);
+    const count = symId === 'switch2' ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      const py = count === 1 ? -7 : (-10 + i * 9);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-6, py, 10, 7);
+      ctx.strokeRect(-6, py, 10, 7);
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(-3, py + 2.5, 4, 1.5);
+    }
+  } else if (symId === 'light' || symId === 'downlight') {
+    // โคมไฟ LED 3D พร้อมรัศมีแสงสว่างนวล
+    const grad = ctx.createRadialGradient(0, 6, 2, 0, 14, 26);
+    grad.addColorStop(0, 'rgba(254, 240, 138, 0.72)');
+    grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.lineTo(22, 26); ctx.lineTo(-22, 26);
+    ctx.closePath();
+    ctx.fill();
+
+    // ตัวโคมทรงกระบอกแบน 3D
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 13, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fef9c3';
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 13, 6.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (symId === 'panel') {
+    // ตู้คอนซูมเมอร์ / MDB 3D โลหะสีขาวครีม + ฝาใสเห็นลูกย่อยเบรกเกอร์
+    ctx.fillStyle = '#94a3b8';
+    ctx.beginPath();
+    ctx.moveTo(14, -18); ctx.lineTo(20, -22); ctx.lineTo(20, 12); ctx.lineTo(14, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f1f5f9';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-15, -18, 29, 34);
+    ctx.strokeRect(-15, -18, 29, 34);
+    // ช่องหน้าต่างเบรกเกอร์
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-11, -10, 21, 14);
+    // คันโยกเมน & ลูกย่อย
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-9, -7, 5, 8);
+    ctx.fillStyle = '#38bdf8';
+    for (let b = 0; b < 4; b++) {
+      ctx.fillRect(-2 + b * 3, -7, 2, 8);
+    }
+  } else if (symId === 'ac') {
+    // คอยล์เย็นแอร์ติดผนัง 3D ทรงกล่องโค้ง + บานสวิง + ลมเย็นสีฟ้า
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath();
+    ctx.moveTo(-20, -10); ctx.lineTo(-14, -15); ctx.lineTo(24, -15); ctx.lineTo(18, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-20, -10, 38, 15);
+    ctx.strokeRect(-20, -10, 38, 15);
+    // ช่องลม & ไฟสถานะ
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-17, 1, 32, 2.5);
+    ctx.fillStyle = '#10b981';
+    ctx.beginPath(); ctx.arc(13, -5, 1.6, 0, Math.PI * 2); ctx.fill();
+    // เส้นลมเย็น
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+    ctx.lineWidth = 1.3;
+    [-10, 0, 10].forEach(lx => {
+      ctx.beginPath();
+      ctx.moveTo(lx, 5);
+      ctx.quadraticCurveTo(lx - 3, 11, lx + 2, 16);
+      ctx.stroke();
+    });
+  } else if (symId === 'heater') {
+    // เครื่องทำน้ำอุ่น 3D ทรงตั้ง + ปุ่มปรับอุณหภูมิ + สายฝักบัว
+    ctx.fillStyle = '#fed7aa';
+    ctx.fillRect(-10, -17, 23, 30);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#ea580c';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-12, -19, 22, 30);
+    ctx.strokeRect(-12, -19, 22, 30);
+    // หน้าปัดปรับอุณหภูมิ + ปุ่ม ELCB
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath(); ctx.arc(-1, -5, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(-7, 4, 4, 3);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(1, 4, 4, 3);
+    // สายฝักบัวโค้งด้านล่าง
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-1, 11);
+    ctx.quadraticCurveTo(-8, 22, 6, 20);
+    ctx.stroke();
+  } else if (symId === 'ground') {
+    // แท่งกราวด์ทองแดงปักดิน 3D + แคลมป์หัวใจ + สายดินสีเขียว
+    ctx.fillStyle = '#854d0e';
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 12, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -14); ctx.lineTo(0, 9);
+    ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(-3.5, -8, 7, 5);
+    ctx.strokeStyle = '#16a34a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -6); ctx.quadraticCurveTo(10, -14, 15, -8);
+    ctx.stroke();
+  } else if (symId === 'emergency_light') {
+    // โคมไฟฉุกเฉิน 3D กล่องแบต + โคมตาคู่ด้านบน
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(-13, -6, 26, 14);
+    ctx.strokeRect(-13, -6, 26, 14);
+    [-7, 7].forEach(hx => {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(hx, -10, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(hx, -10, 2.6, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(-2, 1, 4, 2.5);
+  } else if (symId === 'exhaust_fan') {
+    // พัดลมระบายอากาศ 3D กรอบสี่เหลี่ยม + ใบพัด 4 แฉก
+    ctx.fillStyle = '#f1f5f9';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-13, -13, 26, 26);
+    ctx.strokeRect(-13, -13, 26, 26);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#38bdf8';
+    for (let k = 0; k < 4; k++) {
+      ctx.save();
+      ctx.rotate((k * Math.PI) / 2 + 0.3);
+      ctx.fillRect(-1.5, -8, 3, 16);
+      ctx.restore();
+    }
+  } else if (symId === 'water_pump') {
+    // ปั๊มน้ำอัตโนมัติ 3D ถังแรงดันทรงกระบอก + มอเตอร์ + ท่อน้ำ
+    ctx.fillStyle = '#1d4ed8';
+    ctx.strokeStyle = '#1e3a8a';
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(-12, -10, 16, 18);
+    ctx.strokeRect(-12, -10, 16, 18);
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(8, -2, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-4, -10); ctx.lineTo(-4, -16); ctx.lineTo(6, -16);
+    ctx.stroke();
+  } else if (symId === 'cctv') {
+    // กล้องวงจรปิด 3D ทรงกระบอกพร้อมขายึดและเลนส์
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-14, 6); ctx.lineTo(-6, 0); ctx.stroke();
+    ctx.save();
+    ctx.rotate(-0.25);
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(-8, -7, 20, 11);
+    ctx.strokeRect(-8, -7, 20, 11);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.ellipse(12, -1.5, 2.5, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(12, -4, 1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // ป้ายชื่ออุปกรณ์สั้นๆ ใต้โมเดล 3D
+  if (sObj) {
+    ctx.font = 'bold 8.5px sans-serif';
+    const tag = sObj.code || sObj.label;
+    const tw = ctx.measureText(tag).width + 6;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+    ctx.fillRect(-tw / 2, 14, tw, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(tag, 0, 23);
+  }
+  ctx.restore();
+}
+
+function fpRender3DScene(ctx, canvas) {
+  // พื้นหลังห้องแบบ 3D Studio
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bgGrad.addColorStop(0, '#0f172a');
+  bgGrad.addColorStop(1, '#1e293b');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const wallH = fpState.wallH3D || 58;
+  const xray = el('fp-3d-xray') ? el('fp-3d-xray').checked : true;
+
+  // แผ่นพื้นบ้าน 3D (Floor Slab)
+  const pTL = fpProject3D(30, 30, 0, canvas.width, canvas.height);
+  const pTR = fpProject3D(canvas.width - 30, 30, 0, canvas.width, canvas.height);
+  const pBR = fpProject3D(canvas.width - 30, canvas.height - 30, 0, canvas.width, canvas.height);
+  const pBL = fpProject3D(30, canvas.height - 30, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.fillStyle = '#f8fafc';
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y);
+  ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pBL.x, pBL.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // ตารางกระเบื้องพื้น 3D
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 0.8;
+  for (let gx = 40; gx <= canvas.width - 40; gx += 40) {
+    const a = fpProject3D(gx, 30, 0, canvas.width, canvas.height);
+    const b = fpProject3D(gx, canvas.height - 30, 0, canvas.width, canvas.height);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  for (let gy = 40; gy <= canvas.height - 40; gy += 40) {
+    const a = fpProject3D(30, gy, 0, canvas.width, canvas.height);
+    const b = fpProject3D(canvas.width - 30, gy, 0, canvas.width, canvas.height);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.restore();
+
+  // ชื่อห้องบนพื้น 3D
+  ctx.save();
+  ctx.fillStyle = '#475569';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  (fpState.labels || []).forEach(l => {
+    const lp = fpProject3D(l.x + 25, l.y, 1, canvas.width, canvas.height);
+    ctx.fillText(l.text, lp.x, lp.y);
+  });
+  ctx.restore();
+
+  // เส้นเดินสายไฟ 3D (ลอยระดับฝ้าเพดาน)
+  ctx.save();
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([5, 4]);
+  (fpState.wires || []).forEach(w => {
+    const a = fpProject3D(w.x1, w.y1, wallH * 0.92, canvas.width, canvas.height);
+    const b = fpProject3D(w.x2, w.y2, wallH * 0.92, canvas.width, canvas.height);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  });
+  ctx.restore();
+
+  // ผนังอาคาร 3D (เรียงตามความลึก Painter's Algorithm)
+  const sortedWalls = [...(fpState.walls || [])].map(w => {
+    const mid = fpProject3D((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2, 0, canvas.width, canvas.height);
+    return { w, depth: mid.depth };
+  }).sort((a, b) => a.depth - b.depth);
+
+  sortedWalls.forEach(({ w }) => {
+    const b1 = fpProject3D(w.x1, w.y1, 0, canvas.width, canvas.height);
+    const b2 = fpProject3D(w.x2, w.y2, 0, canvas.width, canvas.height);
+    const t1 = fpProject3D(w.x1, w.y1, wallH, canvas.width, canvas.height);
+    const t2 = fpProject3D(w.x2, w.y2, wallH, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.fillStyle = xray ? 'rgba(203, 213, 225, 0.55)' : 'rgba(226, 232, 240, 0.95)';
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y);
+    ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // สันบนผนังสีเข้ม
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.stroke();
+    ctx.restore();
+  });
+
+  // ประตู 3D (บานไม้สีน้ำตาล + วงกบ)
+  (fpState.doors || []).forEach(d => {
+    const w = Number(d.size) || 50;
+    const rad = ((Number(d.dir) || 0) * Math.PI) / 180;
+    const x2 = d.x + Math.cos(rad) * w;
+    const y2 = d.y + Math.sin(rad) * w;
+    const ox = d.x - Math.sin(rad) * w * 0.85;
+    const oy = d.y + Math.cos(rad) * w * 0.85;
+    const dh = wallH * 0.82;
+
+    const p0 = fpProject3D(d.x, d.y, 0, canvas.width, canvas.height);
+    const pOpen = fpProject3D(ox, oy, 0, canvas.width, canvas.height);
+    const t0 = fpProject3D(d.x, d.y, dh, canvas.width, canvas.height);
+    const tOpen = fpProject3D(ox, oy, dh, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(180, 83, 9, 0.85)';
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y); ctx.lineTo(pOpen.x, pOpen.y);
+    ctx.lineTo(tOpen.x, tOpen.y); ctx.lineTo(t0.x, t0.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // เส้นรัศมีเปิดบนพื้น
+    const pEnd = fpProject3D(x2, y2, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#b45309';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(pOpen.x, pOpen.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
+    ctx.restore();
+  });
+
+  // หน้าต่าง 3D (บานกระจกสีฟ้าใส)
+  (fpState.windows || []).forEach(win => {
+    const w = Number(win.size) || 50;
+    const rad = ((Number(win.dir) || 0) * Math.PI) / 180;
+    const x2 = win.x + Math.cos(rad) * w;
+    const y2 = win.y + Math.sin(rad) * w;
+    const zBot = wallH * 0.32;
+    const zTop = wallH * 0.82;
+
+    const b1 = fpProject3D(win.x, win.y, zBot, canvas.width, canvas.height);
+    const b2 = fpProject3D(x2, y2, zBot, canvas.width, canvas.height);
+    const t1 = fpProject3D(win.x, win.y, zTop, canvas.width, canvas.height);
+    const t2 = fpProject3D(x2, y2, zTop, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.strokeStyle = '#0284c7';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y);
+    ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // อุปกรณ์ไฟฟ้า 3D เสมือนจริง (จัดระดับความสูงติดตั้งตามจริงของแต่ละอุปกรณ์)
+  const heightMap = {
+    ground: 2,
+    outlet: wallH * 0.22,
+    outlet_wp: wallH * 0.25,
+    water_pump: 6,
+    switch: wallH * 0.52,
+    switch2: wallH * 0.52,
+    panel: wallH * 0.65,
+    heater: wallH * 0.62,
+    emergency_light: wallH * 0.82,
+    ac: wallH * 0.85,
+    cctv: wallH * 0.90,
+    exhaust_fan: wallH * 0.88,
+    light: wallH * 0.96,
+    downlight: wallH * 0.96
+  };
+
+  const sortedItems = [...(fpState.items || [])].map(it => {
+    const z = heightMap[it.sym] ?? wallH * 0.5;
+    const pt = fpProject3D(it.x, it.y, z, canvas.width, canvas.height);
+    return { it, pt, z };
+  }).sort((a, b) => a.pt.depth - b.pt.depth);
+
+  sortedItems.forEach(({ it, pt, z }) => {
+    // เส้นประแนวดิ่งบอกระดับความสูงติดตั้งจากพื้นถึงอุปกรณ์
+    if (z > 8) {
+      const floorPt = fpProject3D(it.x, it.y, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath(); ctx.moveTo(floorPt.x, floorPt.y); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+      ctx.restore();
+    }
+    const sObj = FP_SYMBOLS.find(x => x.id === it.sym) || FP_SYMBOLS[0];
+    drawRealistic3DDevice(ctx, it.sym, pt.x, pt.y, sObj);
+  });
+
+  // ป้ายหัวมุม 3D View
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+  ctx.fillRect(12, 12, 235, 26);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('🧊 มุมมอง 3D เสมือนจริง (ลากหมุนได้)', 20, 29);
+  ctx.restore();
+}
+
 // FLOOR PLAN CANVAS
 function initFloorPlan() {
   const symGrid = el('fp-symbols-grid');
@@ -412,6 +929,11 @@ function initFloorPlan() {
 
   const onDown = (e) => {
     e.preventDefault();
+    if (fpState.viewMode === '3d') {
+      const src = e.touches ? e.touches[0] : e;
+      fpState.rotDragX = src.clientX;
+      return;
+    }
     const pt = getPt(e, false);
     if (fpState.tool === 'symbol') {
       fpState.items.push({ sym: fpState.activeSym, x: pt.x, y: pt.y });
@@ -447,6 +969,21 @@ function initFloorPlan() {
   };
 
   const onMove = (e) => {
+    if (fpState.viewMode === '3d') {
+      if (fpState.rotDragX === null) return;
+      e.preventDefault();
+      const src = e.touches ? e.touches[0] : e;
+      const dx = src.clientX - fpState.rotDragX;
+      fpState.rotDragX = src.clientX;
+      let nextRot = (fpState.rot3D || 35) + dx * 0.45;
+      if (nextRot > 180) nextRot -= 360;
+      if (nextRot < -180) nextRot += 360;
+      fpState.rot3D = nextRot;
+      if (el('fp-3d-rot')) el('fp-3d-rot').value = Math.round(nextRot);
+      if (el('fp-3d-rot-lbl')) el('fp-3d-rot-lbl').textContent = `${Math.round(nextRot)}°`;
+      fpRender();
+      return;
+    }
     if (!fpState.dragStart) return;
     e.preventDefault();
     fpState.dragCurr = getPt(e, false);
@@ -454,6 +991,10 @@ function initFloorPlan() {
   };
 
   const onUp = (e) => {
+    if (fpState.viewMode === '3d') {
+      fpState.rotDragX = null;
+      return;
+    }
     if (!fpState.dragStart) return;
     const pt = getPt(e, true);
     if (fpState.tool === 'wall') {
@@ -687,6 +1228,10 @@ function fpRender() {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (fpState.viewMode === '3d') {
+    fpRender3DScene(ctx, canvas);
+    return;
+  }
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 

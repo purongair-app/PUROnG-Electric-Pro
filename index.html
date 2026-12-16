@@ -70,7 +70,7 @@
           </button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.25</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.26</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -469,6 +469,7 @@
         <div class="card-title">
           <span>📐 ร่างแบบการติดตั้งไฟฟ้า &amp; ผังบ้านมาตรฐาน</span>
           <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" onclick="fpToggleViewMode()" id="btn-fp-viewmode" class="btn-h btn-green" style="font-size:0.76rem;">🧊 มุมมอง 3D</button>
             <button type="button" onclick="fpToggleFullscreen(true)" id="btn-fp-fullscreen" class="btn-h btn-blue" style="font-size:0.76rem;">🖥️ เต็มจอวาด</button>
             <button type="button" onclick="fpToggleLegend()" id="btn-fp-legend" class="btn-h btn-slate" style="font-size:0.76rem;">📖 ตารางสัญลักษณ์</button>
             <button type="button" onclick="fpToggleSnap()" id="btn-fp-snap" class="btn-h btn-blue" style="font-size:0.76rem;">🧲 ล็อกกริด</button>
@@ -587,6 +588,37 @@
           </div>
         </div>
 
+        <!-- แถบควบคุมมุมมอง 3D (หมุนมุมกล้อง, ปรับความสูงผนัง, ความโปร่งใสผนัง, ซ่อน/แสดงหลังคา/โครงเส้น) -->
+        <div id="fp-3d-bar" class="hidden" style="margin-bottom:0.55rem; background:linear-gradient(135deg,#0f172a,#1e293b); color:#f8fafc; padding:0.55rem 0.65rem; border-radius:0.7rem; border:1px solid #334155;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
+            <span style="font-size:0.78rem; font-weight:800; color:#38bdf8;">🧊 โหมดจำลองแปลนบ้าน 3D &amp; อุปกรณ์เสมือนจริง (Isometric 3D)</span>
+            <button type="button" onclick="fpToggleViewMode('2d')" class="btn-h btn-amber" style="font-size:0.72rem; min-height:1.85rem; padding:0.2rem 0.55rem;">📐 กลับไปแก้ไขใน 2D</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(9.5rem, 1fr)); gap:0.45rem; font-size:0.73rem;">
+            <div>
+              <label style="display:block; color:#cbd5e1; margin-bottom:0.15rem;">มุมหมุนกล้อง: <strong id="fp-3d-rot-lbl">35°</strong></label>
+              <input id="fp-3d-rot" type="range" min="-180" max="180" step="5" value="35" oninput="fpUpdate3DControls()" style="width:100%;" />
+            </div>
+            <div>
+              <label style="display:block; color:#cbd5e1; margin-bottom:0.15rem;">มุมก้ม/เงย (Tilt): <strong id="fp-3d-tilt-lbl">52°</strong></label>
+              <input id="fp-3d-tilt" type="range" min="25" max="75" step="1" value="52" oninput="fpUpdate3DControls()" style="width:100%;" />
+            </div>
+            <div>
+              <label style="display:block; color:#cbd5e1; margin-bottom:0.15rem;">ความสูงผนัง: <strong id="fp-3d-wallh-lbl">58 px</strong></label>
+              <input id="fp-3d-wallh" type="range" min="24" max="95" step="2" value="58" oninput="fpUpdate3DControls()" style="width:100%;" />
+            </div>
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap; padding-top:0.5rem;">
+              <label style="display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer; color:#e2e8f0;">
+                <input id="fp-3d-xray" type="checkbox" checked onchange="fpRender()" style="width:0.95rem; height:0.95rem;" />
+                <span>ผนังโปร่งแสงเห็นอุปกรณ์</span>
+              </label>
+            </div>
+          </div>
+          <div style="margin-top:0.35rem; font-size:0.7rem; color:#94a3b8;">
+            💡 ลากนิ้วหรือเมาส์ซ้าย-ขวาบนภาพ 3D เพื่อหมุนดูรอบบ้านได้ทันที • กดปุ่ม "🖼️ PNG หน้านี้" ด้านล่างเพื่อบันทึกภาพ 3D
+          </div>
+        </div>
+
         <div id="fp-stage-container" class="fp-stage-container">
           <div id="fp-fs-topbar" class="fp-fs-topbar hidden">
             <div class="fp-fs-tool-row">
@@ -599,6 +631,7 @@
               <button type="button" onclick="fpSetTool('text')" id="fp-fstool-text" class="fp-fs-btn">🔤 ชื่อห้อง</button>
               <button type="button" onclick="fpSetTool('erase')" id="fp-fstool-erase" class="fp-fs-btn">❌ ลบ</button>
               <button type="button" onclick="fpUndo()" class="fp-fs-btn">↩️ ย้อนกลับ</button>
+              <button type="button" onclick="fpToggleViewMode()" id="fp-fs-viewmode" class="fp-fs-btn" style="background:#059669; border-color:#34d399; color:#fff;">🧊 3D</button>
               <button type="button" onclick="fpToggleFullscreen(false)" class="fp-fs-btn fp-fs-exit">✕ ออกเต็มจอ</button>
             </div>
             <div id="fp-fs-subbar" class="fp-fs-subbar"></div>
