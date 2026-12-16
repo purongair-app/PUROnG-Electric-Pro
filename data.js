@@ -76,13 +76,20 @@ const DEFAULT_LABOR = [
 ];
 
 const FP_SYMBOLS = [
-  { id: 'outlet', label: 'ปลั๊กคู่', color: '#2563eb', matId: 'm1', labId: 'l1' },
-  { id: 'switch', label: 'สวิตช์', color: '#059669', matId: 'm5', labId: 'l2' },
-  { id: 'light', label: 'หลอดไฟ', color: '#d97706', matId: 'm10', labId: 'l3' },
-  { id: 'panel', label: 'ตู้เมน', color: '#dc2626', matId: 'm19', labId: 'l4' },
-  { id: 'ac', label: 'แอร์', color: '#0891b2', matId: 'm21', labId: 'l6' },
-  { id: 'heater', label: 'น้ำอุ่น', color: '#ea580c', matId: 'm22', labId: 'l7' },
-  { id: 'ground', label: 'กราวด์', color: '#16a34a', matId: 'm32', labId: 'l9' }
+  { id: 'outlet', label: 'ปลั๊กคู่มีกราวด์', code: 'DUPLEX', color: '#1d4ed8', matId: 'm1', labId: 'l1', wireSpec: 'THW 2×2.5+G2.5', pipeSpec: 'ท่อ PVC 1/2" (15mm)' },
+  { id: 'outlet_wp', label: 'ปลั๊กกันน้ำ', code: 'WP', color: '#0369a1', matId: 'm1', labId: 'l1', wireSpec: 'THW 2×2.5+G2.5 (RCBO)', pipeSpec: 'ท่อ PVC 1/2" กันน้ำ' },
+  { id: 'switch', label: 'สวิตช์ 1 ทาง', code: 'S', color: '#047857', matId: 'm5', labId: 'l2', wireSpec: 'THW 2×1.5 sq.mm.', pipeSpec: 'ท่อ PVC 1/2" (15mm)' },
+  { id: 'switch2', label: 'สวิตช์ 2 ทาง', code: 'S2', color: '#0f766e', matId: 'm5', labId: 'l2', wireSpec: 'THW 3×1.5 sq.mm.', pipeSpec: 'ท่อ PVC 1/2" (15mm)' },
+  { id: 'light', label: 'โคมเพดาน/LED', code: 'L', color: '#b45309', matId: 'm10', labId: 'l3', wireSpec: 'THW 2×1.5 sq.mm.', pipeSpec: 'ท่อ PVC 1/2" (15mm)' },
+  { id: 'downlight', label: 'ดาวน์ไลท์', code: 'DL', color: '#d97706', matId: 'm10', labId: 'l3', wireSpec: 'THW 2×1.5 sq.mm.', pipeSpec: 'ท่ออ่อน/PVC 1/2"' },
+  { id: 'panel', label: 'ตู้เมน MDB/CU', code: 'CU', color: '#b91c1c', matId: 'm19', labId: 'l4', wireSpec: 'เมน THW 16 sq.mm.', pipeSpec: 'ท่อ EMT/PVC 1"' },
+  { id: 'ac', label: 'แอร์ (AC)', code: 'AC', color: '#0e7490', matId: 'm21', labId: 'l6', wireSpec: 'THW 2×4+G2.5 sq.mm.', pipeSpec: 'ท่อ PVC 3/4" (20mm)' },
+  { id: 'heater', label: 'เครื่องทำน้ำอุ่น', code: 'WH', color: '#c2410c', matId: 'm22', labId: 'l7', wireSpec: 'THW 2×4+G2.5 (RCBO)', pipeSpec: 'ท่อ PVC 3/4" (20mm)' },
+  { id: 'ground', label: 'หลักดิน/กราวด์', code: 'G', color: '#15803d', matId: 'm32', labId: 'l9', wireSpec: 'THW 10 sq.mm. (เขียว)', pipeSpec: 'แท่งกราวด์ 5/8"×2.4m' },
+  { id: 'emergency_light', label: 'โคมไฟฉุกเฉิน', code: 'EM', color: '#dc2626', matId: 'm10', labId: 'l3', wireSpec: 'IEC01 (THW) 2×1.5 sq.mm.', pipeSpec: 'ท่อ PVC เหลือง 1/2" (15mm)' },
+  { id: 'exhaust_fan', label: 'พัดลมระบายอากาศ', code: 'EF', color: '#0284c7', matId: 'm10', labId: 'l3', wireSpec: 'IEC01 (THW) 2×1.5 sq.mm.', pipeSpec: 'ท่อ PVC เหลือง 1/2" (15mm)' },
+  { id: 'water_pump', label: 'ปั๊มน้ำอัตโนมัติ', code: 'PUMP', color: '#1d4ed8', matId: 'm21', labId: 'l7', wireSpec: 'THW 2×2.5+G2.5 (RCBO)', pipeSpec: 'ท่อ PVC 3/4" / NYY' },
+  { id: 'cctv', label: 'กล้องวงจรปิด', code: 'CCTV', color: '#4338ca', matId: 'm10', labId: 'l3', wireSpec: 'สาย RG6/LAN + ไฟเลี้ยง', pipeSpec: 'ท่อ PVC/EMT 1/2" กันน้ำ' }
 ];
 
 // APP STATE (แยกอิสระตามอุปกรณ์ของผู้ใช้แต่ละคนใน localStorage)

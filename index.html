@@ -70,7 +70,7 @@
           </button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.20</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.25</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -467,16 +467,29 @@
       <!-- SUB 1: FLOOR PLAN -->
       <div id="sub-plan" class="sub-tool-view card">
         <div class="card-title">
-          <span>📐 ร่างแบบการติดตั้งไฟฟ้า &amp; ผังบ้าน</span>
-          <div style="display:flex; gap:0.35rem;">
-            <button onclick="fpUndo()" class="btn-h btn-slate">↩️ ย้อนกลับ</button>
-            <button onclick="fpClear()" class="btn-h btn-red">🗑️ ล้างแบบ</button>
+          <span>📐 ร่างแบบการติดตั้งไฟฟ้า &amp; ผังบ้านมาตรฐาน</span>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" onclick="fpToggleFullscreen(true)" id="btn-fp-fullscreen" class="btn-h btn-blue" style="font-size:0.76rem;">🖥️ เต็มจอวาด</button>
+            <button type="button" onclick="fpToggleLegend()" id="btn-fp-legend" class="btn-h btn-slate" style="font-size:0.76rem;">📖 ตารางสัญลักษณ์</button>
+            <button type="button" onclick="fpToggleSnap()" id="btn-fp-snap" class="btn-h btn-blue" style="font-size:0.76rem;">🧲 ล็อกกริด</button>
+            <button type="button" onclick="fpUndo()" class="btn-h btn-slate">↩️ ย้อนกลับ</button>
+            <button type="button" onclick="fpClear()" class="btn-h btn-red">🗑️ ล้างแบบ</button>
+          </div>
+        </div>
+
+        <!-- แถบจัดการหลายหน้าแบบแปลน (เช่น ชั้น 1, ชั้น 2, ผังนอกอาคาร) -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.55rem; padding:0.45rem 0.55rem; background:#f1f5f9; border-radius:0.65rem; border:1px solid var(--border-light);">
+          <div style="display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap;" id="fp-pages-bar"></div>
+          <div style="display:flex; align-items:center; gap:0.3rem;">
+            <button type="button" onclick="fpAddPage()" class="btn-h btn-green" style="font-size:0.74rem; min-height:1.95rem; padding:0.25rem 0.55rem;">+ เพิ่มหน้าใหม่</button>
+            <button type="button" onclick="fpRenamePage()" class="btn-h btn-slate" style="font-size:0.74rem; min-height:1.95rem; padding:0.25rem 0.5rem;">✏️ เปลี่ยนชื่อหน้า</button>
+            <button type="button" onclick="fpRemoveCurrentPage()" class="btn-h btn-red" style="font-size:0.74rem; min-height:1.95rem; padding:0.25rem 0.5rem;">🗑️ ลบหน้านี้</button>
           </div>
         </div>
 
         <div class="grid-2 grid-2-sm" style="margin-bottom:0.55rem;">
           <div>
-            <label class="label">เทมเพลตผังบ้าน</label>
+            <label class="label">เทมเพลตผังบ้าน (มีประตู-หน้าต่างมาตรฐาน)</label>
             <select id="fp-template" onchange="fpLoadTemplate()">
               <option value="blank">0) กระดาษเปล่า (กริด)</option>
               <option value="studio">1) ห้องสตูดิโอ / ร้านค้า</option>
@@ -490,21 +503,110 @@
           </div>
         </div>
 
+        <!-- แถบเครื่องมือวาดแปลน & สัญลักษณ์ -->
         <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.55rem;">
-          <button onclick="fpSetTool('symbol')" id="fp-tool-symbol" class="btn-h btn-blue">⚡ วางสัญลักษณ์</button>
-          <button onclick="fpSetTool('wall')" id="fp-tool-wall" class="btn-h btn-slate">🧱 วาดผนัง</button>
-          <button onclick="fpSetTool('wire')" id="fp-tool-wire" class="btn-h btn-slate">〰️ เดินสายไฟ</button>
-          <button onclick="fpSetTool('text')" id="fp-tool-text" class="btn-h btn-slate">🔤 ชื่อห้อง</button>
-          <button onclick="fpSetTool('erase')" id="fp-tool-erase" class="btn-h btn-slate">❌ ลบจุดที่แตะ</button>
+          <button type="button" onclick="fpSetTool('symbol')" id="fp-tool-symbol" class="btn-h btn-blue">⚡ อุปกรณ์ไฟฟ้า</button>
+          <button type="button" onclick="fpSetTool('wall')" id="fp-tool-wall" class="btn-h btn-slate">🧱 ผนัง</button>
+          <button type="button" onclick="fpSetTool('door')" id="fp-tool-door" class="btn-h btn-slate">🚪 ประตู</button>
+          <button type="button" onclick="fpSetTool('window')" id="fp-tool-window" class="btn-h btn-slate">🪟 หน้าต่าง</button>
+          <button type="button" onclick="fpSetTool('wire')" id="fp-tool-wire" class="btn-h btn-slate">〰️ เดินสายไฟ</button>
+          <button type="button" onclick="fpSetTool('callout')" id="fp-tool-callout" class="btn-h btn-slate">🏷️ ชี้สาย/ท่อ/อุปกรณ์</button>
+          <button type="button" onclick="fpSetTool('text')" id="fp-tool-text" class="btn-h btn-slate">🔤 ชื่อห้อง</button>
+          <button type="button" onclick="fpSetTool('erase')" id="fp-tool-erase" class="btn-h btn-slate">❌ ลบจุดที่แตะ</button>
         </div>
 
-        <div id="fp-symbol-bar" style="margin-bottom:0.55rem;">
-          <label class="label">เลือกสัญลักษณ์มาตรฐาน วสท. เพื่อแตะวางบนผัง:</label>
-          <div id="fp-symbols-grid" style="display:flex; gap:0.35rem; overflow-x:auto; padding-bottom:0.3rem;"></div>
+        <!-- ตัวเลือกย่อย: สัญลักษณ์อุปกรณ์ไฟฟ้ามาตรฐาน วสท. -->
+        <div id="fp-symbol-bar" style="margin-bottom:0.55rem; background:#f8fafc; padding:0.5rem 0.6rem; border-radius:0.65rem; border:1px solid var(--border-light);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.3rem;">
+            <label class="label" style="margin:0;">เลือกสัญลักษณ์มาตรฐาน วสท. (แตะวางบนผัง):</label>
+            <label style="font-size:0.74rem; font-weight:700; color:#1e40af; display:inline-flex; align-items:center; gap:0.25rem; cursor:pointer;">
+              <input id="fp-auto-callout" type="checkbox" onchange="fpRender()" style="width:0.9rem; height:0.9rem;" />
+              <span>แสดงป้ายสเปกสาย/ท่ออัตโนมัติบนอุปกรณ์</span>
+            </label>
+          </div>
+          <div id="fp-symbols-grid" style="display:flex; gap:0.35rem; overflow-x:auto; padding-bottom:0.25rem;"></div>
         </div>
 
-        <div class="fp-canvas-wrap">
-          <canvas id="fp-canvas" width="760" height="460"></canvas>
+        <!-- ตัวเลือกย่อย: ประตู / หน้าต่าง -->
+        <div id="fp-arch-bar" class="hidden" style="margin-bottom:0.55rem; background:#fffbeb; padding:0.5rem 0.6rem; border-radius:0.65rem; border:1px solid #fde68a;">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; font-size:0.78rem; font-weight:700; color:#92400e;">
+            <span id="fp-arch-hint">🚪 แตะวางประตูบนผนัง (กดปุ่มหมุนทิศทางเปิดได้):</span>
+            <select id="fp-arch-dir" style="width:auto; padding:0.25rem 0.45rem; font-size:0.76rem;">
+              <option value="0">แนวนอน / เปิดขวา-บน (0°)</option>
+              <option value="90">แนวตั้ง / เปิดซ้าย-ขวา (90°)</option>
+              <option value="180">แนวนอนกลับด้าน (180°)</option>
+              <option value="270">แนวตั้งกลับด้าน (270°)</option>
+            </select>
+            <select id="fp-arch-size" style="width:auto; padding:0.25rem 0.45rem; font-size:0.76rem;">
+              <option value="40">กว้าง 0.80 ม. (ห้องน้ำ)</option>
+              <option value="50" selected>กว้าง 0.90–1.00 ม. (มาตรฐาน)</option>
+              <option value="70">กว้าง 1.40 ม. (หน้าต่างคู่/บานเลื่อน)</option>
+              <option value="90">กว้าง 1.80 ม. (บานใหญ่)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ตัวเลือกย่อย: ชนิดสายไฟและท่อร้อยสาย (สำหรับเดินสายไฟ & ข้อความชี้แบบ) -->
+        <div id="fp-wire-bar" class="hidden" style="margin-bottom:0.55rem; background:#eff6ff; padding:0.5rem 0.6rem; border-radius:0.65rem; border:1px solid #bfdbfe;">
+          <div style="font-size:0.76rem; font-weight:800; color:#1e3a8a; margin-bottom:0.35rem;">〰️ ตั้งค่าชนิดสายไฟ • ท่อร้อยสาย • ข้อความชี้แบบ (ลากเส้นจากอุปกรณ์ไปหาข้อความชี้)</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(10.5rem, 1fr)); gap:0.4rem;">
+            <div>
+              <label class="label" style="font-size:0.7rem;">ชนิดสายไฟ (Cable Type)</label>
+              <select id="fp-wire-spec" style="padding:0.3rem 0.45rem; font-size:0.76rem;">
+                <option value="IEC01 (THW) 2×1.5 sq.mm.">IEC01 (THW) 2×1.5 sq.mm. (แสงสว่าง)</option>
+                <option value="IEC01 (THW) 2×2.5 + G2.5 sq.mm." selected>IEC01 (THW) 2×2.5 + G2.5 (ปลั๊ก)</option>
+                <option value="IEC01 (THW) 2×4 + G2.5 sq.mm.">IEC01 (THW) 2×4 + G2.5 (แอร์/น้ำอุ่น)</option>
+                <option value="IEC01 (THW) 2×6 + G4 sq.mm.">IEC01 (THW) 2×6 + G4 (โหลดสูง)</option>
+                <option value="VAF 2×1.5 sq.mm. (เดินเกาะผนัง)">VAF 2×1.5 sq.mm. (เดินตีกิ๊บ)</option>
+                <option value="VAF-G 2×2.5/1.5 sq.mm.">VAF-G 2×2.5/1.5 sq.mm.</option>
+                <option value="NYY 2×4 + G2.5 sq.mm. (ฝังดิน/นอกอาคาร)">NYY 2×4 + G2.5 (นอกอาคาร)</option>
+                <option value="เมน IEC01 (THW) 2×16 + G10 sq.mm.">เมน THW 2×16 + G10 sq.mm.</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" style="font-size:0.7rem;">ชนิดและขนาดท่อร้อยสาย (Conduit)</label>
+              <select id="fp-pipe-spec" style="padding:0.3rem 0.45rem; font-size:0.76rem;">
+                <option value="ท่อ PVC เหลือง 1/2&quot; (15mm)" selected>ท่อ PVC เหลือง 1/2" (15mm)</option>
+                <option value="ท่อ PVC เหลือง 3/4&quot; (20mm)">ท่อ PVC เหลือง 3/4" (20mm)</option>
+                <option value="ท่อ PVC เหลือง 1&quot; (25mm)">ท่อ PVC เหลือง 1" (25mm)</option>
+                <option value="ท่อ uPVC ขาว 1/2&quot; (เดินลอย)">ท่อ uPVC ขาว 1/2" (เดินลอย)</option>
+                <option value="ท่อ EMT 1/2&quot; (โลหะบาง)">ท่อ EMT 1/2" (โลหะบาง)</option>
+                <option value="ท่อ EMT 3/4&quot; (โลหะบาง)">ท่อ EMT 3/4" (โลหะบาง)</option>
+                <option value="ท่อ IMC 1&quot; (โลหะหนาปานกลาง)">ท่อ IMC 1" (โลหะหนาปานกลาง)</option>
+                <option value="ท่อเฟล็กซ์อ่อนกันน้ำ 1/2&quot;">ท่อเฟล็กซ์อ่อนกันน้ำ 1/2"</option>
+                <option value="ตีกิ๊บเดินลอย (ไม่ร้อยท่อ)">ตีกิ๊บเดินลอย (ไม่ร้อยท่อ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" style="font-size:0.7rem;">อุปกรณ์ไฟ / วงจรที่ชี้ (Device / Circuit)</label>
+              <input id="fp-callout-dev" type="text" value="วงจรปลั๊กคู่มีกราวด์ (C1)" placeholder="เช่น วงจรปลั๊ก, โคม LED, แอร์ 12000BTU" style="padding:0.3rem 0.45rem; font-size:0.76rem;" />
+            </div>
+          </div>
+          <div style="margin-top:0.35rem; font-size:0.71rem; color:#1d4ed8;">
+            💡 <strong>วิธีใช้ลูกศรชี้แบบ:</strong> แตะที่ตัวอุปกรณ์บนแปลนแล้วลากออกไปวางป้ายข้อความ ระบบจะวาดเส้นชี้พร้อมหัวลูกศรและข้อความระบุอุปกรณ์ + ชนิดสายไฟ + ท่อให้อัตโนมัติ
+          </div>
+        </div>
+
+        <div id="fp-stage-container" class="fp-stage-container">
+          <div id="fp-fs-topbar" class="fp-fs-topbar hidden">
+            <div class="fp-fs-tool-row">
+              <button type="button" onclick="fpSetTool('symbol')" id="fp-fstool-symbol" class="fp-fs-btn active">⚡ อุปกรณ์</button>
+              <button type="button" onclick="fpSetTool('wall')" id="fp-fstool-wall" class="fp-fs-btn">🧱 ผนัง</button>
+              <button type="button" onclick="fpSetTool('door')" id="fp-fstool-door" class="fp-fs-btn">🚪 ประตู</button>
+              <button type="button" onclick="fpSetTool('window')" id="fp-fstool-window" class="fp-fs-btn">🪟 หน้าต่าง</button>
+              <button type="button" onclick="fpSetTool('wire')" id="fp-fstool-wire" class="fp-fs-btn">〰️ สายไฟ</button>
+              <button type="button" onclick="fpSetTool('callout')" id="fp-fstool-callout" class="fp-fs-btn">🏷️ ชี้สาย/ท่อ</button>
+              <button type="button" onclick="fpSetTool('text')" id="fp-fstool-text" class="fp-fs-btn">🔤 ชื่อห้อง</button>
+              <button type="button" onclick="fpSetTool('erase')" id="fp-fstool-erase" class="fp-fs-btn">❌ ลบ</button>
+              <button type="button" onclick="fpUndo()" class="fp-fs-btn">↩️ ย้อนกลับ</button>
+              <button type="button" onclick="fpToggleFullscreen(false)" class="fp-fs-btn fp-fs-exit">✕ ออกเต็มจอ</button>
+            </div>
+            <div id="fp-fs-subbar" class="fp-fs-subbar"></div>
+          </div>
+
+          <div class="fp-canvas-wrap">
+            <canvas id="fp-canvas" width="960" height="580"></canvas>
+          </div>
         </div>
 
         <div style="margin-top:0.65rem; padding:0.65rem; border-radius:0.75rem; background:#f8fafc; border:1px solid var(--border-light);">
@@ -512,7 +614,10 @@
           <div id="fp-summary-text" style="font-size:0.82rem; color:var(--muted);">ยังไม่มีสัญลักษณ์ในแบบ</div>
           <div class="grid-2" style="margin-top:0.6rem;">
             <button onclick="fpSyncToPrices()" class="btn-block btn-green" style="font-size:0.82rem;">+ ส่งจุดไปหน้า "ราคา &amp; ค่าแรง"</button>
-            <button onclick="fpExportPNG()" class="btn-block btn-amber" style="font-size:0.82rem;">🖼️ บันทึกภาพ (.PNG)</button>
+            <div style="display:flex; gap:0.35rem;">
+              <button type="button" onclick="fpExportPNG()" class="btn-block btn-amber" style="font-size:0.8rem; flex:1;">🖼️ PNG หน้านี้</button>
+              <button type="button" onclick="fpExportAllPagesPNG()" class="btn-block btn-blue" style="font-size:0.8rem; flex:1;">📚 PNG ทุกหน้า</button>
+            </div>
           </div>
           <div class="grid-3" style="margin-top:0.45rem;">
             <button onclick="fpSaveDraft()" class="btn-block btn-blue" style="font-size:0.78rem;">💾 บันทึกแบบแปลน</button>
