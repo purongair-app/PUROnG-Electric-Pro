@@ -70,7 +70,7 @@
           </button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.26</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.27</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -478,13 +478,43 @@
           </div>
         </div>
 
-        <!-- แถบจัดการหลายหน้าแบบแปลน (เช่น ชั้น 1, ชั้น 2, ผังนอกอาคาร) -->
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.55rem; padding:0.45rem 0.55rem; background:#f1f5f9; border-radius:0.65rem; border:1px solid var(--border-light);">
-          <div style="display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap;" id="fp-pages-bar"></div>
-          <div style="display:flex; align-items:center; gap:0.3rem;">
-            <button type="button" onclick="fpAddPage()" class="btn-h btn-green" style="font-size:0.74rem; min-height:1.95rem; padding:0.25rem 0.55rem;">+ เพิ่มหน้าใหม่</button>
-            <button type="button" onclick="fpRenamePage()" class="btn-h btn-slate" style="font-size:0.74rem; min-height:1.95rem; padding:0.25rem 0.5rem;">✏️ เปลี่ยนชื่อหน้า</button>
-            <button type="button" onclick="fpRemoveCurrentPage()" class="btn-h btn-red" style="font-size:0.74rem; min-height:1.95rem; padding:0.25rem 0.5rem;">🗑️ ลบหน้านี้</button>
+        <!-- แถบจัดการหลายหน้า & แยกมุมมองแต่ละหน้า (ด้านบน Top / ด้านข้าง Side / 3D) -->
+        <div style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom:0.55rem; padding:0.5rem 0.6rem; background:#f1f5f9; border-radius:0.65rem; border:1px solid var(--border-light);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap;" id="fp-pages-bar"></div>
+            <div style="display:flex; align-items:center; gap:0.3rem; flex-wrap:wrap;">
+              <button type="button" onclick="fpAddPage('top')" class="btn-h btn-blue" style="font-size:0.72rem; min-height:1.9rem; padding:0.22rem 0.5rem;">+ หน้าด้านบน (Top)</button>
+              <button type="button" onclick="fpAddPage('side')" class="btn-h btn-amber" style="font-size:0.72rem; min-height:1.9rem; padding:0.22rem 0.5rem;">+ หน้าด้านข้าง (Side)</button>
+              <button type="button" onclick="fpAddPage('3d')" class="btn-h btn-green" style="font-size:0.72rem; min-height:1.9rem; padding:0.22rem 0.5rem;">+ หน้ามุมมอง 3D</button>
+              <button type="button" onclick="fpRenamePage()" class="btn-h btn-slate" style="font-size:0.72rem; min-height:1.9rem; padding:0.22rem 0.45rem;">✏️</button>
+              <button type="button" onclick="fpRemoveCurrentPage()" class="btn-h btn-red" style="font-size:0.72rem; min-height:1.9rem; padding:0.22rem 0.45rem;">🗑️</button>
+            </div>
+          </div>
+
+          <!-- กำหนดขนาดแปลง/พื้นที่อาคาร (เมตร) + เลือกมุมมองของหน้านี้ + ซูม ย่อ-ขยาย -->
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.45rem; flex-wrap:wrap; padding-top:0.35rem; border-top:1px dashed #cbd5e1; font-size:0.74rem;">
+            <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+              <span style="font-weight:800; color:#0f172a;">📏 ขนาดแปลง/อาคาร:</span>
+              <input id="fp-plot-w" type="number" min="2" max="100" step="0.5" value="12" onchange="fpApplyPlotDimensions()" style="width:3.8rem; padding:0.2rem 0.35rem; font-size:0.74rem; text-align:center;" title="ความกว้าง (เมตร)" />
+              <span>×</span>
+              <input id="fp-plot-d" type="number" min="2" max="100" step="0.5" value="8" onchange="fpApplyPlotDimensions()" style="width:3.8rem; padding:0.2rem 0.35rem; font-size:0.74rem; text-align:center;" title="ความลึก/ยาว (เมตร)" />
+              <span>ม.</span>
+              <button type="button" onclick="fpDrawPlotBoundary()" class="btn-h btn-slate" style="font-size:0.7rem; min-height:1.75rem; padding:0.18rem 0.45rem;" title="สร้างกรอบแปลงตามขนาดที่กำหนด">สร้างกรอบแปลง</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:0.25rem; flex-wrap:wrap;">
+              <span style="font-weight:800; color:#334155;">มุมมองหน้านี้:</span>
+              <button type="button" onclick="fpSetPageView('top')" id="btn-fp-view-top" class="btn-h btn-blue" style="font-size:0.7rem; min-height:1.75rem; padding:0.18rem 0.45rem;">📐 ด้านบน (Top)</button>
+              <button type="button" onclick="fpSetPageView('side')" id="btn-fp-view-side" class="btn-h btn-slate" style="font-size:0.7rem; min-height:1.75rem; padding:0.18rem 0.45rem;">🧱 ด้านข้าง (Side)</button>
+              <button type="button" onclick="fpSetPageView('3d')" id="btn-fp-view-3d" class="btn-h btn-slate" style="font-size:0.7rem; min-height:1.75rem; padding:0.18rem 0.45rem;">🧊 3D</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:0.25rem;">
+              <button type="button" onclick="fpZoomBy(-0.15)" class="btn-h btn-slate" style="font-size:0.74rem; min-height:1.75rem; padding:0.18rem 0.48rem;" title="ย่อ (Zoom Out)">➖</button>
+              <span id="fp-zoom-lbl" style="font-weight:800; min-width:2.7rem; text-align:center; color:#0f172a;">100%</span>
+              <button type="button" onclick="fpZoomBy(0.15)" class="btn-h btn-slate" style="font-size:0.74rem; min-height:1.75rem; padding:0.18rem 0.48rem;" title="ขยาย (Zoom In)">➕</button>
+              <button type="button" onclick="fpZoomReset()" class="btn-h btn-slate" style="font-size:0.7rem; min-height:1.75rem; padding:0.18rem 0.45rem;" title="รีเซ็ตซูม 100%">100%</button>
+            </div>
           </div>
         </div>
 
@@ -619,6 +649,27 @@
           </div>
         </div>
 
+        <!-- แถบควบคุมมุมมองด้านข้าง (Side Elevation View) -->
+        <div id="fp-side-bar" class="hidden" style="margin-bottom:0.55rem; background:#fffbeb; color:#78350f; padding:0.5rem 0.65rem; border-radius:0.7rem; border:1px solid #fde68a;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem;">
+            <span style="font-size:0.78rem; font-weight:800;">🧱 มุมมองด้านข้าง / รูปตัดความสูงติดตั้ง (Side Elevation View)</span>
+            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; font-size:0.74rem;">
+              <label style="font-weight:700;">ทิศที่มอง:
+                <select id="fp-side-axis" onchange="fpRender()" style="width:auto; padding:0.2rem 0.4rem; font-size:0.74rem;">
+                  <option value="front">ด้านหน้า / ด้านหลัง (แกน X: กว้าง)</option>
+                  <option value="left">ด้านซ้าย / ด้านขวา (แกน Y: ลึก)</option>
+                </select>
+              </label>
+              <label style="font-weight:700;">ความสูงเพดาน (ม.):
+                <input id="fp-side-ceil" type="number" min="2.2" max="8" step="0.1" value="3.0" onchange="fpRender()" style="width:3.6rem; padding:0.2rem 0.35rem; font-size:0.74rem; text-align:center;" />
+              </label>
+            </div>
+          </div>
+          <div style="margin-top:0.25rem; font-size:0.7rem; color:#92400e;">
+            💡 แสดงตำแหน่งและระดับความสูงติดตั้งอุปกรณ์จริงจากพื้น (เช่น ปลั๊ก +0.30ม., สวิตช์ +1.20ม., ตู้เมน +1.60ม., แอร์ +2.40ม., โคมไฟเพดาน +3.00ม.)
+          </div>
+        </div>
+
         <div id="fp-stage-container" class="fp-stage-container">
           <div id="fp-fs-topbar" class="fp-fs-topbar hidden">
             <div class="fp-fs-tool-row">
@@ -631,7 +682,12 @@
               <button type="button" onclick="fpSetTool('text')" id="fp-fstool-text" class="fp-fs-btn">🔤 ชื่อห้อง</button>
               <button type="button" onclick="fpSetTool('erase')" id="fp-fstool-erase" class="fp-fs-btn">❌ ลบ</button>
               <button type="button" onclick="fpUndo()" class="fp-fs-btn">↩️ ย้อนกลับ</button>
-              <button type="button" onclick="fpToggleViewMode()" id="fp-fs-viewmode" class="fp-fs-btn" style="background:#059669; border-color:#34d399; color:#fff;">🧊 3D</button>
+              <button type="button" onclick="fpZoomBy(-0.15)" class="fp-fs-btn" title="ย่อ">➖</button>
+              <button type="button" onclick="fpZoomReset()" id="fp-fs-zoom-lbl" class="fp-fs-btn" title="รีเซ็ตซูม">100%</button>
+              <button type="button" onclick="fpZoomBy(0.15)" class="fp-fs-btn" title="ขยาย">➕</button>
+              <button type="button" onclick="fpSetPageView('top')" id="fp-fs-v-top" class="fp-fs-btn">📐 ด้านบน</button>
+              <button type="button" onclick="fpSetPageView('side')" id="fp-fs-v-side" class="fp-fs-btn">🧱 ด้านข้าง</button>
+              <button type="button" onclick="fpSetPageView('3d')" id="fp-fs-v-3d" class="fp-fs-btn">🧊 3D</button>
               <button type="button" onclick="fpToggleFullscreen(false)" class="fp-fs-btn fp-fs-exit">✕ ออกเต็มจอ</button>
             </div>
             <div id="fp-fs-subbar" class="fp-fs-subbar"></div>

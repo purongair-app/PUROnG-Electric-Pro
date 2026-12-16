@@ -5,16 +5,24 @@
 let fpState = {
   tool: 'symbol',
   activeSym: 'outlet',
-  viewMode: '2d',
+  viewMode: 'top', // 'top' | 'side' | '3d'
+  zoom: 1.0,
+  panX: 0,
+  panY: 0,
+  plotW: 12,
+  plotD: 8,
   rot3D: 35,
   tilt3D: 52,
   wallH3D: 58,
   xray3D: true,
   rotDragX: null,
+  pinchDist: null,
+  isPanning: false,
+  panStart: null,
   snapGrid: true,
   activePage: 0,
   pages: [
-    { name: 'หน้า 1 (ผังหลัก)', walls: [], doors: [], windows: [], wires: [], callouts: [], items: [], labels: [] }
+    { name: 'หน้า 1: ผังด้านบน', viewMode: 'top', plotW: 12, plotD: 8, walls: [], doors: [], windows: [], wires: [], callouts: [], items: [], labels: [] }
   ],
   walls: [],
   doors: [],
@@ -31,10 +39,13 @@ let fpState = {
 
 function fpSyncCurrentPageToStore() {
   if (!Array.isArray(fpState.pages) || !fpState.pages.length) {
-    fpState.pages = [{ name: 'หน้า 1', walls: [], doors: [], windows: [], wires: [], callouts: [], items: [], labels: [] }];
+    fpState.pages = [{ name: 'หน้า 1: ผังด้านบน', viewMode: 'top', plotW: 12, plotD: 8, walls: [], doors: [], windows: [], wires: [], callouts: [], items: [], labels: [] }];
     fpState.activePage = 0;
   }
   const p = fpState.pages[fpState.activePage] || fpState.pages[0];
+  p.viewMode = fpState.viewMode || 'top';
+  p.plotW = fpState.plotW || 12;
+  p.plotD = fpState.plotD || 8;
   p.walls = fpState.walls;
   p.doors = fpState.doors;
   p.windows = fpState.windows;
@@ -44,11 +55,44 @@ function fpSyncCurrentPageToStore() {
   p.labels = fpState.labels;
 }
 
+function fpUpdateViewButtonsUI() {
+  const vm = fpState.viewMode || 'top';
+  const map = { top: 'btn-fp-view-top', side: 'btn-fp-view-side', '3d': 'btn-fp-view-3d' };
+  Object.entries(map).forEach(([k, id]) => {
+    const b = el(id);
+    if (b) b.className = k === vm ? 'btn-h btn-blue' : 'btn-h btn-slate';
+  });
+  const fsMap = { top: 'fp-fs-v-top', side: 'fp-fs-v-side', '3d': 'fp-fs-v-3d' };
+  Object.entries(fsMap).forEach(([k, id]) => {
+    const b = el(id);
+    if (b) b.classList.toggle('active', k === vm);
+  });
+  const main3dBtn = el('btn-fp-viewmode');
+  if (main3dBtn) {
+    main3dBtn.innerHTML = vm === '3d' ? '📐 กลับแปลน 2D' : '🧊 มุมมอง 3D';
+    main3dBtn.className = vm === '3d' ? 'btn-h btn-amber' : 'btn-h btn-green';
+  }
+  el('fp-3d-bar')?.classList.toggle('hidden', vm !== '3d');
+  el('fp-side-bar')?.classList.toggle('hidden', vm !== 'side');
+  if (vm === '3d') {
+    el('fp-symbol-bar')?.classList.add('hidden');
+    el('fp-arch-bar')?.classList.add('hidden');
+    el('fp-wire-bar')?.classList.add('hidden');
+  } else {
+    fpSetTool(fpState.tool);
+  }
+}
+
 function fpLoadPageData(idx) {
   fpSyncCurrentPageToStore();
   const safeIdx = Math.max(0, Math.min(idx, fpState.pages.length - 1));
   fpState.activePage = safeIdx;
   const p = fpState.pages[safeIdx];
+  fpState.viewMode = p.viewMode || 'top';
+  fpState.plotW = p.plotW || 12;
+  fpState.plotD = p.plotD || 8;
+  if (el('fp-plot-w')) el('fp-plot-w').value = fpState.plotW;
+  if (el('fp-plot-d')) el('fp-plot-d').value = fpState.plotD;
   fpState.walls = p.walls || (p.walls = []);
   fpState.doors = p.doors || (p.doors = []);
   fpState.windows = p.windows || (p.windows = []);
@@ -56,6 +100,7 @@ function fpLoadPageData(idx) {
   fpState.callouts = p.callouts || (p.callouts = []);
   fpState.items = p.items || (p.items = []);
   fpState.labels = p.labels || (p.labels = []);
+  fpUpdateViewButtonsUI();
   fpRenderPagesBar();
   fpRender();
 }
@@ -63,31 +108,55 @@ function fpLoadPageData(idx) {
 function fpRenderPagesBar() {
   const bar = el('fp-pages-bar');
   if (!bar) return;
-  bar.innerHTML = fpState.pages.map((p, idx) => `
-    <button type="button" onclick="fpLoadPageData(${idx})" class="sub-pill ${idx === fpState.activePage ? 'active' : ''}" style="font-size:0.74rem; padding:0.25rem 0.6rem;">
-      📄 ${p.name || ('หน้า ' + (idx + 1))}
-    </button>
-  `).join('');
+  const icoMap = { top: '📐', side: '🧱', '3d': '🧊' };
+  bar.innerHTML = fpState.pages.map((p, idx) => {
+    const ico = icoMap[p.viewMode || 'top'] || '📄';
+    return `
+      <button type="button" onclick="fpLoadPageData(${idx})" class="sub-pill ${idx === fpState.activePage ? 'active' : ''}" style="font-size:0.74rem; padding:0.25rem 0.6rem;">
+        ${ico} ${p.name || ('หน้า ' + (idx + 1))}
+      </button>
+    `;
+  }).join('');
 }
 
-function fpAddPage() {
+function fpSetPageView(mode) {
+  fpState.viewMode = mode;
   fpSyncCurrentPageToStore();
+  fpUpdateViewButtonsUI();
+  fpRenderPagesBar();
+  fpRenderFullscreenSubbar();
+  fpRender();
+}
+
+function fpAddPage(mode) {
+  fpSyncCurrentPageToStore();
+  const viewMode = mode || 'top';
   const nextNum = fpState.pages.length + 1;
-  const defaultTitle = nextNum === 2 ? 'ชั้น 2 / ผังขยาย' : `หน้า ${nextNum}`;
-  const customName = prompt('ตั้งชื่อหน้าแปลนใหม่:', defaultTitle);
-  const title = (customName || defaultTitle).trim();
+  const labelByMode = viewMode === 'side'
+    ? `หน้า ${nextNum}: มุมมองด้านข้าง`
+    : (viewMode === '3d' ? `หน้า ${nextNum}: มุมมอง 3D` : `หน้า ${nextNum}: ผังด้านบน`);
+  const customName = prompt('ตั้งชื่อหน้าแปลนใหม่:', labelByMode);
+  const title = (customName || labelByMode).trim();
+  // คัดลอกโครงผนัง/อุปกรณ์จากหน้าปัจจุบันมาเป็นฐานให้เห็นมุมมองด้านข้างหรือ 3D ได้ทันที (ถ้าต้องการหน้าว่างกด "ล้างแบบ" ได้)
+  const cur = fpState.pages[fpState.activePage] || {};
+  const copyBase = (viewMode === 'side' || viewMode === '3d');
   fpState.pages.push({
     name: title,
-    walls: [],
-    doors: [],
-    windows: [],
-    wires: [],
-    callouts: [],
-    items: [],
-    labels: []
+    viewMode,
+    plotW: fpState.plotW || 12,
+    plotD: fpState.plotD || 8,
+    walls: copyBase ? JSON.parse(JSON.stringify(cur.walls || [])) : [],
+    doors: copyBase ? JSON.parse(JSON.stringify(cur.doors || [])) : [],
+    windows: copyBase ? JSON.parse(JSON.stringify(cur.windows || [])) : [],
+    wires: copyBase ? JSON.parse(JSON.stringify(cur.wires || [])) : [],
+    callouts: copyBase ? JSON.parse(JSON.stringify(cur.callouts || [])) : [],
+    items: copyBase ? JSON.parse(JSON.stringify(cur.items || [])) : [],
+    labels: copyBase ? JSON.parse(JSON.stringify(cur.labels || [])) : []
   });
   fpLoadPageData(fpState.pages.length - 1);
-  if (typeof showToast === 'function') showToast('➕ เพิ่ม "' + title + '" แล้ว (โหลดเทมเพลตหรือวาดเพิ่มได้เลย)');
+  if (typeof showToast === 'function') {
+    showToast('➕ สร้าง "' + title + '" แยกหน้าเรียบร้อยแล้ว');
+  }
 }
 
 function fpRenamePage() {
@@ -392,30 +461,257 @@ function drawLeaderCallout(ctx, c) {
 // =========================================================================
 // เครื่องมือเรนเดอร์ 3D Isometric & อุปกรณ์ไฟฟ้าเสมือนจริง (Realistic 3D Devices)
 // =========================================================================
-function fpToggleViewMode(forceMode) {
-  const next = forceMode || (fpState.viewMode === '2d' ? '3d' : '2d');
-  fpState.viewMode = next;
-  const is3D = next === '3d';
-  const btn = el('btn-fp-viewmode');
-  if (btn) {
-    btn.innerHTML = is3D ? '📐 กลับแปลน 2D' : '🧊 มุมมอง 3D';
-    btn.className = is3D ? 'btn-h btn-amber' : 'btn-h btn-green';
-  }
-  const fsBtn = el('fp-fs-viewmode');
-  if (fsBtn) fsBtn.innerHTML = is3D ? '📐 2D' : '🧊 3D';
-  el('fp-3d-bar')?.classList.toggle('hidden', !is3D);
-  if (is3D) {
-    el('fp-symbol-bar')?.classList.add('hidden');
-    el('fp-arch-bar')?.classList.add('hidden');
-    el('fp-wire-bar')?.classList.add('hidden');
-  } else {
-    fpSetTool(fpState.tool);
-  }
-  fpRenderFullscreenSubbar();
+function fpUpdateZoomLabels() {
+  const pct = `${Math.round((fpState.zoom || 1) * 100)}%`;
+  if (el('fp-zoom-lbl')) el('fp-zoom-lbl').textContent = pct;
+  if (el('fp-fs-zoom-lbl')) el('fp-fs-zoom-lbl').textContent = pct;
+}
+
+function fpZoomBy(delta) {
+  const next = Math.max(0.4, Math.min(3.0, Number(((fpState.zoom || 1) + delta).toFixed(2))));
+  fpState.zoom = next;
+  fpUpdateZoomLabels();
+  fpRender();
+}
+
+function fpZoomReset() {
+  fpState.zoom = 1.0;
+  fpState.panX = 0;
+  fpState.panY = 0;
+  fpUpdateZoomLabels();
+  fpRender();
+}
+
+function fpApplyPlotDimensions() {
+  const w = Math.max(2, Math.min(100, parseFloat(el('fp-plot-w')?.value || '12') || 12));
+  const d = Math.max(2, Math.min(100, parseFloat(el('fp-plot-d')?.value || '8') || 8));
+  fpState.plotW = w;
+  fpState.plotD = d;
+  fpSyncCurrentPageToStore();
+  fpRender();
+}
+
+function fpDrawPlotBoundary() {
+  const canvas = el('fp-canvas');
+  if (!canvas) return;
+  fpApplyPlotDimensions();
+  const wM = fpState.plotW || 12;
+  const dM = fpState.plotD || 8;
+  const maxW = canvas.width - 140;
+  const maxH = canvas.height - 150;
+  const scale = Math.min(maxW / wM, maxH / dM);
+  const boxW = Math.round((wM * scale) / 10) * 10;
+  const boxH = Math.round((dM * scale) / 10) * 10;
+  const x1 = Math.round(((canvas.width - boxW) / 2) / 10) * 10;
+  const y1 = 40;
+  const x2 = x1 + boxW;
+  const y2 = y1 + boxH;
+
+  fpState.walls = [
+    { x1, y1, x2, y2: y1 },
+    { x1: x2, y1, x2, y2 },
+    { x1: x2, y1: y2, x2: x1, y2 },
+    { x1, y1: y2, x2: x1, y2: y1 }
+  ];
+  fpState.doors = [{ x: Math.round((x1 + boxW * 0.45) / 10) * 10, y: y2, dir: 0, size: 50 }];
+  fpState.windows = [{ x: Math.round((x1 + boxW * 0.35) / 10) * 10, y: y1, dir: 0, size: 70 }];
+  fpState.labels = [{ text: `แปลงอาคาร ${wM} × ${dM} ม.`, x: x1 + Math.max(20, boxW / 2 - 65), y: y1 + boxH / 2 }];
   fpRender();
   if (typeof showToast === 'function') {
-    showToast(is3D ? '🧊 เปิดมุมมอง 3D เสมือนจริงแล้ว (ลากซ้าย-ขวาเพื่อหมุนดูรอบบ้าน)' : '📐 กลับสู่โหมดร่างแบบ 2D มาตรฐาน');
+    showToast(`📏 สร้างกรอบแปลงขนาด ${wM} × ${dM} เมตร เรียบร้อยแล้ว`);
   }
+}
+
+function fpToggleViewMode(forceMode) {
+  const cur = fpState.viewMode || 'top';
+  const next = forceMode === '2d' ? 'top' : (forceMode || (cur === '3d' ? 'top' : '3d'));
+  fpSetPageView(next);
+  if (typeof showToast === 'function') {
+    showToast(next === '3d' ? '🧊 เปิดมุมมอง 3D เสมือนจริงแล้ว' : '📐 กลับสู่โหมดแปลนด้านบน (Top View)');
+  }
+}
+
+// เรนเดอร์มุมมองด้านข้าง / รูปตัดความสูงติดตั้งอุปกรณ์ (Side Elevation View)
+function fpRenderSideElevationScene(ctx, canvas) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const axis = el('fp-side-axis')?.value || 'front';
+  const ceilM = Math.max(2.2, Math.min(8, parseFloat(el('fp-side-ceil')?.value || '3.0') || 3.0));
+  const spanM = axis === 'front' ? (fpState.plotW || 12) : (fpState.plotD || 8);
+
+  const marginL = 85;
+  const marginR = 60;
+  const floorY = canvas.height - 105;
+  const ceilY = 75;
+  const elevH = floorY - ceilY;
+  const elevW = canvas.width - marginL - marginR;
+
+  // ตารางกริดระดับความสูง
+  ctx.strokeStyle = '#f1f5f9';
+  ctx.lineWidth = 1;
+  for (let x = marginL; x <= marginL + elevW; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, ceilY - 20); ctx.lineTo(x, floorY + 20); ctx.stroke();
+  }
+  for (let y = ceilY; y <= floorY; y += 30) {
+    ctx.beginPath(); ctx.moveTo(marginL - 15, y); ctx.lineTo(marginL + elevW + 15, y); ctx.stroke();
+  }
+
+  // เส้นระดับดินและพื้นอาคาร (+0.00 ม.)
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(marginL - 20, floorY, elevW + 40, 14);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(marginL - 20, floorY); ctx.lineTo(marginL + elevW + 20, floorY); ctx.stroke();
+
+  // โครงผนังด้านข้างและระดับฝ้าเพดาน
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+  ctx.fillRect(marginL, ceilY, elevW, elevH);
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(marginL, ceilY, elevW, elevH);
+
+  // หลังคาจั่ว/สแลปจำลองด้านบน
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.moveTo(marginL - 16, ceilY);
+  ctx.lineTo(marginL + elevW / 2, ceilY - 36);
+  ctx.lineTo(marginL + elevW + 16, ceilY);
+  ctx.closePath();
+  ctx.fill();
+
+  // ไม้บรรทัดบอกระดับความสูง (เมตร) ด้านซ้าย
+  ctx.save();
+  ctx.strokeStyle = '#475569';
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'right';
+  const marks = [0, 0.3, 1.2, 1.6, 2.4, ceilM];
+  marks.forEach(m => {
+    if (m > ceilM) return;
+    const my = floorY - (m / ceilM) * elevH;
+    ctx.beginPath(); ctx.moveTo(marginL - 12, my); ctx.lineTo(marginL, my); ctx.stroke();
+    ctx.fillText(`+${m.toFixed(2)}ม.`, marginL - 15, my + 3);
+  });
+  ctx.restore();
+
+  // แปลงตำแหน่งแกน X หรือ Y ของแบบแปลนมาเป็นตำแหน่งแนวนอนบนรูปด้านข้าง
+  const mapAlong = (val, maxCanvas) => {
+    const ratio = Math.max(0.04, Math.min(0.96, val / maxCanvas));
+    return marginL + ratio * elevW;
+  };
+
+  // วาดประตูในมุมมองด้านข้าง (สูง 2.00 ม.)
+  const doorH = Math.min(elevH * 0.9, (2.0 / ceilM) * elevH);
+  (fpState.doors || []).forEach(d => {
+    const dx = axis === 'front' ? mapAlong(d.x, canvas.width) : mapAlong(d.y, canvas.height);
+    const dw = Math.max(26, ((Number(d.size) || 50) / 50) * 38);
+    ctx.save();
+    ctx.fillStyle = '#fef3c7';
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 2;
+    ctx.fillRect(dx, floorY - doorH, dw, doorH);
+    ctx.strokeRect(dx, floorY - doorH, dw, doorH);
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath(); ctx.arc(dx + dw - 6, floorY - doorH * 0.48, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // วาดหน้าต่างในมุมมองด้านข้าง (จาก +0.90 ม. ถึง +2.00 ม.)
+  const winBot = floorY - (0.9 / ceilM) * elevH;
+  const winTop = floorY - Math.min(ceilM * 0.92, 2.0) / ceilM * elevH;
+  (fpState.windows || []).forEach(win => {
+    const wx = axis === 'front' ? mapAlong(win.x, canvas.width) : mapAlong(win.y, canvas.height);
+    const ww = Math.max(32, ((Number(win.size) || 50) / 50) * 46);
+    ctx.save();
+    ctx.fillStyle = '#e0f2fe';
+    ctx.strokeStyle = '#0369a1';
+    ctx.lineWidth = 2;
+    ctx.fillRect(wx, winTop, ww, Math.max(18, winBot - winTop));
+    ctx.strokeRect(wx, winTop, ww, Math.max(18, winBot - winTop));
+    ctx.beginPath();
+    ctx.moveTo(wx + ww / 2, winTop); ctx.lineTo(wx + ww / 2, winBot);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // เส้นเมนเดินสายระดับฝ้าเพดาน (+ceilM - 0.15ม.)
+  const wireY = ceilY + 12;
+  ctx.save();
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(marginL + 12, wireY);
+  ctx.lineTo(marginL + elevW - 12, wireY);
+  ctx.stroke();
+  ctx.restore();
+
+  // ความสูงติดตั้งมาตรฐาน (เมตร) ของอุปกรณ์แต่ละชนิดในมุมมองด้านข้าง
+  const elevMeterMap = {
+    ground: 0.0,
+    water_pump: 0.15,
+    outlet: 0.30,
+    outlet_wp: 0.45,
+    switch: 1.20,
+    switch2: 1.20,
+    heater: 1.55,
+    panel: 1.65,
+    emergency_light: Math.min(ceilM - 0.25, 2.35),
+    ac: Math.min(ceilM - 0.25, 2.40),
+    cctv: Math.min(ceilM - 0.15, 2.65),
+    exhaust_fan: Math.min(ceilM - 0.2, 2.55),
+    light: ceilM,
+    downlight: ceilM
+  };
+
+  (fpState.items || []).forEach(it => {
+    const ix = axis === 'front' ? mapAlong(it.x, canvas.width) : mapAlong(it.y, canvas.height);
+    const hM = elevMeterMap[it.sym] ?? 1.2;
+    const iy = floorY - (hM / ceilM) * elevH;
+
+    // เส้นท่อร้อยสายแนวดิ่งจากระดับฝ้าเพดานลงมาหาอุปกรณ์
+    ctx.save();
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(ix, wireY);
+    ctx.lineTo(ix, iy);
+    ctx.stroke();
+    ctx.restore();
+
+    const sObj = FP_SYMBOLS.find(x => x.id === it.sym) || FP_SYMBOLS[0];
+    drawRealistic3DDevice(ctx, it.sym, ix, iy, sObj);
+
+    // ป้ายบอกความสูงติดตั้ง
+    ctx.save();
+    ctx.font = 'bold 8px sans-serif';
+    ctx.fillStyle = '#0369a1';
+    ctx.textAlign = 'center';
+    ctx.fillText(`+${hM.toFixed(2)}ม.`, ix, iy - 19);
+    ctx.restore();
+  });
+
+  // เส้นบอกขนาดความกว้าง/ลึกแปลงด้านล่าง
+  ctx.save();
+  const dimY = floorY + 34;
+  ctx.strokeStyle = '#0f172a';
+  ctx.fillStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(marginL, dimY); ctx.lineTo(marginL + elevW, dimY);
+  ctx.moveTo(marginL, dimY - 6); ctx.lineTo(marginL, dimY + 6);
+  ctx.moveTo(marginL + elevW, dimY - 6); ctx.lineTo(marginL + elevW, dimY + 6);
+  ctx.stroke();
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    `มุมมองด้านข้าง (${axis === 'front' ? 'ด้านกว้าง' : 'ด้านลึก'}): ${spanM} เมตร • ความสูงฝ้า ${ceilM.toFixed(1)} เมตร`,
+    marginL + elevW / 2,
+    dimY + 18
+  );
+  ctx.restore();
 }
 
 function fpUpdate3DControls() {
@@ -916,8 +1212,13 @@ function initFloorPlan() {
   const getPt = (e, useChanged) => {
     const r = canvas.getBoundingClientRect();
     const src = useChanged && e.changedTouches ? e.changedTouches[0] : (e.touches ? e.touches[0] : e);
-    const rawX = ((src.clientX - r.left) / r.width) * canvas.width;
-    const rawY = ((src.clientY - r.top) / r.height) * canvas.height;
+    const sx = ((src.clientX - r.left) / r.width) * canvas.width;
+    const sy = ((src.clientY - r.top) / r.height) * canvas.height;
+    const z = fpState.zoom || 1;
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const rawX = (sx - cx - (fpState.panX || 0)) / z + cx;
+    const rawY = (sy - cy - (fpState.panY || 0)) / z + cy;
     if (fpState.snapGrid !== false) {
       return {
         x: Math.round(rawX / 10) * 10,
@@ -1016,12 +1317,66 @@ function initFloorPlan() {
     fpRender();
   };
 
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    fpZoomBy(e.deltaY < 0 ? 0.1 : -0.1);
+  }, { passive: false });
+
+  const wrappedTouchStart = (e) => {
+    if (e.touches && e.touches.length === 2) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      fpState.pinchDist = Math.hypot(dx, dy);
+      fpState.panStart = {
+        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+        y: (e.touches[0].clientY + e.touches[1].clientY) / 2
+      };
+      fpState.dragStart = null;
+      return;
+    }
+    onDown(e);
+  };
+
+  const wrappedTouchMove = (e) => {
+    if (e.touches && e.touches.length === 2 && fpState.pinchDist) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const ratio = dist / fpState.pinchDist;
+      fpState.pinchDist = dist;
+      fpState.zoom = Math.max(0.4, Math.min(3.0, Number(((fpState.zoom || 1) * ratio).toFixed(2))));
+
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      if (fpState.panStart) {
+        fpState.panX = (fpState.panX || 0) + (midX - fpState.panStart.x);
+        fpState.panY = (fpState.panY || 0) + (midY - fpState.panStart.y);
+      }
+      fpState.panStart = { x: midX, y: midY };
+      fpUpdateZoomLabels();
+      fpRender();
+      return;
+    }
+    onMove(e);
+  };
+
+  const wrappedTouchEnd = (e) => {
+    if (fpState.pinchDist && (!e.touches || e.touches.length < 2)) {
+      fpState.pinchDist = null;
+      fpState.panStart = null;
+      return;
+    }
+    onUp(e);
+  };
+
   canvas.addEventListener('mousedown', onDown);
   canvas.addEventListener('mousemove', onMove);
   canvas.addEventListener('mouseup', onUp);
-  canvas.addEventListener('touchstart', onDown, { passive: false });
-  canvas.addEventListener('touchmove', onMove, { passive: false });
-  canvas.addEventListener('touchend', onUp);
+  canvas.addEventListener('touchstart', wrappedTouchStart, { passive: false });
+  canvas.addEventListener('touchmove', wrappedTouchMove, { passive: false });
+  canvas.addEventListener('touchend', wrappedTouchEnd);
 }
 
 function fpRenderFullscreenSubbar() {
@@ -1228,8 +1583,23 @@ function fpRender() {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  const z = fpState.zoom || 1;
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  ctx.translate(cx + (fpState.panX || 0), cy + (fpState.panY || 0));
+  ctx.scale(z, z);
+  ctx.translate(-cx, -cy);
+
   if (fpState.viewMode === '3d') {
     fpRender3DScene(ctx, canvas);
+    ctx.restore();
+    return;
+  }
+  if (fpState.viewMode === 'side') {
+    fpRenderSideElevationScene(ctx, canvas);
+    ctx.restore();
     return;
   }
   ctx.fillStyle = '#ffffff';
@@ -1366,6 +1736,17 @@ function fpRender() {
   if (fpState.doors?.length) archInfo.push(`ประตู ${fpState.doors.length} บาน`);
   if (fpState.windows?.length) archInfo.push(`หน้าต่าง ${fpState.windows.length} ช่อง`);
   if (fpState.callouts?.length) archInfo.push(`ป้ายชี้แบบ ${fpState.callouts.length} จุด`);
+  // ป้ายบอกขนาดแปลงที่กำหนดในมุมมองด้านบน
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+  ctx.fillRect(10, 10, 215, 22);
+  ctx.fillStyle = '#f8fafc';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(`📐 ผังด้านบน • แปลง ${fpState.plotW || 12} × ${fpState.plotD || 8} ม.`, 18, 24);
+  ctx.restore();
+
+  ctx.restore();
+
   const summaryLines = [
     parts.length ? parts.join(' • ') : 'แตะบนผังด้านบนเพื่อวางสัญลักษณ์อุปกรณ์ไฟฟ้ามาตรฐาน วสท.',
     archInfo.length ? `องค์ประกอบแบบแปลน: ${archInfo.join(' • ')}` : ''
