@@ -476,6 +476,10 @@ function renderDocPreview() {
   let lsTotalA = 0;
   if (isLoadSched) {
     try {
+      const lsWrapEl = el('pv-loadschedule-wrap');
+      if (lsWrapEl) {
+        lsWrapEl.querySelectorAll('[id*="ref"]').forEach(n => n.classList.add('hidden'));
+      }
       loadSavedLoadSchedulePrefs();
       applyLoadScheduleFontScale();
       applyLoadScheduleSigCols();

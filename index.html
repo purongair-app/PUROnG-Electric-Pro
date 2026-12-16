@@ -27,23 +27,50 @@
           </div>
         </div>
         <div class="header-actions">
-          <button onclick="openDocModal('quotation')" class="btn-h btn-amber">📄 เอกสาร A4</button>
-          <button onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue" style="max-width:8.2rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👤 เข้าสู่ระบบ</button>
-          <button type="button" onclick="if(window.toggleHeaderMoreMenu){window.toggleHeaderMoreMenu();}else{var d=document.getElementById('hdr-collapsible-drawer');if(d){var o=d.classList.toggle('hidden');this.innerHTML=o?'☰ เพิ่มเติม ▾':'☰ ย่อเมนู ▴';}}" id="btn-hdr-more" class="btn-h btn-slate" title="รวมเมนูเพิ่มเติม &amp; ย่อ/ขยายแถบสถานะ">☰ เพิ่มเติม ▾</button>
+          <button type="button" onclick="openDocModal('quotation')" class="btn-h btn-amber">📄 เอกสาร A4</button>
+          <button type="button" onclick="openAuthModal()" id="btn-auth-header" class="btn-h btn-blue" style="max-width:8.2rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👤 เข้าสู่ระบบ</button>
+          <button type="button" onclick="toggleHeaderMoreMenu()" id="btn-hdr-more" class="btn-h btn-slate" aria-expanded="false" aria-controls="hdr-collapsible-drawer" title="เปิด/ย่อเมนูเครื่องมือเสริมและสถานะระบบ">☰ เมนู ▾</button>
         </div>
       </div>
 
-      <!-- แผงรวมปุ่มย่อ/ขยาย (รวม คู่มือ, ก+, แอดมิน, สำรองข้อมูล, ติดตั้งแอป และแถบสถานะ) -->
+      <!-- แผงเมนูย่อ/ขยาย (จัดหมวดหมู่เป็นระเบียบ ใช้งานง่าย) -->
       <div id="hdr-collapsible-drawer" class="hdr-drawer hidden">
-        <div class="hdr-drawer-btns">
-          <button onclick="openGuideModal(); toggleHeaderMoreMenu(false);" class="btn-h btn-green">📖 คู่มือใช้งาน</button>
-          <button onclick="toggleFontScale()" id="btn-font-scale" class="btn-h btn-slate">ก+ ขยายตัวอักษร</button>
-          <button onclick="openAdminCloudGate(); toggleHeaderMoreMenu(false);" id="btn-admin-header" class="btn-h btn-slate">🔐 แอดมิน/คลาวด์</button>
-          <button onclick="openBackupModal(); toggleHeaderMoreMenu(false);" class="btn-h btn-slate">💾 สำรอง/กู้คืน</button>
-          <button onclick="triggerInstallPWA()" class="btn-h btn-slate">📲 ติดตั้งแอป</button>
+        <div class="hdr-drawer-head">
+          <span class="hdr-drawer-label">⚙️ เครื่องมือเสริม &amp; ตั้งค่า</span>
+          <button type="button" onclick="toggleHeaderMoreMenu(false)" class="hdr-drawer-close" title="ย่อเมนูเก็บ">✕ ย่อเก็บ</button>
+        </div>
+        <div class="hdr-drawer-grid">
+          <button type="button" onclick="openGuideModal(); toggleHeaderMoreMenu(false);" class="hdr-tile hdr-tile-green">
+            <span class="hdr-tile-ico">📖</span>
+            <span class="hdr-tile-txt">คู่มือใช้งาน</span>
+          </button>
+          <button type="button" onclick="openDocModal('loadschedule'); toggleHeaderMoreMenu(false);" class="hdr-tile hdr-tile-blue">
+            <span class="hdr-tile-ico">📊</span>
+            <span class="hdr-tile-txt">ตารางโหลด A4</span>
+          </button>
+          <button type="button" onclick="openStandardRefSheetFromPanel(); toggleHeaderMoreMenu(false);" class="hdr-tile">
+            <span class="hdr-tile-ico">📋</span>
+            <span class="hdr-tile-txt">อ้างอิง กฟภ./วสท.</span>
+          </button>
+          <button type="button" onclick="toggleFontScale()" id="btn-font-scale" class="hdr-tile">
+            <span class="hdr-tile-ico">🔠</span>
+            <span class="hdr-tile-txt" id="btn-font-scale-txt">ขยายตัวอักษร</span>
+          </button>
+          <button type="button" onclick="openBackupModal(); toggleHeaderMoreMenu(false);" class="hdr-tile">
+            <span class="hdr-tile-ico">💾</span>
+            <span class="hdr-tile-txt">สำรอง/กู้คืน</span>
+          </button>
+          <button type="button" onclick="openAdminCloudGate(); toggleHeaderMoreMenu(false);" id="btn-admin-header" class="hdr-tile">
+            <span class="hdr-tile-ico">🔐</span>
+            <span class="hdr-tile-txt">แอดมิน/คลาวด์</span>
+          </button>
+          <button type="button" onclick="triggerInstallPWA(); toggleHeaderMoreMenu(false);" class="hdr-tile">
+            <span class="hdr-tile-ico">📲</span>
+            <span class="hdr-tile-txt">ติดตั้งแอป PWA</span>
+          </button>
         </div>
         <div class="status-strip">
-          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.18</span>
+          <span id="app-version-pill" class="pill pill-info" style="font-weight:800; border:1px solid #475569;">🏷️ V.01.20</span>
           <span id="net-badge" class="pill pill-ok">● พร้อมออฟไลน์</span>
           <span id="cloud-status-pill" class="pill pill-info">☁️ ระบบกลาง: พร้อมใช้งาน</span>
           <span id="visit-pill" class="pill pill-info">👁️ เข้าชม 1</span>
@@ -1104,7 +1131,7 @@
             <div style="border-bottom:2px solid #0f172a; padding-bottom:0.35rem; margin-bottom:0.4rem; display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
               <div>
                 <div style="font-size:0.95rem; font-weight:800; color:#0f172a;">ตารางบันทึกโหลดและมาตรฐานการติดตั้งไฟฟ้า (ELECTRICAL LOAD SCHEDULE)</div>
-                <div style="font-size:0.68rem; color:#334155;">แบบฟอร์มบันทึกวงจรย่อย ตู้ควบคุมไฟฟ้า (MDB / Consumer Unit) และตารางอ้างอิงมาตรฐาน กฟภ./กฟน. และ วสท.</div>
+                <div style="font-size:0.68rem; color:#334155;">แบบฟอร์มบันทึกวงจรย่อยและการแบ่งเฟส ตู้ควบคุมไฟฟ้า (MDB / Consumer Unit) มาตรฐาน กฟภ./กฟน. และ วสท.</div>
               </div>
               <div style="text-align:right; font-size:0.7rem; line-height:1.35; flex-shrink:0;">
                 <div>เลขที่เอกสาร: <strong id="pv-ls-docno-top">-</strong></div>

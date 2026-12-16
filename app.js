@@ -7,7 +7,12 @@ let deferredInstallPrompt = null;
 function toggleFontScale() {
   state.fontLarge = !state.fontLarge;
   document.documentElement.style.setProperty('--font-scale', state.fontLarge ? '1.14' : '1');
-  el('btn-font-scale').textContent = state.fontLarge ? 'ก-' : 'ก+';
+  const lbl = el('btn-font-scale-txt');
+  if (lbl) {
+    lbl.textContent = state.fontLarge ? 'ตัวอักษรปกติ' : 'ขยายตัวอักษร';
+  } else if (el('btn-font-scale')) {
+    el('btn-font-scale').textContent = state.fontLarge ? 'ก-' : 'ก+';
+  }
   showToast(state.fontLarge ? 'ขยายขนาดตัวอักษรใหญ่ขึ้นแล้ว' : 'กลับสู่ขนาดตัวอักษรปกติ');
 }
 
@@ -138,6 +143,19 @@ window.toggleHeaderMoreMenu = function(forceState) {
     ? forceState
     : drawer.classList.contains('hidden');
   drawer.classList.toggle('hidden', !shouldOpen);
-  if (btn) btn.innerHTML = shouldOpen ? '☰ ย่อเมนู ▴' : '☰ เพิ่มเติม ▾';
+  if (btn) {
+    btn.innerHTML = shouldOpen ? '✕ ย่อเมนู ▴' : '☰ เมนู ▾';
+    btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    btn.classList.toggle('is-open', shouldOpen);
+  }
   if (typeof safeSet === 'function') safeSet('pr_hdr_expanded', shouldOpen ? 1 : 0);
 };
+
+document.addEventListener('click', (e) => {
+  const hdr = document.getElementById('app-top-header');
+  const drawer = document.getElementById('hdr-collapsible-drawer');
+  if (!hdr || !drawer || drawer.classList.contains('hidden')) return;
+  if (!hdr.contains(e.target)) {
+    window.toggleHeaderMoreMenu(false);
+  }
+});
